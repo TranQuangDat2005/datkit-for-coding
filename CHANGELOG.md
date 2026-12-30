@@ -2,6 +2,18 @@
 
 <!-- insert new changelog below this comment -->
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- Enforce the six-stage SpecDat workflow with two required review gates and scope checks.
+- Save run-local checkpoints and retry primary tests before running the reserved 20% of cases.
+
+### Changed
+
+- Use `specdat` as the sole CLI entry point. Update agent commands to `/specdat.*` or `$specdat-*`.
+- Existing skills and manifests are not migrated automatically. See [the migration and testing guide](docs/specdat.md).
+
 ## [1.0.6] - 2026-11-06
 
 ### Fixed

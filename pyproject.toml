@@ -1,6 +1,6 @@
 [project]
 name = "spec-datkit"
-version = "1.0.6"
+version = "1.1.0"
 description = "SpecDat CLI for traceable, scope-aware development workflows."
 readme = "README.md"
 requires-python = ">=3.11"
