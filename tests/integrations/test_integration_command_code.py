@@ -11,7 +11,7 @@ class TestCommandCodeIntegration(SkillsIntegrationTests):
 
 
 class TestCommandCodeInvocation:
-    """Command Code renders $speckit-* chat invocations (like Codex/ZCode)."""
+    """Command Code renders $specdat-* chat invocations (like Codex/ZCode)."""
 
     def test_next_steps_show_dollar_skill_invocation(self, tmp_path):
         import os
@@ -43,5 +43,5 @@ class TestCommandCodeInvocation:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0
-        assert "$speckit-constitution" in result.output
-        assert "/speckit.constitution" not in result.output
+        assert "$specdat-constitution" in result.output
+        assert "/specdat.constitution" not in result.output

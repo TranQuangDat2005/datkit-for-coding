@@ -31,7 +31,7 @@ from packaging.version import InvalidVersion, Version
 from ._download_security import MAX_JSON_METADATA_BYTES, read_response_limited
 from ._console import console
 
-GITHUB_API_LATEST = "https://api.github.com/repos/github/spec-kit/releases/latest"
+GITHUB_API_LATEST = "https://api.github.com/repos/TranQuangDat2005/datkit-for-coding/releases/latest"
 _RESOLUTION_FAILURE_OFFLINE = "offline or timeout"
 _RESOLUTION_FAILURE_RATE_LIMITED = (
     "rate limited (configure ~/.specify/auth.json with a GitHub token)"
@@ -56,7 +56,7 @@ def _get_installed_version() -> str:
 
     Uses importlib.metadata so the value reflects what was actually installed
     by pip/uv/pipx — not a value read from pyproject.toml. This is
-    intentional for `specify self check`, which should reason about the
+    intentional for `specdat self check`, which should reason about the
     installed distribution rather than a source-tree fallback. Callers must
     treat the sentinel string 'unknown' as an indeterminate value (see FR-020).
     """
@@ -200,7 +200,7 @@ _RESOLUTION_FAILURE_CATEGORIES: frozenset[str] = frozenset(
 
 
 class _InstallMethod(str, Enum):
-    """Install-method classification for `specify self upgrade`."""
+    """Install-method classification for `specdat self upgrade`."""
 
     UV_TOOL = "uv-tool"
     PIPX = "pipx"
@@ -387,8 +387,8 @@ def _resolved_argv0_path(argv0: str | None = None) -> Path:
     lookup_names = [raw]
     if len(candidate.parts) > 1:
         lookup_names.append(candidate.name)
-    if "specify" not in lookup_names:
-        lookup_names.append("specify")
+    if "specdat" not in lookup_names:
+        lookup_names.append("specdat")
 
     for lookup_name in lookup_names:
         resolved = shutil.which(lookup_name)
@@ -399,7 +399,7 @@ def _resolved_argv0_path(argv0: str | None = None) -> Path:
 
 def _looks_like_specify_entrypoint(path: Path) -> bool:
     """Return whether a path looks like the `specify` CLI entrypoint."""
-    return path.name.lower() in {"specify", "specify.exe", "specify-cli", "specify-cli.exe"}
+    return path.name.lower() in {"specdat", "specdat.exe", "specify-cli", "specify-cli.exe"}
 
 
 def _tier3_registry_lookup_allowed(argv0_path: Path) -> bool:
@@ -600,7 +600,7 @@ def _detect_install_method(
     return method
 
 
-_GITHUB_SOURCE_URL = "git+https://github.com/github/spec-kit.git"
+_GITHUB_SOURCE_URL = "git+https://github.com/TranQuangDat2005/datkit-for-coding.git"
 _MANUAL_TAG_PLACEHOLDER = "vX.Y.Z"
 
 
@@ -847,13 +847,13 @@ def _run_installer(plan: _UpgradePlan) -> _InstallerResult:
 
 
 _VERIFY_VERSION_LINE_RE = re.compile(
-    r"^\s*(?:specify|specify-cli)\b(?P<rest>.*)$",
+    r"^\s*(?:specdat|specify-cli)\b(?P<rest>.*)$",
     flags=re.IGNORECASE,
 )
 
 
 def _parse_verify_version_output(output: str) -> str | None:
-    """Return the first parseable version token from `specify --version` output."""
+    """Return the first parseable version token from `specdat --version` output."""
     for line in output.splitlines():
         match = _VERIFY_VERSION_LINE_RE.match(line)
         if not match:
@@ -865,7 +865,7 @@ def _parse_verify_version_output(output: str) -> str | None:
 
 
 def _verify_upgrade(plan: _UpgradePlan) -> str | None:
-    """Spawn a child `specify --version` and parse its output.
+    """Spawn a child `specdat --version` and parse its output.
 
     Returns the version string on success, None on parse failure, timeout,
     or missing binary. Caller compares the returned version to plan.target_tag
@@ -884,7 +884,7 @@ def _verify_upgrade(plan: _UpgradePlan) -> str | None:
             and os.access(argv0, os.X_OK)
             and _looks_like_specify_entrypoint(argv0)
         )
-        else shutil.which("specify")
+        else shutil.which("specdat")
     )
     if specify_bin is None:
         return None
@@ -992,22 +992,22 @@ def _rollback_hint(plan: _UpgradePlan) -> str:
     if plan.pre_upgrade_snapshot == "unknown":
         return (
             "Could not determine the previous version; "
-            "reinstall manually from: https://github.com/github/spec-kit/releases"
+            "reinstall manually from: https://github.com/TranQuangDat2005/datkit-for-coding/releases"
         )
     rollback_tag = _stable_release_tag_for_version(plan.pre_upgrade_snapshot)
     if rollback_tag is None:
         return (
             "Previous version was not an exact stable release tag; "
-            "reinstall manually from: https://github.com/github/spec-kit/releases"
+            "reinstall manually from: https://github.com/TranQuangDat2005/datkit-for-coding/releases"
         )
     if plan.method == _InstallMethod.PIPX:
         return (
             f"To pin back to the previous version: pipx install --force "
-            f"git+https://github.com/github/spec-kit.git@{rollback_tag}"
+            f"git+https://github.com/TranQuangDat2005/datkit-for-coding.git@{rollback_tag}"
         )
     return (
         f"To pin back to the previous version: uv tool install specify-cli --force "
-        f"--from git+https://github.com/github/spec-kit.git@{rollback_tag}"
+        f"--from git+https://github.com/TranQuangDat2005/datkit-for-coding.git@{rollback_tag}"
     )
 
 
@@ -1122,7 +1122,7 @@ def _emit_failure(
         verified_str = verified_version or "(unknown)"
         console.print(
             f"Verification failed: installer reported success but "
-            f"'specify --version' resolves to {verified_str} "
+            f"'specdat --version' resolves to {verified_str} "
             f"(expected {plan.target_tag}).",
             soft_wrap=True,
         )
@@ -1152,7 +1152,7 @@ def self_check() -> None:
     """Report the installed spec-datkit version. Read-only.
 
     This build does not query GitHub for newer releases: spec-datkit is an
-    independent distribution, so upstream spec-kit release tags are not
+    independent distribution, so upstream SpecDat release tags are not
     meaningful here. Reinstall from your distribution source to update.
     """
     installed = _get_installed_version()
@@ -1178,20 +1178,13 @@ def self_upgrade(
 ) -> None:
     """Disabled: this build does not upgrade itself from upstream.
 
-    spec-datkit is an independent distribution: upgrading from the upstream
-    github/spec-kit repository would replace it with the original specify-cli
-    package, so the self-upgrade path is intentionally removed. Reinstall
-    manually from your distribution source to update.
+    Reinstall from the DatKit source to update.
 
     Exit codes:
       1      always — self-upgrade is disabled
     """
     console.print(
         "[red]Error:[/red] Self-upgrade is disabled in this spec-datkit build."
-    )
-    console.print(
-        "Upgrading from the upstream github/spec-kit repository would "
-        "replace this distribution with the original specify-cli package."
     )
     console.print(
         "Reinstall manually from your distribution source, e.g.:\n"

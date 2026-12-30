@@ -19,7 +19,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         integration = get_integration(self.KEY)
 
         args = integration.build_exec_args(
-            "/speckit.specify build a login page",
+            "/specdat.specify build a login page",
             output_json=False,
         )
 
@@ -27,7 +27,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
             "opencode",
             "run",
             "--command",
-            "speckit.specify",
+            "specdat.specify",
             "build a login page",
         ]
         assert "-p" not in args
@@ -37,7 +37,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         integration = get_integration(self.KEY)
 
         args = integration.build_exec_args(
-            "/speckit.plan add OAuth",
+            "/specdat.plan add OAuth",
             model="anthropic/claude-sonnet-4",
             output_json=True,
         )
@@ -46,7 +46,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
             "opencode",
             "run",
             "--command",
-            "speckit.plan",
+            "specdat.plan",
             "-m",
             "anthropic/claude-sonnet-4",
             "--format",
@@ -70,7 +70,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         # Seed a legacy project with only .opencode/command/
         legacy_dir = tmp_path / ".opencode" / "command"
         legacy_dir.mkdir(parents=True)
-        (legacy_dir / "speckit.specify.md").write_text("# existing", encoding="utf-8")
+        (legacy_dir / "specdat.specify.md").write_text("# existing", encoding="utf-8")
 
         # Create a source command file for the registrar
         src_dir = tmp_path / "_ext_src"
@@ -80,7 +80,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         )
 
         registrar = CommandRegistrar()
-        commands = [{"name": "speckit.myext", "file": "myext.md"}]
+        commands = [{"name": "specdat.myext", "file": "myext.md"}]
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -90,7 +90,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
 
         # Should have registered in the legacy directory
         assert "opencode" in results
-        assert (legacy_dir / "speckit.myext.md").exists()
+        assert (legacy_dir / "specdat.myext.md").exists()
         # Canonical directory should NOT have been created
         assert not (tmp_path / ".opencode" / "commands").exists()
         # Should have emitted a deprecation warning
@@ -101,13 +101,13 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         assert len(opencode_warnings) == 1, (
             f"Expected exactly 1 legacy-dir warning, got {len(opencode_warnings)}"
         )
-        assert "specify integration upgrade" in str(opencode_warnings[0].message)
+        assert "specdat integration upgrade" in str(opencode_warnings[0].message)
 
     def test_legacy_dir_unregister(self, tmp_path):
         """Unregister finds commands in legacy .opencode/command/ dir."""
         legacy_dir = tmp_path / ".opencode" / "command"
         legacy_dir.mkdir(parents=True)
-        cmd_file = legacy_dir / "speckit.myext.md"
+        cmd_file = legacy_dir / "specdat.myext.md"
         cmd_file.write_text("# ext command", encoding="utf-8")
 
         registrar = CommandRegistrar()
@@ -115,7 +115,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
             registrar.unregister_commands(
-                {"opencode": ["speckit.myext"]}, tmp_path,
+                {"opencode": ["specdat.myext"]}, tmp_path,
             )
 
         assert not cmd_file.exists()
@@ -129,10 +129,10 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         legacy_dir.mkdir(parents=True)
 
         # Place a command file in the legacy dir (orphaned after upgrade)
-        legacy_cmd = legacy_dir / "speckit.myext.md"
+        legacy_cmd = legacy_dir / "specdat.myext.md"
         legacy_cmd.write_text("# orphaned ext command", encoding="utf-8")
         # Place the same command in the canonical dir (current)
-        canonical_cmd = canonical_dir / "speckit.myext.md"
+        canonical_cmd = canonical_dir / "specdat.myext.md"
         canonical_cmd.write_text("# ext command", encoding="utf-8")
 
         registrar = CommandRegistrar()
@@ -140,7 +140,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
             registrar.unregister_commands(
-                {"opencode": ["speckit.myext"]}, tmp_path,
+                {"opencode": ["specdat.myext"]}, tmp_path,
             )
 
         # Both files should be removed
@@ -157,7 +157,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         legacy_dir.mkdir(parents=True)
         canonical_dir = tmp_path / ".opencode" / "commands"
         canonical_dir.mkdir(parents=True)
-        (canonical_dir / "speckit.specify.md").write_text("# cmd", encoding="utf-8")
+        (canonical_dir / "specdat.specify.md").write_text("# cmd", encoding="utf-8")
 
         # Create a source command file for the registrar
         src_dir = tmp_path / "_ext_src"
@@ -167,7 +167,7 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         )
 
         registrar = CommandRegistrar()
-        commands = [{"name": "speckit.myext", "file": "myext.md"}]
+        commands = [{"name": "specdat.myext", "file": "myext.md"}]
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -177,8 +177,8 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
 
         # Should register in canonical dir, not legacy
         assert "opencode" in results
-        assert (canonical_dir / "speckit.myext.md").exists()
-        assert not (legacy_dir / "speckit.myext.md").exists()
+        assert (canonical_dir / "specdat.myext.md").exists()
+        assert not (legacy_dir / "specdat.myext.md").exists()
         # No legacy warning when canonical dir exists
         opencode_warnings = [
             w for w in caught
@@ -196,4 +196,4 @@ class TestOpencodeIntegration(MarkdownIntegrationTests):
         legacy = tmp_path / ".opencode" / "command"
         assert canonical.is_dir()
         assert not legacy.exists()
-        assert any(canonical.glob("speckit.*.md"))
+        assert any(canonical.glob("specdat.*.md"))

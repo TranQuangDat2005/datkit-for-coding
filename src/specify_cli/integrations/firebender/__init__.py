@@ -3,7 +3,7 @@
 Firebender (https://firebender.com/) is an AI coding agent for Android Studio
 and IntelliJ. It reads project-local custom slash commands from
 ``.firebender/commands/*.mdc`` and project rules from ``.firebender/rules/*.mdc``,
-so Spec Kit installs its command templates as ``.mdc`` command files. The managed
+so SpecDat installs its command templates as ``.mdc`` command files. The managed
 context section (when used) is owned by the ``agent-context`` extension.
 """
 
@@ -29,4 +29,4 @@ class FirebenderIntegration(MarkdownIntegration):
 
     def command_filename(self, template_name: str) -> str:
         """Firebender reads custom slash commands from ``.firebender/commands/*.mdc``."""
-        return f"speckit.{template_name}.mdc"
+        return f"specdat.{template_name}.mdc"

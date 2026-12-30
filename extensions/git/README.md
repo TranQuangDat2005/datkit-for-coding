@@ -1,6 +1,6 @@
 # Git Branching Workflow Extension
 
-Git repository initialization, feature branch creation, numbering (sequential/timestamp), validation, remote detection, and auto-commit for Spec Kit.
+Git repository initialization, feature branch creation, numbering (sequential/timestamp), validation, remote detection, and auto-commit for SpecDat.
 
 ## Overview
 
@@ -16,34 +16,34 @@ This extension provides Git operations as an optional, self-contained module. It
 
 | Command | Description |
 |---------|-------------|
-| `speckit.git.initialize` | Initialize a Git repository with a configurable commit message |
-| `speckit.git.feature` | Create a feature branch with sequential or timestamp numbering |
-| `speckit.git.validate` | Validate current branch follows feature branch naming conventions |
-| `speckit.git.remote` | Detect Git remote URL for GitHub integration |
-| `speckit.git.commit` | Auto-commit changes (configurable per-command enable/disable and messages) |
+| `specdat.git.initialize` | Initialize a Git repository with a configurable commit message |
+| `specdat.git.feature` | Create a feature branch with sequential or timestamp numbering |
+| `specdat.git.validate` | Validate current branch follows feature branch naming conventions |
+| `specdat.git.remote` | Detect Git remote URL for GitHub integration |
+| `specdat.git.commit` | Auto-commit changes (configurable per-command enable/disable and messages) |
 
 ## Hooks
 
 | Event | Command | Optional | Description |
 |-------|---------|----------|-------------|
-| `before_constitution` | `speckit.git.initialize` | No | Init git repo before constitution |
-| `before_specify` | `speckit.git.feature` | No | Create feature branch before specification |
-| `before_clarify` | `speckit.git.commit` | Yes | Commit outstanding changes before clarification |
-| `before_plan` | `speckit.git.commit` | Yes | Commit outstanding changes before planning |
-| `before_tasks` | `speckit.git.commit` | Yes | Commit outstanding changes before task generation |
-| `before_implement` | `speckit.git.commit` | Yes | Commit outstanding changes before implementation |
-| `before_checklist` | `speckit.git.commit` | Yes | Commit outstanding changes before checklist |
-| `before_analyze` | `speckit.git.commit` | Yes | Commit outstanding changes before analysis |
-| `before_taskstoissues` | `speckit.git.commit` | Yes | Commit outstanding changes before issue sync |
-| `after_constitution` | `speckit.git.commit` | Yes | Auto-commit after constitution update |
-| `after_specify` | `speckit.git.commit` | Yes | Auto-commit after specification |
-| `after_clarify` | `speckit.git.commit` | Yes | Auto-commit after clarification |
-| `after_plan` | `speckit.git.commit` | Yes | Auto-commit after planning |
-| `after_tasks` | `speckit.git.commit` | Yes | Auto-commit after task generation |
-| `after_implement` | `speckit.git.commit` | Yes | Auto-commit after implementation |
-| `after_checklist` | `speckit.git.commit` | Yes | Auto-commit after checklist |
-| `after_analyze` | `speckit.git.commit` | Yes | Auto-commit after analysis |
-| `after_taskstoissues` | `speckit.git.commit` | Yes | Auto-commit after issue sync |
+| `before_constitution` | `specdat.git.initialize` | No | Init git repo before constitution |
+| `before_specify` | `specdat.git.feature` | No | Create feature branch before specification |
+| `before_clarify` | `specdat.git.commit` | Yes | Commit outstanding changes before clarification |
+| `before_plan` | `specdat.git.commit` | Yes | Commit outstanding changes before planning |
+| `before_tasks` | `specdat.git.commit` | Yes | Commit outstanding changes before task generation |
+| `before_implement` | `specdat.git.commit` | Yes | Commit outstanding changes before implementation |
+| `before_checklist` | `specdat.git.commit` | Yes | Commit outstanding changes before checklist |
+| `before_analyze` | `specdat.git.commit` | Yes | Commit outstanding changes before analysis |
+| `before_taskstoissues` | `specdat.git.commit` | Yes | Commit outstanding changes before issue sync |
+| `after_constitution` | `specdat.git.commit` | Yes | Auto-commit after constitution update |
+| `after_specify` | `specdat.git.commit` | Yes | Auto-commit after specification |
+| `after_clarify` | `specdat.git.commit` | Yes | Auto-commit after clarification |
+| `after_plan` | `specdat.git.commit` | Yes | Auto-commit after planning |
+| `after_tasks` | `specdat.git.commit` | Yes | Auto-commit after task generation |
+| `after_implement` | `specdat.git.commit` | Yes | Auto-commit after implementation |
+| `after_checklist` | `specdat.git.commit` | Yes | Auto-commit after checklist |
+| `after_analyze` | `specdat.git.commit` | Yes | Auto-commit after analysis |
+| `after_taskstoissues` | `specdat.git.commit` | Yes | Auto-commit after issue sync |
 
 ## Configuration
 
@@ -64,7 +64,7 @@ branch_template: ""
 branch_prefix: ""
 
 # Custom commit message for git init
-init_commit_message: "[Spec Kit] Initial commit"
+init_commit_message: "[SpecDat] Initial commit"
 
 # Commit message style for auto-commit hooks: "fixed" (default) uses the
 # messages below; "conventional" asks the agent to generate a Conventional
@@ -77,10 +77,10 @@ auto_commit:
   default: false
   after_specify:
     enabled: true
-    message: "[Spec Kit] Add specification"
+    message: "[SpecDat] Add specification"
 ```
 
-`{author}` is derived from Git config and sanitized for branch names. `{app}` is derived from the Spec Kit init directory name. Custom templates must not put `{slug}` before `{number}`, and must put `{number}-` at the start of the final path segment so generated names remain valid feature branches. For a monorepo project at `apps/web/.specify/`, a template such as `{author}/{app}/{number}-{slug}` produces branches like `jdoe/web/008-guided-tour`.
+`{author}` is derived from Git config and sanitized for branch names. `{app}` is derived from the SpecDat init directory name. Custom templates must not put `{slug}` before `{number}`, and must put `{number}-` at the start of the final path segment so generated names remain valid feature branches. For a monorepo project at `apps/web/.specify/`, a template such as `{author}/{app}/{number}-{slug}` produces branches like `jdoe/web/008-guided-tour`.
 
 For simple namespace-only customization, `branch_prefix` is also accepted as a shorthand and expands to `<branch_prefix>/{number}-{slug}`.
 
@@ -88,17 +88,17 @@ For simple namespace-only customization, `branch_prefix` is also accepted as a s
 
 ```bash
 # Install the bundled git extension (no network required)
-specify extension add git
+specdat extension add git
 ```
 
 ## Disabling
 
 ```bash
 # Disable the git extension (spec creation continues without branching)
-specify extension disable git
+specdat extension disable git
 
 # Re-enable it
-specify extension enable git
+specdat extension enable git
 ```
 
 ## Graceful Degradation

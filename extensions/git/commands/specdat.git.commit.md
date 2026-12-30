@@ -1,10 +1,10 @@
 ---
-description: "Auto-commit changes after a Spec Kit command completes"
+description: "Auto-commit changes after a SpecDat command completes"
 ---
 
 # Auto-Commit Changes
 
-Automatically stage and commit all changes after a Spec Kit command completes.
+Automatically stage and commit all changes after a SpecDat command completes.
 
 ## Behavior
 
@@ -21,7 +21,7 @@ This command is invoked as a hook after (or before) core commands. It:
 
 Controlled by the `commit_style` key in `.specify/extensions/git/git-config.yml`:
 
-- **`fixed`** (default): use the per-command `message` if configured, otherwise a generic `[Spec Kit] Auto-commit <phase> <command>` message.
+- **`fixed`** (default): use the per-command `message` if configured, otherwise a generic `[SpecDat] Auto-commit <phase> <command>` message.
 - **`conventional`**: inspect the actual changes (`git diff` / `git status`) since the last commit and generate a single-line [Conventional Commit](https://www.conventionalcommits.org/) message (`type(scope): subject`, e.g. `feat: add OAuth specification` or `docs: update implementation plan`) that accurately summarizes the change. Write this message to a temporary file and pass the file's path to the script (see Execution below). The configured `message` values are ignored in this mode.
 
 ## Execution
@@ -49,10 +49,10 @@ auto_commit:
   default: false          # Global toggle — set true to enable for all commands
   after_specify:
     enabled: true          # Override per-command
-    message: "[Spec Kit] Add specification"
+    message: "[SpecDat] Add specification"
   after_plan:
     enabled: false
-    message: "[Spec Kit] Add implementation plan"
+    message: "[SpecDat] Add implementation plan"
 ```
 
 ## Graceful Degradation

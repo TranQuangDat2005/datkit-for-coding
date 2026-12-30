@@ -1,22 +1,22 @@
 """Agent invocation-style constants and helpers.
 
-Agents that scaffold skills (``speckit-<name>/SKILL.md``) use different
+Agents that scaffold skills (``specdat-<name>/SKILL.md``) use different
 slash-command invocation formats depending on the agent.  This module
 centralises the mapping so that ``HookExecutor._render_hook_invocation``
-and ``specify init``'s next-steps output stay consistent.
+and ``specdat init``'s next-steps output stay consistent.
 """
 
 from __future__ import annotations
 
-# Agents that render $speckit-<name> (chat invocation) when in skills mode.
+# Agents that render $specdat-<name> (chat invocation) when in skills mode.
 DOLLAR_SKILLS_AGENTS: frozenset[str] = frozenset({"codex", "zcode", "command-code"})
 
-# Agents that always render /speckit-<name>, regardless of ai_skills.
+# Agents that always render /specdat-<name>, regardless of ai_skills.
 ALWAYS_SLASH_AGENTS: frozenset[str] = frozenset(
     {"devin", "droid", "grok", "qodercli", "trae", "zed"}
 )
 
-# Agents that render /speckit-<name> only when ai_skills is enabled.
+# Agents that render /specdat-<name> only when ai_skills is enabled.
 CONDITIONAL_SLASH_AGENTS: frozenset[str] = frozenset(
     {
         "agy",
@@ -36,10 +36,10 @@ SKILL_COLON_AGENTS: frozenset[str] = frozenset({"kimi"})
 
 
 def is_dollar_skills_agent(selected_ai: str | None, ai_skills_enabled: bool) -> bool:
-    """Return ``True`` if *selected_ai* uses ``$speckit-<name>`` invocations.
+    """Return ``True`` if *selected_ai* uses ``$specdat-<name>`` invocations.
 
     Agents in `DOLLAR_SKILLS_AGENTS` (e.g. ``codex``, ``zcode``) render
-    ``$speckit-<name>`` chat invocations when installed in skills mode.
+    ``$specdat-<name>`` chat invocations when installed in skills mode.
     """
     if not isinstance(selected_ai, str):
         return False
@@ -62,7 +62,7 @@ def get_invocation_prefix(selected_ai: str | None, ai_skills_enabled: bool) -> s
 
 
 def is_slash_skills_agent(selected_ai: str | None, ai_skills_enabled: bool) -> bool:
-    """Return ``True`` if *selected_ai* uses ``/speckit-<name>`` invocations.
+    """Return ``True`` if *selected_ai* uses ``/specdat-<name>`` invocations.
 
     The decision is based on the agent sets defined in this module:
 

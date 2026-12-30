@@ -32,8 +32,8 @@ def _setup_project(root: Path, context_file: str = "CLAUDE.md") -> None:
         json.dumps({
             "context_file": context_file,
             "context_markers": {
-                "start": "<!-- SPECKIT START -->",
-                "end": "<!-- SPECKIT END -->",
+                "start": "<!-- SPECDAT START -->",
+                "end": "<!-- SPECDAT END -->",
             },
         }),
         encoding="utf-8",

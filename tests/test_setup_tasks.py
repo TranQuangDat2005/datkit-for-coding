@@ -107,7 +107,7 @@ def _clean_env() -> dict[str, str]:
 def _run_bash_format_command(repo: Path, command_name: str) -> subprocess.CompletedProcess:
     script = repo / ".specify" / "scripts" / "bash" / "common.sh"
     return subprocess.run(
-        ["bash", "-c", 'source "$1"; format_speckit_command "$2" "$PWD"', "bash", str(script), command_name],
+        ["bash", "-c", 'source "$1"; format_specdat_command "$2" "$PWD"', "bash", str(script), command_name],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -124,7 +124,7 @@ def _run_powershell_format_command(repo: Path, command_name: str) -> subprocess.
             exe,
             "-NoProfile",
             "-Command",
-            '& { param($common, $commandName) . $common; Format-SpecKitCommand -CommandName $commandName -RepoRoot (Get-Location).Path }',
+            '& { param($common, $commandName) . $common; Format-SpecDatCommand -CommandName $commandName -RepoRoot (Get-Location).Path }',
             str(script),
             command_name,
         ],
@@ -426,7 +426,7 @@ def test_bash_command_hint_defaults_to_dot_without_integration_json(tasks_repo: 
     result = _run_bash_format_command(tasks_repo, "plan")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.plan"
+    assert result.stdout.strip() == "/specdat.plan"
 
 
 @requires_bash
@@ -436,34 +436,34 @@ def test_bash_command_hint_rejects_invalid_invoke_separator(tasks_repo: Path) ->
     result = _run_bash_format_command(tasks_repo, "plan")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.plan"
+    assert result.stdout.strip() == "/specdat.plan"
 
 
 @requires_bash
 def test_bash_command_hint_normalizes_mixed_separators(tasks_repo: Path) -> None:
     _write_integration_state(tasks_repo, "copilot", ".")
 
-    result = _run_bash_format_command(tasks_repo, "/speckit-git.commit")
+    result = _run_bash_format_command(tasks_repo, "/specdat-git.commit")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.git.commit"
+    assert result.stdout.strip() == "/specdat.git.commit"
 
     _write_integration_state(tasks_repo, "claude", "-")
 
-    result = _run_bash_format_command(tasks_repo, "speckit.git-commit")
+    result = _run_bash_format_command(tasks_repo, "specdat.git-commit")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit-git-commit"
+    assert result.stdout.strip() == "/specdat-git-commit"
 
 
 @requires_bash
 def test_bash_command_hint_preserves_hyphens_inside_segments(tasks_repo: Path) -> None:
     _write_integration_state(tasks_repo, "copilot", ".")
 
-    result = _run_bash_format_command(tasks_repo, "speckit.jira.sync-status")
+    result = _run_bash_format_command(tasks_repo, "specdat.jira.sync-status")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.jira.sync-status"
+    assert result.stdout.strip() == "/specdat.jira.sync-status"
 
 
 @requires_bash
@@ -481,7 +481,7 @@ def test_installed_bash_formatter_uses_dollar_prefix(tmp_path: Path) -> None:
     result = _run_bash_format_command(project, "plan")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "$speckit-plan"
+    assert result.stdout.strip() == "$specdat-plan"
 
 
 @requires_bash
@@ -499,7 +499,7 @@ def test_installed_bash_formatter_uses_skill_colon_prefix(tmp_path: Path) -> Non
     result = _run_bash_format_command(project, "plan")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/skill:speckit-plan"
+    assert result.stdout.strip() == "/skill:specdat-plan"
 
 
 def _install_broken_json_tool_stubs(repo: Path) -> Path:
@@ -535,7 +535,7 @@ def test_bash_command_hint_falls_back_to_awk_when_jq_and_python3_broken(
     `get_invoke_separator` historically selected python3 by availability and
     had no text fallback, so a Windows Store python3 stub made it silently
     return "." even for `-`-separator integrations (e.g. forge), yielding a
-    wrong hint like `/speckit.plan`. The awk fallback must recover `-`.
+    wrong hint like `/specdat.plan`. The awk fallback must recover `-`.
     """
     _write_integration_state(tasks_repo, "forge", "-")
     stub_dir = _install_broken_json_tool_stubs(tasks_repo)
@@ -548,7 +548,7 @@ def test_bash_command_hint_falls_back_to_awk_when_jq_and_python3_broken(
         [
             "bash",
             "-c",
-            'source "$1"; format_speckit_command "$2" "$PWD"',
+            'source "$1"; format_specdat_command "$2" "$PWD"',
             "bash",
             str(script),
             "plan",
@@ -561,7 +561,7 @@ def test_bash_command_hint_falls_back_to_awk_when_jq_and_python3_broken(
     )
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit-plan"
+    assert result.stdout.strip() == "/specdat-plan"
 
 
 @requires_bash
@@ -579,7 +579,7 @@ def test_bash_command_hint_caches_invoke_separator_per_process(tasks_repo: Path)
         [
             "bash",
             "-c",
-            'source "$1"; format_speckit_command plan "$PWD"; printf "%s" "$2" > .specify/integration.json; format_speckit_command tasks "$PWD"',
+            'source "$1"; format_specdat_command plan "$PWD"; printf "%s" "$2" > .specify/integration.json; format_specdat_command tasks "$PWD"',
             "bash",
             str(script),
             json.dumps(dot_state),
@@ -592,7 +592,7 @@ def test_bash_command_hint_caches_invoke_separator_per_process(tasks_repo: Path)
     )
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == ["/speckit-plan", "/speckit-tasks"]
+    assert result.stdout.splitlines() == ["/specdat-plan", "/specdat-tasks"]
 
 
 @requires_bash
@@ -615,8 +615,8 @@ def test_setup_tasks_bash_uses_invoke_separator_in_plan_hint(tasks_repo: Path) -
     )
 
     assert result.returncode != 0
-    assert "Run /speckit-plan first" in result.stderr
-    assert "/speckit.plan" not in result.stderr
+    assert "Run /specdat-plan first" in result.stderr
+    assert "/specdat.plan" not in result.stderr
 
 
 @requires_bash
@@ -638,8 +638,8 @@ def test_check_prerequisites_bash_uses_invoke_separator_in_tasks_hint(
     )
 
     assert result.returncode != 0
-    assert "Run /speckit-tasks first" in result.stderr
-    assert "/speckit.tasks" not in result.stderr
+    assert "Run /specdat-tasks first" in result.stderr
+    assert "/specdat.tasks" not in result.stderr
 
 
 @requires_bash
@@ -835,17 +835,17 @@ def test_powershell_command_hint_normalizes_mixed_separators(
 ) -> None:
     _write_integration_state(tasks_repo, "copilot", ".")
 
-    result = _run_powershell_format_command(tasks_repo, "/speckit-git.commit")
+    result = _run_powershell_format_command(tasks_repo, "/specdat-git.commit")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.git.commit"
+    assert result.stdout.strip() == "/specdat.git.commit"
 
     _write_integration_state(tasks_repo, "claude", "-")
 
-    result = _run_powershell_format_command(tasks_repo, "speckit.git-commit")
+    result = _run_powershell_format_command(tasks_repo, "specdat.git-commit")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit-git-commit"
+    assert result.stdout.strip() == "/specdat-git-commit"
 
 
 @pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
@@ -863,7 +863,7 @@ def test_installed_powershell_formatter_uses_dollar_prefix(tmp_path: Path) -> No
     result = _run_powershell_format_command(project, "plan")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "$speckit-plan"
+    assert result.stdout.strip() == "$specdat-plan"
 
 
 @pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
@@ -872,10 +872,10 @@ def test_powershell_command_hint_preserves_hyphens_inside_segments(
 ) -> None:
     _write_integration_state(tasks_repo, "copilot", ".")
 
-    result = _run_powershell_format_command(tasks_repo, "speckit.jira.sync-status")
+    result = _run_powershell_format_command(tasks_repo, "specdat.jira.sync-status")
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "/speckit.jira.sync-status"
+    assert result.stdout.strip() == "/specdat.jira.sync-status"
 
 
 @pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
@@ -900,8 +900,8 @@ def test_setup_tasks_ps_uses_invoke_separator_in_plan_hint(tasks_repo: Path) -> 
 
     output = result.stderr + result.stdout
     assert result.returncode != 0
-    assert "Run /speckit-plan first" in output
-    assert "/speckit.plan" not in output
+    assert "Run /specdat-plan first" in output
+    assert "/specdat.plan" not in output
 
 
 @pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")
@@ -925,8 +925,8 @@ def test_check_prerequisites_ps_uses_invoke_separator_in_tasks_hint(
 
     output = result.stderr + result.stdout
     assert result.returncode != 0
-    assert "Run /speckit-tasks first" in output
-    assert "/speckit.tasks" not in output
+    assert "Run /specdat-tasks first" in output
+    assert "/specdat.tasks" not in output
 
 
 @pytest.mark.skipif(not (HAS_PWSH or _WINDOWS_POWERSHELL), reason="no PowerShell available")

@@ -1,4 +1,4 @@
-"""Tests for --integration flag on specify init (CLI-level)."""
+"""Tests for --integration flag on specdat init (CLI-level)."""
 
 import io
 import json
@@ -70,7 +70,7 @@ class TestInitIntegrationFlag:
             os.chdir(old_cwd)
         assert result.exit_code == 0, f"init failed: {result.output}"
         assert (
-            project / ".github" / "skills" / "speckit-plan" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-plan" / "SKILL.md"
         ).exists()
         assert not (project / ".github" / "agents").exists()
         assert not (project / ".github" / "prompts").exists()
@@ -94,7 +94,7 @@ class TestInitIntegrationFlag:
         # init must not create or manage the agent context file
         assert not (project / ".github" / "copilot-instructions.md").exists()
 
-        shared_manifest = project / ".specify" / "integrations" / "speckit.manifest.json"
+        shared_manifest = project / ".specify" / "integrations" / "specdat.manifest.json"
         assert shared_manifest.exists()
 
     def test_noninteractive_init_defaults_to_copilot(self, tmp_path, monkeypatch):
@@ -116,7 +116,7 @@ class TestInitIntegrationFlag:
         assert result.exit_code == 0, result.output
         assert f"defaulting to '{specify_cli.DEFAULT_INIT_INTEGRATION}'" in result.output
         assert (
-            project / ".github" / "skills" / "speckit-plan" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-plan" / "SKILL.md"
         ).exists()
 
         data = json.loads((project / ".specify" / "integration.json").read_text(encoding="utf-8"))
@@ -281,14 +281,14 @@ class TestInitIntegrationFlag:
         self, tmp_path, monkeypatch
     ):
         # The interactive integration picker must receive the resolved
-        # SPECKIT_INTEGRATION_DEFAULT value as its default_key, not the
+        # SPECDAT_INTEGRATION_DEFAULT value as its default_key, not the
         # hardcoded constant (guards the picker wiring against regression).
         from typer.testing import CliRunner
         from specify_cli import app
         import specify_cli.commands.init as init_mod
 
         monkeypatch.setattr(init_mod, "_stdin_is_interactive", lambda: True)
-        monkeypatch.setenv("SPECKIT_INTEGRATION_DEFAULT", "gemini")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_DEFAULT", "gemini")
 
         captured = {}
 
@@ -385,7 +385,7 @@ class TestInitIntegrationFlag:
             os.chdir(old_cwd)
         assert result.exit_code == 0
         assert (
-            project / ".github" / "skills" / "speckit-plan" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-plan" / "SKILL.md"
         ).exists()
 
     def test_init_optional_preset_failure_reports_target_and_continues(
@@ -449,7 +449,7 @@ class TestInitIntegrationFlag:
                     "version": "1.0.0",
                     "description": "Provides a ratified constitution",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {
                     "templates": [{
                         "type": "template",
@@ -491,7 +491,7 @@ class TestInitIntegrationFlag:
         project.mkdir()
         commands_dir = project / ".claude" / "skills"
         commands_dir.mkdir(parents=True)
-        skill_dir = commands_dir / "speckit-specify"
+        skill_dir = commands_dir / "specdat-specify"
         skill_dir.mkdir(parents=True)
         command_file = skill_dir / "SKILL.md"
         command_file.write_text("# preexisting command\n", encoding="utf-8")
@@ -510,8 +510,8 @@ class TestInitIntegrationFlag:
         assert command_file.exists()
         # init replaces skills (not additive); verify the file has valid skill content
         assert command_file.exists()
-        assert "speckit-specify" in command_file.read_text(encoding="utf-8")
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert "specdat-specify" in command_file.read_text(encoding="utf-8")
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
     def test_shared_infra_skips_existing_files_without_force(self, tmp_path):
         """Pre-existing shared files are not overwritten without --force."""
@@ -602,7 +602,7 @@ class TestInitIntegrationFlag:
         # manifest as a managed file (hash matches on disk) — a pre-refactor install.
         stale_rel = ".specify/scripts/bash/update-agent-context.sh"
         (scripts_dir / "update-agent-context.sh").write_text("# legacy orphan\n", encoding="utf-8")
-        manifest = IntegrationManifest("speckit", project, version="test")
+        manifest = IntegrationManifest("specdat", project, version="test")
         manifest.record_existing(stale_rel)
         manifest.save()
 
@@ -610,7 +610,7 @@ class TestInitIntegrationFlag:
 
         # The orphan is gone and the manifest no longer tracks it.
         assert not (scripts_dir / "update-agent-context.sh").exists()
-        refreshed = IntegrationManifest.load("speckit", project)
+        refreshed = IntegrationManifest.load("specdat", project)
         assert stale_rel not in refreshed.files
         # Scripts the core DOES ship are installed and tracked.
         assert (scripts_dir / "common.sh").exists()
@@ -630,7 +630,7 @@ class TestInitIntegrationFlag:
 
         stale = scripts_dir / "update-agent-context.sh"
         stale.write_text("# original managed\n", encoding="utf-8")
-        manifest = IntegrationManifest("speckit", project, version="test")
+        manifest = IntegrationManifest("specdat", project, version="test")
         manifest.record_existing(".specify/scripts/bash/update-agent-context.sh")
         manifest.save()
 
@@ -658,7 +658,7 @@ class TestInitIntegrationFlag:
         stale_rel = ".specify/scripts/bash/update-agent-context.sh"
         stale = scripts_dir / "update-agent-context.sh"
         stale.write_text("# legacy orphan\n", encoding="utf-8")
-        manifest = IntegrationManifest("speckit", project, version="test")
+        manifest = IntegrationManifest("specdat", project, version="test")
         manifest.record_existing(stale_rel)
         manifest.save()
         # File removed out of band, but the manifest still tracks it.
@@ -666,7 +666,7 @@ class TestInitIntegrationFlag:
 
         _install_shared_infra(project, "sh", force=False)
 
-        refreshed = IntegrationManifest.load("speckit", project)
+        refreshed = IntegrationManifest.load("specdat", project)
         assert stale_rel not in refreshed.files
 
     def test_shared_infra_empty_script_source_keeps_tracked_scripts(self, tmp_path, monkeypatch):
@@ -688,7 +688,7 @@ class TestInitIntegrationFlag:
         scripts_dir.mkdir(parents=True)
         tracked_rel = ".specify/scripts/bash/common.sh"
         (scripts_dir / "common.sh").write_text("# tracked\n", encoding="utf-8")
-        manifest = IntegrationManifest("speckit", project, version="test")
+        manifest = IntegrationManifest("specdat", project, version="test")
         manifest.record_existing(tracked_rel)
         manifest.save()
 
@@ -696,7 +696,7 @@ class TestInitIntegrationFlag:
 
         # Empty source → scripts_scanned stays False → nothing deleted.
         assert (scripts_dir / "common.sh").exists()
-        refreshed = IntegrationManifest.load("speckit", project)
+        refreshed = IntegrationManifest.load("specdat", project)
         assert tracked_rel in refreshed.files
 
     def test_shared_infra_stale_cleanup_ignores_unsafe_manifest_keys(self, tmp_path):
@@ -723,9 +723,9 @@ class TestInitIntegrationFlag:
         # segment, with the *matching* hash so that — absent the containment guard
         # — stale-cleanup would consider it managed and unlink the target.
         traversal_key = ".specify/scripts/bash/../keep-me.sh"
-        (manifest_dir / "speckit.manifest.json").write_text(
+        (manifest_dir / "specdat.manifest.json").write_text(
             json.dumps({
-                "integration": "speckit",
+                "integration": "specdat",
                 "version": "test",
                 "files": {traversal_key: hashlib.sha256(victim_bytes).hexdigest()},
             }),
@@ -761,7 +761,7 @@ class TestInitIntegrationFlag:
         stale_rel = ".specify/scripts/bash/update-agent-context.sh"
         stale = scripts_dir / "update-agent-context.sh"
         stale.write_text("# legacy orphan\n", encoding="utf-8")
-        manifest = IntegrationManifest("speckit", project, version="test")
+        manifest = IntegrationManifest("specdat", project, version="test")
         manifest.record_existing(stale_rel)
         manifest.save()
 
@@ -803,10 +803,10 @@ class TestInitIntegrationFlag:
         captured = capsys.readouterr()
         plain = strip_ansi(captured.out)
         assert "already exist and were not updated" in plain
-        assert "specify init --here --force" in plain
+        assert "specdat init --here --force" in plain
         # Rich may wrap long lines; normalize whitespace for the second command
         normalized = " ".join(plain.split())
-        assert "specify integration upgrade --force" in normalized
+        assert "specdat integration upgrade --force" in normalized
 
     def test_shared_infra_warns_when_manifest_cannot_be_loaded(self, tmp_path, capsys):
         """Invalid shared manifests warn before falling back to a new manifest."""
@@ -816,7 +816,7 @@ class TestInitIntegrationFlag:
         project.mkdir()
         integrations_dir = project / ".specify" / "integrations"
         integrations_dir.mkdir(parents=True)
-        manifest_path = integrations_dir / "speckit.manifest.json"
+        manifest_path = integrations_dir / "specdat.manifest.json"
         manifest_path.write_text("{not json", encoding="utf-8")
 
         _install_shared_infra(project, "sh")
@@ -833,7 +833,7 @@ class TestInitIntegrationFlag:
         project.mkdir()
         integrations_dir = project / ".specify" / "integrations"
         integrations_dir.mkdir(parents=True)
-        manifest_path = integrations_dir / "speckit.manifest.json"
+        manifest_path = integrations_dir / "specdat.manifest.json"
         manifest_path.write_bytes(b"\xff\xfe\x00")
 
         _install_shared_infra(project, "sh")
@@ -935,7 +935,7 @@ class TestInitIntegrationFlag:
 
         outside = tmp_path / "outside-manifest.json"
         outside.write_text("# outside\n", encoding="utf-8")
-        os.symlink(outside, integrations_dir / "speckit.manifest.json")
+        os.symlink(outside, integrations_dir / "specdat.manifest.json")
 
         core_pack = tmp_path / "core-pack"
         templates_src = core_pack / "templates"
@@ -1134,7 +1134,7 @@ class TestInitIntegrationFlag:
         assert "already exist and were not updated" not in captured.out
 
     def test_init_here_force_overwrites_shared_infra(self, tmp_path):
-        """E2E: specify init --here --force overwrites shared infra files."""
+        """E2E: specdat init --here --force overwrites shared infra files."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -1292,7 +1292,7 @@ class TestForceExistingDirectory:
     """Tests for --force merging into an existing named directory."""
 
     def test_force_merges_into_existing_dir(self, tmp_path):
-        """specify init <dir> --force succeeds when the directory already exists."""
+        """specdat init <dir> --force succeeds when the directory already exists."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -1313,12 +1313,12 @@ class TestForceExistingDirectory:
         # Pre-existing file should survive
         assert marker.read_text(encoding="utf-8") == "keep me"
 
-        # Spec Kit files should be installed
+        # SpecDat files should be installed
         assert (target / ".specify" / "init-options.json").exists()
         assert (target / ".specify" / "templates" / "spec-template.md").exists()
 
     def test_without_force_errors_on_existing_dir(self, tmp_path):
-        """specify init <dir> without --force errors when directory exists."""
+        """specdat init <dir> without --force errors when directory exists."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -1336,7 +1336,7 @@ class TestForceExistingDirectory:
 
 
 class TestGitExtensionOptIn:
-    """Tests verifying that the git extension is opt-in (not auto-installed) during specify init."""
+    """Tests verifying that the git extension is opt-in (not auto-installed) during specdat init."""
 
     def test_git_extension_not_auto_installed(self, tmp_path):
         """Git extension is NOT installed automatically during init."""
@@ -1406,12 +1406,12 @@ class TestGitExtensionOptIn:
         # Git extension skill commands should NOT be present
         claude_skills = project / ".claude" / "skills"
         assert claude_skills.exists(), "Claude skills directory was not created"
-        git_skills = [f for f in claude_skills.iterdir() if f.name.startswith("speckit-git-")]
+        git_skills = [f for f in claude_skills.iterdir() if f.name.startswith("specdat-git-")]
         assert len(git_skills) == 0, "git extension commands should not be registered by default"
 
 
 class TestSharedInfraCommandRefs:
-    """Verify _install_shared_infra resolves __SPECKIT_COMMAND_*__ in shared infra."""
+    """Verify _install_shared_infra resolves __SPECDAT_COMMAND_*__ in shared infra."""
 
     @staticmethod
     def _combined_script_content(project, script_type):
@@ -1430,7 +1430,7 @@ class TestSharedInfraCommandRefs:
         )
 
     def test_dot_separator_in_page_templates(self, tmp_path):
-        """Markdown agents get /speckit.<name> in page templates."""
+        """Markdown agents get /specdat.<name> in page templates."""
         from specify_cli import _install_shared_infra
 
         project = tmp_path / "dot-test"
@@ -1442,16 +1442,16 @@ class TestSharedInfraCommandRefs:
         plan = project / ".specify" / "templates" / "plan-template.md"
         assert plan.exists()
         content = plan.read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_" not in content, "unresolved placeholder in plan-template.md"
-        assert "/speckit.plan" in content
+        assert "__SPECDAT_COMMAND_" not in content, "unresolved placeholder in plan-template.md"
+        assert "/specdat.plan" in content
 
         checklist = project / ".specify" / "templates" / "checklist-template.md"
         content = checklist.read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_" not in content
-        assert "/speckit.checklist" in content
+        assert "__SPECDAT_COMMAND_" not in content
+        assert "/specdat.checklist" in content
 
     def test_hyphen_separator_in_page_templates(self, tmp_path):
-        """Skills agents get /speckit-<name> in page templates."""
+        """Skills agents get /specdat-<name> in page templates."""
         from specify_cli import _install_shared_infra
 
         project = tmp_path / "hyphen-test"
@@ -1463,17 +1463,17 @@ class TestSharedInfraCommandRefs:
         plan = project / ".specify" / "templates" / "plan-template.md"
         assert plan.exists()
         content = plan.read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_" not in content, "unresolved placeholder in plan-template.md"
-        assert "/speckit-plan" in content
-        assert "/speckit.plan" not in content, "dot-notation leaked into skills page template"
+        assert "__SPECDAT_COMMAND_" not in content, "unresolved placeholder in plan-template.md"
+        assert "/specdat-plan" in content
+        assert "/specdat.plan" not in content, "dot-notation leaked into skills page template"
 
         tasks = project / ".specify" / "templates" / "tasks-template.md"
         content = tasks.read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_" not in content
-        assert "/speckit-tasks" in content
+        assert "__SPECDAT_COMMAND_" not in content
+        assert "/specdat-tasks" in content
 
     def test_dollar_prefix_in_page_templates(self, tmp_path):
-        """Dollar-style skills agents get $speckit-<name> in page templates."""
+        """Dollar-style skills agents get $specdat-<name> in page templates."""
         from specify_cli import _install_shared_infra
 
         project = tmp_path / "dollar-test"
@@ -1486,12 +1486,12 @@ class TestSharedInfraCommandRefs:
 
         plan = project / ".specify" / "templates" / "plan-template.md"
         content = plan.read_text(encoding="utf-8")
-        assert "$speckit-plan" in content
-        assert "/speckit-plan" not in content
+        assert "$specdat-plan" in content
+        assert "/specdat-plan" not in content
 
     @pytest.mark.parametrize("script_type", ["sh", "ps"])
     def test_dot_separator_in_shared_scripts(self, tmp_path, script_type):
-        """Markdown agents get /speckit.<name> in shared script hints."""
+        """Markdown agents get /specdat.<name> in shared script hints."""
         from specify_cli import _install_shared_infra
 
         project = tmp_path / f"dot-script-{script_type}"
@@ -1501,17 +1501,17 @@ class TestSharedInfraCommandRefs:
         _install_shared_infra(project, script_type, invoke_separator=".")
 
         content = self._combined_script_content(project, script_type)
-        assert "__SPECKIT_COMMAND_" not in content
-        assert "/speckit.specify" in content
-        assert "/speckit.plan" in content
-        assert "/speckit.tasks" in content
-        assert "/speckit-specify" not in content
-        assert "/speckit-plan" not in content
-        assert "/speckit-tasks" not in content
+        assert "__SPECDAT_COMMAND_" not in content
+        assert "/specdat.specify" in content
+        assert "/specdat.plan" in content
+        assert "/specdat.tasks" in content
+        assert "/specdat-specify" not in content
+        assert "/specdat-plan" not in content
+        assert "/specdat-tasks" not in content
 
     @pytest.mark.parametrize("script_type", ["sh", "ps"])
     def test_hyphen_separator_in_shared_scripts(self, tmp_path, script_type):
-        """Skills agents get /speckit-<name> in shared script hints."""
+        """Skills agents get /specdat-<name> in shared script hints."""
         from specify_cli import _install_shared_infra
 
         project = tmp_path / f"hyphen-script-{script_type}"
@@ -1521,13 +1521,13 @@ class TestSharedInfraCommandRefs:
         _install_shared_infra(project, script_type, invoke_separator="-")
 
         content = self._combined_script_content(project, script_type)
-        assert "__SPECKIT_COMMAND_" not in content
-        assert "/speckit-specify" in content
-        assert "/speckit-plan" in content
-        assert "/speckit-tasks" in content
-        assert "/speckit.specify" not in content
-        assert "/speckit.plan" not in content
-        assert "/speckit.tasks" not in content
+        assert "__SPECDAT_COMMAND_" not in content
+        assert "/specdat-specify" in content
+        assert "/specdat-plan" in content
+        assert "/specdat-tasks" in content
+        assert "/specdat.specify" not in content
+        assert "/specdat.plan" not in content
+        assert "/specdat.tasks" not in content
 
     @pytest.mark.parametrize("script_type", ["sh", "ps", "py"])
     def test_dollar_prefix_in_shared_scripts(self, tmp_path, script_type):
@@ -1554,22 +1554,22 @@ class TestSharedInfraCommandRefs:
             )
             common = project / ".specify" / "scripts" / "python" / "common.py"
             namespace = runpy.run_path(str(common))
-            assert namespace["format_speckit_command"]("plan", project) == (
-                "$speckit-plan"
+            assert namespace["format_specdat_command"]("plan", project) == (
+                "$specdat-plan"
             )
             return
 
         content = self._combined_script_content(project, script_type)
-        assert "$speckit-specify" in content
-        assert "$speckit-plan" in content
-        assert "$speckit-tasks" in content
-        assert "/speckit-specify" not in content
-        assert "/speckit-plan" not in content
-        assert "/speckit-tasks" not in content
+        assert "$specdat-specify" in content
+        assert "$specdat-plan" in content
+        assert "$specdat-tasks" in content
+        assert "/specdat-specify" not in content
+        assert "/specdat-plan" not in content
+        assert "/specdat-tasks" not in content
         if script_type == "sh":
-            assert r"\$speckit-specify" in content
-            assert r"\$speckit-plan" in content
-            assert r"\$speckit-tasks" in content
+            assert r"\$specdat-specify" in content
+            assert r"\$specdat-plan" in content
+            assert r"\$specdat-tasks" in content
 
     def test_full_init_claude_resolves_page_templates(self, tmp_path):
         """Full CLI init with Claude (skills agent) produces hyphen refs in page templates."""
@@ -1594,12 +1594,12 @@ class TestSharedInfraCommandRefs:
 
         plan = project / ".specify" / "templates" / "plan-template.md"
         content = plan.read_text(encoding="utf-8")
-        assert "/speckit-plan" in content, "Claude (skills) should use /speckit-plan"
-        assert "__SPECKIT_COMMAND_" not in content
+        assert "/specdat-plan" in content, "Claude (skills) should use /specdat-plan"
+        assert "__SPECDAT_COMMAND_" not in content
 
         script_content = self._combined_script_content(project, "sh")
-        assert "/speckit-specify" in script_content
-        assert "/speckit.specify" not in script_content
+        assert "/specdat-specify" in script_content
+        assert "/specdat.specify" not in script_content
 
     def test_full_init_copilot_resolves_page_templates(self, tmp_path):
         """Default Copilot skills mode produces hyphen refs in page templates."""
@@ -1624,13 +1624,13 @@ class TestSharedInfraCommandRefs:
 
         plan = project / ".specify" / "templates" / "plan-template.md"
         content = plan.read_text(encoding="utf-8")
-        assert "/speckit-plan" in content, "Copilot skills should use /speckit-plan"
-        assert "/speckit.plan" not in content
-        assert "__SPECKIT_COMMAND_" not in content
+        assert "/specdat-plan" in content, "Copilot skills should use /specdat-plan"
+        assert "/specdat.plan" not in content
+        assert "__SPECDAT_COMMAND_" not in content
 
         script_content = self._combined_script_content(project, "sh")
-        assert "/speckit-specify" in script_content
-        assert "/speckit.specify" not in script_content
+        assert "/specdat-specify" in script_content
+        assert "/specdat.specify" not in script_content
 
     def test_full_init_copilot_commands_resolves_page_templates(self, tmp_path):
         """Copilot --commands produces dot refs in page templates."""
@@ -1656,13 +1656,13 @@ class TestSharedInfraCommandRefs:
 
         plan = project / ".specify" / "templates" / "plan-template.md"
         content = plan.read_text(encoding="utf-8")
-        assert "/speckit.plan" in content, "Copilot --commands should use /speckit.plan"
-        assert "/speckit-plan" not in content
-        assert "__SPECKIT_COMMAND_" not in content
+        assert "/specdat.plan" in content, "Copilot --commands should use /specdat.plan"
+        assert "/specdat-plan" not in content
+        assert "__SPECDAT_COMMAND_" not in content
 
         script_content = self._combined_script_content(project, "sh")
-        assert "/speckit.specify" in script_content
-        assert "/speckit-specify" not in script_content
+        assert "/specdat.specify" in script_content
+        assert "/specdat-specify" not in script_content
 
 
 class TestIntegrationCatalogDiscoveryCLI:
@@ -1880,14 +1880,14 @@ class TestIntegrationCatalogDiscoveryCLI:
         project.mkdir()
         result = self._invoke(["integration", "search"], project)
         assert result.exit_code == 1
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_catalog_list_requires_specify_project(self, tmp_path):
         project = tmp_path / "bare"
         project.mkdir()
         result = self._invoke(["integration", "catalog", "list"], project)
         assert result.exit_code == 1
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_primary_integration_commands_require_specify_project(self, tmp_path):
         project = tmp_path / "bare"
@@ -1907,7 +1907,7 @@ class TestIntegrationCatalogDiscoveryCLI:
                 f"command={command!r}, exit_code={result.exit_code}, output={result.output!r}"
             )
             assert result.exit_code == 1, failure_context
-            assert "Not a Spec Kit project" in result.output, failure_context
+            assert "Not a SpecDat project" in result.output, failure_context
 
     def test_integration_commands_require_specify_directory(self, tmp_path):
         project = tmp_path / "bad"
@@ -1922,7 +1922,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         for command in commands:
             result = self._invoke(command, project)
             assert result.exit_code == 1, result.output
-            assert "Not a Spec Kit project" in result.output
+            assert "Not a SpecDat project" in result.output
 
     def test_project_scoped_commands_require_specify_directory(self, tmp_path):
         project = tmp_path / "bad-feature-commands"
@@ -1973,7 +1973,7 @@ class TestIntegrationCatalogDiscoveryCLI:
                 f"command={command!r}, exit_code={result.exit_code}, output={result.output!r}"
             )
             assert result.exit_code == 1, failure_context
-            assert "Not a Spec Kit project" in result.output, failure_context
+            assert "Not a SpecDat project" in result.output, failure_context
 
     def test_catalog_config_output_uses_posix_paths(self, tmp_path):
         project = self._make_project(tmp_path)
@@ -2085,7 +2085,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         assert "Found 2 integration(s)" in result.output
         assert "acme-coder" in result.output
         assert "stellar-agent" in result.output
-        assert "specify integration install stellar-agent" not in normalized_output
+        assert "specdat integration install stellar-agent" not in normalized_output
         assert "Only built-in integration IDs can be installed" in normalized_output
 
     def test_search_validates_integration_json_before_catalog_lookup(
@@ -2160,7 +2160,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         )
         assert result.exit_code == 0, result.output
         assert "No integrations found" in result.output
-        assert "specify integration search" in result.output
+        assert "specdat integration search" in result.output
 
     def test_search_marks_discovery_only_entry(self, tmp_path, monkeypatch):
         project = self._make_project(tmp_path)
@@ -2266,7 +2266,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
         # Corrupt YAML to drive _load_catalog_config -> IntegrationValidationError.
         cfg = project / ".specify" / "integration-catalogs.yml"
         invalid_yaml = "catalogs:\n  - [bad\n"
@@ -2285,14 +2285,14 @@ class TestIntegrationCatalogDiscoveryCLI:
     ):
         project = self._make_project(tmp_path)
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_CATALOG_URL",
+            "SPECDAT_INTEGRATION_CATALOG_URL",
             "http://insecure.example.com/catalog.json",
         )
 
         result = self._invoke(["integration", "search"], project)
         normalized_output = _normalize_cli_output(result.output)
         assert result.exit_code == 1, result.output
-        assert "SPECKIT_INTEGRATION_CATALOG_URL environment variable" in normalized_output
+        assert "SPECDAT_INTEGRATION_CATALOG_URL environment variable" in normalized_output
         assert "unset it to use the configured catalog files" in normalized_output
         assert ".specify/integration-catalogs.yml" in normalized_output
         assert "~/.specify/integration-catalogs.yml" in normalized_output
@@ -2302,7 +2302,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         self, tmp_path, monkeypatch
     ):
         project = self._make_project(tmp_path)
-        monkeypatch.setenv("SPECKIT_INTEGRATION_CATALOG_URL", "   ")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_CATALOG_URL", "   ")
 
         from specify_cli.integrations.catalog import (
             IntegrationCatalog,
@@ -2319,7 +2319,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         assert result.exit_code == 1, result.output
         assert "temporarily unavailable" in normalized_output
         assert (
-            "SPECKIT_INTEGRATION_CATALOG_URL environment variable"
+            "SPECDAT_INTEGRATION_CATALOG_URL environment variable"
             not in normalized_output
         )
 
@@ -2331,7 +2331,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
         cfg = project / ".specify" / "integration-catalogs.yml"
         invalid_yaml = "catalogs:\n  - [bad\n"
         cfg.write_text(invalid_yaml, encoding="utf-8")
@@ -2351,7 +2351,7 @@ class TestIntegrationCatalogDiscoveryCLI:
     ):
         project = self._make_project(tmp_path)
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_CATALOG_URL",
+            "SPECDAT_INTEGRATION_CATALOG_URL",
             "http://insecure.example.com/catalog.json",
         )
 
@@ -2360,7 +2360,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         )
         normalized_output = _normalize_cli_output(result.output)
         assert result.exit_code == 1, result.output
-        assert "SPECKIT_INTEGRATION_CATALOG_URL" in normalized_output
+        assert "SPECDAT_INTEGRATION_CATALOG_URL" in normalized_output
         assert "unset it to use the configured catalog files" in normalized_output
         assert "Try again when online" not in normalized_output
 
@@ -2370,7 +2370,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
         result = self._invoke(["integration", "catalog", "list"], project)
         assert result.exit_code == 0, result.output
         assert "Integration Catalog Sources" in result.output
@@ -2387,7 +2387,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
 
         add_result = self._invoke(
             [
@@ -2426,7 +2426,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
         cfg_path = project / ".specify" / "integration-catalogs.yml"
         cfg_path.write_text(
             yaml.dump(
@@ -2461,7 +2461,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_CATALOG_URL",
+            "SPECDAT_INTEGRATION_CATALOG_URL",
             "https://env.example.com/catalog.json",
         )
         cfg_path = project / ".specify" / "integration-catalogs.yml"
@@ -2483,7 +2483,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         result = self._invoke(["integration", "catalog", "list"], project)
         normalized_output = _normalize_cli_output(result.output)
         assert result.exit_code == 0, result.output
-        assert "SPECKIT_INTEGRATION_CATALOG_URL is set" in normalized_output
+        assert "SPECDAT_INTEGRATION_CATALOG_URL is set" in normalized_output
         assert "supersedes configured catalog files" in normalized_output
         assert "non-removable" in normalized_output
         assert "https://env.example.com/catalog.json" in normalized_output
@@ -2498,7 +2498,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
 
         padded_url = "  https://padded.example.com/catalog.json  "
         clean_url = "https://padded.example.com/catalog.json"
@@ -2591,7 +2591,7 @@ class TestIntegrationCatalogDiscoveryCLI:
         project = self._make_project(tmp_path)
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
-        monkeypatch.delenv("SPECKIT_INTEGRATION_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_INTEGRATION_CATALOG_URL", raising=False)
 
         add = self._invoke(
             [
@@ -2630,7 +2630,7 @@ def test_refresh_shared_templates_preserves_recovered_user_file(tmp_path):
     user) template without --force, matching install_shared_infra's gate (#2918).
     """
     from specify_cli.shared_infra import (
-        load_speckit_manifest,
+        load_specdat_manifest,
         refresh_shared_templates,
     )
 
@@ -2641,7 +2641,7 @@ def test_refresh_shared_templates_preserves_recovered_user_file(tmp_path):
     user_file.write_text("# USER CUSTOM CONTENT\n", encoding="utf-8")
 
     # Record the pre-existing file as recovered (its hash was adopted, not written).
-    manifest = load_speckit_manifest(project, version="test", console=_NoopConsole())
+    manifest = load_specdat_manifest(project, version="test", console=_NoopConsole())
     rel = ".specify/templates/spec-template.md"
     manifest.record_existing(rel, recovered=True)
     manifest.save()
@@ -2667,7 +2667,7 @@ def test_refresh_shared_templates_preserves_recovered_user_file(tmp_path):
 
 
 class TestExtensionFlag:
-    """Tests for the --extension flag on specify init."""
+    """Tests for the --extension flag on specdat init."""
 
     def _run_init(self, tmp_path, args, project_name="ext-test"):
         from unittest.mock import patch
@@ -2680,10 +2680,10 @@ class TestExtensionFlag:
         try:
             os.chdir(project)
             runner = CliRunner()
-            # Patch get_speckit_version to return a stable (non-dev) version so that
+            # Patch get_specdat_version to return a stable (non-dev) version so that
             # the extension compatibility check (SpecifierSet(">=0.2.0")) passes.
             with patch(
-                "specify_cli.commands.init.get_speckit_version",
+                "specify_cli.commands.init.get_specdat_version",
                 return_value="0.8.2",
             ):
                 result = runner.invoke(app, [

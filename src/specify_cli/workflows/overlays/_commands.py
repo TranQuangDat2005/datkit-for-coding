@@ -1,4 +1,4 @@
-"""CLI handlers for ``specify workflow overlay *`` and ``specify workflow resolve``."""
+"""CLI handlers for ``specdat workflow overlay *`` and ``specdat workflow resolve``."""
 
 from __future__ import annotations
 

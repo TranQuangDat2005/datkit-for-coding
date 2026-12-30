@@ -145,8 +145,8 @@ def test_builtin_community_catalog_uses_core_pack_snapshot_offline(
         '{"schema_version":"1.0","bundles":{"packaged":{'
         '"id":"packaged","name":"Packaged","version":"1.0.0",'
         '"role":"developer","description":"Packaged catalog entry.",'
-        '"author":"Spec Kit","license":"MIT","download_url":"",'
-        '"requires":{"speckit_version":">=0.1.0"},'
+        '"author":"SpecDat","license":"MIT","download_url":"",'
+        '"requires":{"specdat_version":">=0.1.0"},'
         '"provides":{},"verified":false}}}',
         encoding="utf-8",
     )

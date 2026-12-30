@@ -1,4 +1,4 @@
-"""specify integration list/status/use/search/info + catalog list/add/remove command handlers."""
+"""specdat integration list/status/use/search/info + catalog list/add/remove command handlers."""
 from __future__ import annotations
 
 import json
@@ -121,7 +121,7 @@ def integration_list(
         console.print(f"[dim]Installed integrations:[/dim] [cyan]{', '.join(sorted(installed_keys))}[/cyan]")
     else:
         console.print("\n[yellow]No integration currently installed.[/yellow]")
-        console.print("Install one with: [cyan]specify integration install <key>[/cyan]")
+        console.print("Install one with: [cyan]specdat integration install <key>[/cyan]")
 
 
 def _print_integration_status_report(report: dict[str, Any]) -> None:
@@ -221,7 +221,7 @@ def integration_use(
         if installed_keys:
             console.print(f"[yellow]Installed integrations:[/yellow] {', '.join(installed_keys)}")
         else:
-            console.print("Install one with: [cyan]specify integration install <key>[/cyan]")
+            console.print("Install one with: [cyan]specdat integration install <key>[/cyan]")
         raise typer.Exit(1)
 
     integration = get_integration(key)
@@ -241,7 +241,7 @@ def integration_use(
         refresh_templates_force=force,
         refresh_hint=(
             "To overwrite customizations, re-run with "
-            f"[cyan]specify integration use {key} --force[/cyan]."
+            f"[cyan]specdat integration use {key} --force[/cyan]."
         ),
     )
     _register_extensions_for_agent(
@@ -297,9 +297,9 @@ def integration_search(
         raise typer.Exit(1)
     except IntegrationCatalogError as exc:
         console.print(f"[red]Error:[/red] {exc}")
-        if os.environ.get("SPECKIT_INTEGRATION_CATALOG_URL", "").strip():
+        if os.environ.get("SPECDAT_INTEGRATION_CATALOG_URL", "").strip():
             console.print(
-                "\nTip: Check the SPECKIT_INTEGRATION_CATALOG_URL environment variable for an invalid "
+                "\nTip: Check the SPECDAT_INTEGRATION_CATALOG_URL environment variable for an invalid "
                 "catalog URL, or unset it to use the configured catalog files "
                 "(.specify/integration-catalogs.yml or ~/.specify/integration-catalogs.yml)."
             )
@@ -313,7 +313,7 @@ def integration_search(
             console.print("\nTry:")
             console.print("  • Broader search terms")
             console.print("  • Remove filters")
-            console.print("  • specify integration search (show all)")
+            console.print("  • specdat integration search (show all)")
         return
 
     console.print(f"\n[green]Found {len(results)} integration(s):[/green]\n")
@@ -349,11 +349,11 @@ def integration_search(
         if iid_value == installed_key:
             console.print("\n  [green]✓ Installed[/green] (currently active)")
         elif iid_value in INTEGRATION_REGISTRY:
-            console.print(f"\n  [cyan]Install:[/cyan] specify integration install {iid}")
+            console.print(f"\n  [cyan]Install:[/cyan] specdat integration install {iid}")
         elif install_allowed:
             console.print(
                 "\n  [yellow]Found in catalog.[/yellow] Only built-in integration IDs "
-                "can be installed with 'specify integration install'."
+                "can be installed with 'specdat integration install'."
             )
         else:
             console.print(
@@ -450,16 +450,16 @@ def integration_info(
                 "(.specify/integration-catalogs.yml or ~/.specify/integration-catalogs.yml), "
                 "or use a built-in integration ID directly."
             )
-        elif os.environ.get("SPECKIT_INTEGRATION_CATALOG_URL", "").strip():
+        elif os.environ.get("SPECDAT_INTEGRATION_CATALOG_URL", "").strip():
             console.print(
-                "\nCheck whether SPECKIT_INTEGRATION_CATALOG_URL is set correctly and reachable, "
+                "\nCheck whether SPECDAT_INTEGRATION_CATALOG_URL is set correctly and reachable, "
                 "or unset it to use the configured catalog files, or use a built-in integration ID directly."
             )
         else:
             console.print("\nTry again when online, or use a built-in integration ID directly.")
     else:
         console.print(f"[red]Error:[/red] Integration '{safe_integration_id}' not found")
-        console.print("\nTry: specify integration search")
+        console.print("\nTry: specdat integration search")
     raise typer.Exit(1)
 
 
@@ -471,7 +471,7 @@ def integration_catalog_list():
 
     project_root = _require_specify_project()
     catalog = IntegrationCatalog(project_root)
-    env_override = os.environ.get("SPECKIT_INTEGRATION_CATALOG_URL", "").strip()
+    env_override = os.environ.get("SPECDAT_INTEGRATION_CATALOG_URL", "").strip()
 
     try:
         if env_override:
@@ -487,7 +487,7 @@ def integration_catalog_list():
     console.print("\n[bold cyan]Integration Catalog Sources:[/bold cyan]\n")
     if env_override:
         console.print(
-            "  SPECKIT_INTEGRATION_CATALOG_URL is set; it supersedes configured catalog files."
+            "  SPECDAT_INTEGRATION_CATALOG_URL is set; it supersedes configured catalog files."
         )
         console.print(
             "  Project/user catalog sources are not active while the env override is set.\n"

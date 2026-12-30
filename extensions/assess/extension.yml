@@ -4,33 +4,33 @@ extension:
   id: assess
   name: "Idea Assessment Pipeline"
   version: "1.0.0"
-  description: "Assess an idea before Spec-Driven Development via intake, research, define, shape, and decide. A go verdict hands off to /speckit.specify; a kill closes it. Lives under .specify/assessments/<slug>/"
+  description: "Assess an idea before Spec-Driven Development via intake, research, define, shape, and decide. A go verdict hands off to /specdat.specify; a kill closes it. Lives under .specify/assessments/<slug>/"
   category: "process"
   effect: "read-write"
   author: spec-kit-core
-  repository: https://github.com/github/spec-kit
+  repository: https://github.com/TranQuangDat2005/datkit-for-coding
   license: MIT
 
 requires:
-  speckit_version: ">=0.9.0"
+  specdat_version: ">=0.9.0"
 
 provides:
   commands:
-    - name: speckit.assess.intake
-      file: commands/speckit.assess.intake.md
+    - name: specdat.assess.intake
+      file: commands/specdat.assess.intake.md
       description: "Capture and normalize a raw idea (text, URL, ticket, or codebase pointer) into an intake note"
-    - name: speckit.assess.research
-      file: commands/speckit.assess.research.md
+    - name: specdat.assess.research
+      file: commands/specdat.assess.research.md
       description: "Gather evidence — users, market, prior art, and data — to support or challenge the idea"
-    - name: speckit.assess.define
-      file: commands/speckit.assess.define.md
+    - name: specdat.assess.define
+      file: commands/specdat.assess.define.md
       description: "Define the problem: who is affected, what hurts, goals, non-goals, and success metrics"
-    - name: speckit.assess.shape
-      file: commands/speckit.assess.shape.md
+    - name: specdat.assess.shape
+      file: commands/specdat.assess.shape.md
       description: "Shape a concept: solution options, scope, appetite, and trade-offs (no implementation design)"
-    - name: speckit.assess.decide
-      file: commands/speckit.assess.decide.md
-      description: "Apply a go / needs-clarification / kill gate and hand survivors off to /speckit.specify"
+    - name: specdat.assess.decide
+      file: commands/specdat.assess.decide.md
+      description: "Apply a go / needs-clarification / kill gate and hand survivors off to /specdat.specify"
 
 tags:
   - "assessment"

@@ -1,8 +1,8 @@
 """Command Code integration — skills-based agent.
 
-Command Code loads agent skills from ``.commandcode/skills/speckit-<name>/SKILL.md``
+Command Code loads agent skills from ``.commandcode/skills/specdat-<name>/SKILL.md``
 (project) or ``~/.commandcode/skills/`` (personal). Skills are invoked in chat
-with ``$speckit-<name>``.
+with ``$specdat-<name>``.
 """
 
 from __future__ import annotations

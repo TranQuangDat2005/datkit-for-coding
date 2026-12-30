@@ -20,7 +20,7 @@ class TestKilocodeIntegration(MarkdownIntegrationTests):
         """Extension commands still register into legacy Kilo projects."""
         legacy_dir = tmp_path / ".kilocode" / "workflows"
         legacy_dir.mkdir(parents=True)
-        (legacy_dir / "speckit.specify.md").write_text(
+        (legacy_dir / "specdat.specify.md").write_text(
             "# existing", encoding="utf-8"
         )
 
@@ -32,7 +32,7 @@ class TestKilocodeIntegration(MarkdownIntegrationTests):
         )
 
         registrar = CommandRegistrar()
-        commands = [{"name": "speckit.myext", "file": "myext.md"}]
+        commands = [{"name": "specdat.myext", "file": "myext.md"}]
         results = registrar.register_commands(
             self.KEY,
             commands,
@@ -41,19 +41,19 @@ class TestKilocodeIntegration(MarkdownIntegrationTests):
             tmp_path,
         )
 
-        assert results == ["speckit.myext"]
-        assert (legacy_dir / "speckit.myext.md").exists()
+        assert results == ["specdat.myext"]
+        assert (legacy_dir / "specdat.myext.md").exists()
         assert not (tmp_path / ".kilo" / "commands").exists()
 
     def test_legacy_dir_extension_unregister(self, tmp_path):
         """Unregister removes commands from legacy Kilo projects."""
         legacy_dir = tmp_path / ".kilocode" / "workflows"
         legacy_dir.mkdir(parents=True)
-        cmd_file = legacy_dir / "speckit.myext.md"
+        cmd_file = legacy_dir / "specdat.myext.md"
         cmd_file.write_text("# ext command", encoding="utf-8")
 
         registrar = CommandRegistrar()
-        registrar.unregister_commands({"kilocode": ["speckit.myext"]}, tmp_path)
+        registrar.unregister_commands({"kilocode": ["specdat.myext"]}, tmp_path)
 
         assert not cmd_file.exists()
 
@@ -64,13 +64,13 @@ class TestKilocodeIntegration(MarkdownIntegrationTests):
         legacy_dir = tmp_path / ".kilocode" / "workflows"
         legacy_dir.mkdir(parents=True)
 
-        canonical_cmd = canonical_dir / "speckit.myext.md"
+        canonical_cmd = canonical_dir / "specdat.myext.md"
         canonical_cmd.write_text("# ext command", encoding="utf-8")
-        legacy_cmd = legacy_dir / "speckit.myext.md"
+        legacy_cmd = legacy_dir / "specdat.myext.md"
         legacy_cmd.write_text("# stale ext command", encoding="utf-8")
 
         registrar = CommandRegistrar()
-        registrar.unregister_commands({"kilocode": ["speckit.myext"]}, tmp_path)
+        registrar.unregister_commands({"kilocode": ["specdat.myext"]}, tmp_path)
 
         assert not canonical_cmd.exists()
         assert not legacy_cmd.exists()

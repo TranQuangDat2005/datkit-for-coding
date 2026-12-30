@@ -24,7 +24,7 @@ def _isolate_integration_home_session(tmp_path_factory):
     The per-test fixture below re-points HOME for each test, but function-scoped
     fixtures do not apply to module-/session-scoped fixtures. Some of those (e.g.
     the ``status_*_template`` fixtures in ``test_integration_subcommand.py``) run
-    ``specify init`` during setup, before any per-test isolation takes effect.
+    ``specdat init`` during setup, before any per-test isolation takes effect.
     A standalone ``MonkeyPatch`` gives them an isolated home too.
     """
     monkeypatch = pytest.MonkeyPatch()

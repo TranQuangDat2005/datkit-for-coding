@@ -49,7 +49,7 @@ def _clean_env() -> dict[str, str]:
 
 
 def _make_project(root: Path, name: str) -> Path:
-    """Create <root>/<name>/.specify (the minimal Spec Kit project marker)."""
+    """Create <root>/<name>/.specify (the minimal SpecDat project marker)."""
     proj = root / name
     (proj / ".specify").mkdir(parents=True)
     return proj
@@ -149,7 +149,7 @@ def test_trailing_slash_tolerated(tmp_path: Path) -> None:
 def test_precedence_over_cwd_project(tmp_path: Path) -> None:
     """P4: feature resolution happens inside the *target* project, not cwd.
 
-    cwd is itself a valid Spec Kit project; SPECIFY_INIT_DIR must redirect
+    cwd is itself a valid SpecDat project; SPECIFY_INIT_DIR must redirect
     resolution to the target project, so a relative SPECIFY_FEATURE_DIRECTORY
     normalizes under the target root, not cwd.
     """
@@ -271,7 +271,7 @@ def test_path_without_specify_errors_no_fallback(tmp_path: Path) -> None:
     env = {**_clean_env(), "SPECIFY_INIT_DIR": str(nodot)}
     result = _bash("get_repo_root", cwd=web, env=env)
     assert result.returncode != 0
-    assert "not a Spec Kit project" in result.stderr
+    assert "not a SpecDat project" in result.stderr
     assert _bash_path(web) not in result.stdout
 
 
@@ -296,7 +296,7 @@ def _bash_git_create(
     args: list[str], cwd: Path, env: dict[str, str]
 ) -> subprocess.CompletedProcess:
     """Run the bundled git extension's create-new-feature-branch.sh (the real
-    /speckit.specify before_specify entrypoint)."""
+    /specdat.specify before_specify entrypoint)."""
     return subprocess.run(
         ["bash", str(GIT_CREATE_FEATURE_SH), *args],
         cwd=cwd,
@@ -461,7 +461,7 @@ def test_ps_path_without_specify_errors_no_fallback(tmp_path: Path) -> None:
     env = {**_clean_env(), "SPECIFY_INIT_DIR": str(nodot)}
     result = _ps("Get-RepoRoot", cwd=web, env=env)
     assert result.returncode != 0
-    assert "not a Spec Kit project" in result.stderr
+    assert "not a SpecDat project" in result.stderr
 
 
 @requires_pwsh
@@ -594,11 +594,11 @@ def test_ps_drive_root_reports_root_not_bare_drive(tmp_path: Path) -> None:
     """
     root = Path(tmp_path.anchor or "/")
     if (root / ".specify").exists():
-        pytest.skip("filesystem root is itself a Spec Kit project")
+        pytest.skip("filesystem root is itself a SpecDat project")
     env = {**_clean_env(), "SPECIFY_INIT_DIR": str(root)}
     result = _ps("Get-RepoRoot", cwd=tmp_path, env=env)
     assert result.returncode != 0
-    assert "not a Spec Kit project" in result.stderr
+    assert "not a SpecDat project" in result.stderr
     # The error echoes the resolved root, so it pins what the trim produced:
     # 'C:\' (or '/') intact, never the bare 'C:' (or '') a naive TrimEnd leaves.
     reported = result.stderr.replace("\r", "").rstrip("\n").split("directory): ", 1)[-1]

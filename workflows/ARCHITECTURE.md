@@ -6,11 +6,11 @@ For usage instructions, see [README.md](README.md).
 
 ## Execution Model
 
-When `specify workflow run` is invoked, the engine loads a YAML definition, resolves inputs, and dispatches steps sequentially through the step registry:
+When `specdat workflow run` is invoked, the engine loads a YAML definition, resolves inputs, and dispatches steps sequentially through the step registry:
 
 ```mermaid
 flowchart TD
-    A["specify workflow run my-workflow"] --> B["WorkflowEngine.load_workflow()"]
+    A["specdat workflow run my-workflow"] --> B["WorkflowEngine.load_workflow()"]
     B --> C["WorkflowDefinition.from_yaml()"]
     C --> D["_resolve_inputs()"]
     D --> E["validate_workflow()"]
@@ -68,7 +68,7 @@ flowchart LR
     E -- "resume()" --> B
 ```
 
-When a `gate` step pauses execution, the engine persists `current_step_index` and all accumulated `step_results`. On `specify workflow resume <run_id>`, the engine restores the context and continues from the paused step.
+When a `gate` step pauses execution, the engine persists `current_step_index` and all accumulated `step_results`. On `specdat workflow resume <run_id>`, the engine restores the context and continues from the paused step.
 
 > **Note:** Resume tracking is at the top-level step index only. If a
 > nested step (inside `if`/`switch`/`while`) pauses, resume re-runs
@@ -81,10 +81,10 @@ The engine ships with 11 built-in step types, each in its own subpackage under `
 
 | Type Key | Class | Purpose | Returns `next_steps`? |
 |----------|-------|---------|-----------------------|
-| `command` | `CommandStep` | Invoke an installed Spec Kit command via integration CLI | No |
+| `command` | `CommandStep` | Invoke an installed SpecDat command via integration CLI | No |
 | `prompt` | `PromptStep` | Send an arbitrary inline prompt to integration CLI | No |
 | `shell` | `ShellStep` | Run a shell command, capture output | No |
-| `init` | `InitStep` | Bootstrap a project (equivalent to `specify init`) | No |
+| `init` | `InitStep` | Bootstrap a project (equivalent to `specdat init`) | No |
 | `gate` | `GateStep` | Interactive human review/approval | No (pauses in CI) |
 | `if` | `IfThenStep` | Conditional branching (then/else) | Yes |
 | `switch` | `SwitchStep` | Multi-branch dispatch on expression | Yes |
@@ -151,8 +151,8 @@ Missing required inputs raise `ValueError`. Inputs with `default` values use the
 
 ```mermaid
 flowchart TD
-    A["specify workflow search"] --> B["WorkflowCatalog.get_active_catalogs()"]
-    B --> C{SPECKIT_WORKFLOW_CATALOG_URL set?}
+    A["specdat workflow search"] --> B["WorkflowCatalog.get_active_catalogs()"]
+    B --> C{SPECDAT_WORKFLOW_CATALOG_URL set?}
     C -- Yes --> D["Single custom catalog"]
     C -- No --> E{.specify/workflow-catalogs.yml exists?}
     E -- Yes --> F["Project-level catalog stack"]
@@ -171,7 +171,7 @@ flowchart TD
 
 Catalogs are fetched with a 1-hour cache (per-URL, SHA256-hashed cache files in `.specify/workflows/.cache/`). Each catalog entry has a `priority` (for merge ordering) and `install_allowed` flag.
 
-When `specify workflow add <id>` installs from catalog, it downloads the workflow YAML from the catalog entry's `url` field into `.specify/workflows/<id>/workflow.yml`.
+When `specdat workflow add <id>` installs from catalog, it downloads the workflow YAML from the catalog entry's `url` field into `.specify/workflows/<id>/workflow.yml`.
 
 ## State and Configuration Locations
 
@@ -199,7 +199,7 @@ src/specify_cli/
 │   └── steps/
 │       ├── command/         # Dispatch command to AI integration
 │       ├── shell/           # Run shell command
-│       ├── init/            # Bootstrap a project (specify init)
+│       ├── init/            # Bootstrap a project (specdat init)
 │       ├── gate/            # Human review checkpoint
 │       ├── if_then/         # Conditional branching
 │       ├── prompt/          # Arbitrary inline prompts
@@ -208,7 +208,7 @@ src/specify_cli/
 │       ├── do_while/        # Do-while loop
 │       ├── fan_out/         # Sequential per-item dispatch
 │       └── fan_in/          # Result aggregation
-└── __init__.py              # CLI commands: specify workflow run/resume/status/
+└── __init__.py              # CLI commands: specdat workflow run/resume/status/
                              #   list/add/remove/search/info,
-                             #   specify workflow catalog list/add/remove
+                             #   specdat workflow catalog list/add/remove
 ```

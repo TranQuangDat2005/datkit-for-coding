@@ -66,21 +66,21 @@ class TestAlquimiaAIIntegration:
         skills_dir = tmp_path / ".alquimia" / "skills"
         assert skills_dir.is_dir()
 
-        plan_skill = skills_dir / "speckit-plan" / "SKILL.md"
+        plan_skill = skills_dir / "specdat-plan" / "SKILL.md"
         assert plan_skill.exists()
 
         content = plan_skill.read_text(encoding="utf-8")
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert "__AGENT__" not in content
-        assert "__SPECKIT_COMMAND_" not in content, "unprocessed __SPECKIT_COMMAND_*__"
-        assert "/speckit." not in content, (
-            "skills agent must use /speckit-<name> not /speckit.<name>"
+        assert "__SPECDAT_COMMAND_" not in content, "unprocessed __SPECDAT_COMMAND_*__"
+        assert "/specdat." not in content, (
+            "skills agent must use /specdat-<name> not /specdat.<name>"
         )
 
         parts = content.split("---", 2)
         parsed = yaml.safe_load(parts[1])
-        assert parsed["name"] == "speckit-plan"
+        assert parsed["name"] == "specdat-plan"
         assert parsed["user-invocable"] is True
         assert parsed["disable-model-invocation"] is False
         assert parsed["metadata"]["source"] == "templates/commands/plan.md"
@@ -105,7 +105,7 @@ class TestAlquimiaAIIntegration:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text
+                assert "<!-- SPECDAT START -->" not in text
 
     def test_teardown_does_not_touch_existing_context_file(self, tmp_path):
         """A user-authored context file is left intact on teardown."""
@@ -147,7 +147,7 @@ class TestAlquimiaAIIntegration:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0, result.output
-        assert (project / ".alquimia" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".alquimia" / "skills" / "specdat-plan" / "SKILL.md").exists()
         assert not (project / ".alquimia" / "commands").exists()
 
         init_options = json.loads(
@@ -185,7 +185,7 @@ class TestAlquimiaAIIntegration:
 
         assert result.exit_code == 0, result.output
         assert (
-            project / ".alquimia" / "skills" / "speckit-specify" / "SKILL.md"
+            project / ".alquimia" / "skills" / "specdat-specify" / "SKILL.md"
         ).exists()
         assert (
             project / ".specify" / "integrations" / "alquimia.manifest.json"
@@ -230,7 +230,7 @@ class TestAlquimiaAIIntegration:
             project / ".specify" / "integrations" / "alquimia.manifest.json"
         ).exists()
 
-        skill_file = project / ".alquimia" / "skills" / "speckit-plan" / "SKILL.md"
+        skill_file = project / ".alquimia" / "skills" / "specdat-plan" / "SKILL.md"
         assert skill_file.exists()
         skill_content = skill_file.read_text(encoding="utf-8")
         assert "user-invocable: true" in skill_content
@@ -266,7 +266,7 @@ class TestAlquimiaAIIntegration:
 
         assert result.exit_code == 0
         assert (
-            target / ".alquimia" / "skills" / "speckit-specify" / "SKILL.md"
+            target / ".alquimia" / "skills" / "specdat-specify" / "SKILL.md"
         ).exists()
 
     def test_alquimia_preset_creates_new_skill_without_commands_dir(self, tmp_path):
@@ -285,7 +285,7 @@ class TestAlquimiaAIIntegration:
         preset_dir = tmp_path / "alquimia-skill-command"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.research.md").write_text(
+        (preset_dir / "commands" / "specdat.research.md").write_text(
             "---\n"
             "description: Research workflow\n"
             "---\n\n"
@@ -299,13 +299,13 @@ class TestAlquimiaAIIntegration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.research",
-                        "file": "commands/speckit.research.md",
+                        "name": "specdat.research",
+                        "file": "commands/specdat.research.md",
                     }
                 ]
             },
@@ -316,16 +316,16 @@ class TestAlquimiaAIIntegration:
         manager = PresetManager(project)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-research" / "SKILL.md"
+        skill_file = skills_dir / "specdat-research" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
         assert "preset:alquimia-skill-command" in content
-        assert "name: speckit-research" in content
+        assert "name: specdat-research" in content
         assert "user-invocable: true" in content
         assert "disable-model-invocation: false" in content
 
         metadata = manager.registry.get("alquimia-skill-command")
-        assert "speckit-research" in metadata.get("registered_skills", {}).get(
+        assert "specdat-research" in metadata.get("registered_skills", {}).get(
             "alquimia", []
         )
 
@@ -346,8 +346,8 @@ class TestAlquimiaArgumentHints:
         assert len(skill_files) > 0
         for f in skill_files:
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-") :]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-") :]
             content = f.read_text(encoding="utf-8")
             if stem in ARGUMENT_HINTS:
                 assert "argument-hint:" in content, (
@@ -365,10 +365,10 @@ class TestAlquimiaArgumentHints:
         created = i.setup(tmp_path, m, script_type="sh")
         skill_files = [f for f in created if f.name == "SKILL.md"]
         for f in skill_files:
-            # Extract stem: speckit-plan -> plan
+            # Extract stem: specdat-plan -> plan
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-") :]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-") :]
             expected_hint = ARGUMENT_HINTS.get(stem)
             content = f.read_text(encoding="utf-8")
             if expected_hint is None:
@@ -393,8 +393,8 @@ class TestAlquimiaArgumentHints:
             frontmatter = parts[1]
             body = parts[2]
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-") :]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-") :]
             if stem in ARGUMENT_HINTS:
                 assert "argument-hint:" in frontmatter, (
                     f"{f.parent.name}/SKILL.md: argument-hint not in frontmatter section"
@@ -417,8 +417,8 @@ class TestAlquimiaArgumentHints:
             content = f.read_text(encoding="utf-8")
             lines = content.splitlines()
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-") :]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-") :]
             if stem not in ARGUMENT_HINTS:
                 assert "argument-hint:" not in content, (
                     f"{f.parent.name}/SKILL.md unexpectedly has argument-hint frontmatter"
@@ -481,13 +481,13 @@ class TestAlquimiaArgumentHints:
         from specify_cli.integrations.alquimia import AlquimiaAIIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "Create or update the feature specification from a natural "
                 "language feature description. Also accepts an issue URL "
                 "resolved via gh CLI (demo customization)."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -508,13 +508,13 @@ class TestAlquimiaArgumentHints:
         from specify_cli.integrations.alquimia import AlquimiaAIIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "Create or update the feature specification from a natural "
                 "language feature description. Also accepts a GitHub "
                 "issue/PR URL or #N reference resolved via gh CLI (demo)."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -540,7 +540,7 @@ class TestAlquimiaArgumentHints:
         from specify_cli.integrations.alquimia import AlquimiaAIIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "First paragraph of a fairly long description that will "
                 "need to wrap across multiple lines when dumped by PyYAML."
@@ -548,7 +548,7 @@ class TestAlquimiaArgumentHints:
                 "Second paragraph continues the description after a blank "
                 "line separator to force embedded newlines in the scalar."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -603,7 +603,7 @@ class TestAlquimiaDisableModelInvocation:
         from specify_cli.agents import CommandRegistrar
 
         fm = CommandRegistrar.build_skill_frontmatter(
-            "codex", "speckit-plan", "desc", "templates/commands/plan.md"
+            "codex", "specdat-plan", "desc", "templates/commands/plan.md"
         )
         assert "disable-model-invocation" not in fm
         assert "user-invocable" not in fm
@@ -629,7 +629,7 @@ class TestAlquimiaHookCommandNote:
         i = get_integration("alquimia")
         m = IntegrationManifest("alquimia", tmp_path)
         i.setup(tmp_path, m, script_type="sh")
-        specify_skill = tmp_path / ".alquimia/skills/speckit-specify/SKILL.md"
+        specify_skill = tmp_path / ".alquimia/skills/specdat-specify/SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         # The customized core templates phrase hook instructions without the

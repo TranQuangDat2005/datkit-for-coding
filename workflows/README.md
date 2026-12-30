@@ -1,6 +1,6 @@
 # Workflows
 
-Workflows are multi-step, resumable automation pipelines defined in YAML. They orchestrate Spec Kit commands across integrations, evaluate control flow, and pause at human review gates — enabling end-to-end Spec-Driven Development cycles without manual step-by-step invocation.
+Workflows are multi-step, resumable automation pipelines defined in YAML. They orchestrate SpecDat commands across integrations, evaluate control flow, and pause at human review gates — enabling end-to-end Spec-Driven Development cycles without manual step-by-step invocation.
 
 ## How It Works
 
@@ -9,7 +9,7 @@ A workflow definition declares a sequence of steps. The engine executes them in 
 ```yaml
 steps:
   - id: specify
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ inputs.spec }}"
 
@@ -20,7 +20,7 @@ steps:
     on_reject: abort
 
   - id: plan
-    command: speckit.plan
+    command: specdat.plan
 ```
 
 For detailed architecture and internals, see [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -29,28 +29,28 @@ For detailed architecture and internals, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```bash
 # Search available workflows
-specify workflow search
+specdat workflow search
 
 # Install the built-in SDD workflow
-specify workflow add speckit
+specdat workflow add specdat
 
 # Or run directly from a local YAML file
-specify workflow run ./workflow.yml --input spec="Build a user authentication system with OAuth support"
+specdat workflow run ./workflow.yml --input spec="Build a user authentication system with OAuth support"
 
 # Run an installed workflow with inputs
-specify workflow run speckit --input spec="Build a user authentication system with OAuth support"
+specdat workflow run specdat --input spec="Build a user authentication system with OAuth support"
 
 # Check run status
-specify workflow status
+specdat workflow status
 
 # Resume after a gate pause
-specify workflow resume <run_id>
+specdat workflow resume <run_id>
 
 # Get detailed workflow info
-specify workflow info speckit
+specdat workflow info specdat
 
 # Remove a workflow
-specify workflow remove speckit
+specdat workflow remove specdat
 ```
 
 ## Running Workflows
@@ -58,20 +58,20 @@ specify workflow remove speckit
 ### From an Installed Workflow
 
 ```bash
-specify workflow add speckit
-specify workflow run speckit --input spec="Build a user authentication system with OAuth support"
+specdat workflow add specdat
+specdat workflow run specdat --input spec="Build a user authentication system with OAuth support"
 ```
 
 ### From a Local YAML File
 
 ```bash
-specify workflow run ./my-workflow.yml --input spec="Build a user authentication system with OAuth support"
+specdat workflow run ./my-workflow.yml --input spec="Build a user authentication system with OAuth support"
 ```
 
 ### Multiple Inputs
 
 ```bash
-specify workflow run speckit \
+specdat workflow run specdat \
   --input spec="Build a user authentication system with OAuth support" \
   --input scope="backend-only"
 ```
@@ -82,11 +82,11 @@ Workflows support 11 built-in step types:
 
 ### Command Steps (default)
 
-Invoke an installed Spec Kit command by name via the integration CLI:
+Invoke an installed SpecDat command by name via the integration CLI:
 
 ```yaml
 - id: specify
-  command: speckit.specify
+  command: specdat.specify
   input:
     args: "{{ inputs.spec }}"
   integration: claude        # Optional: override workflow default
@@ -134,7 +134,7 @@ full builds, linter aggregators, or integration-test targets.
 
 ### Init Steps
 
-Bootstrap a project the same way `specify init` does — scaffolding
+Bootstrap a project the same way `specdat init` does — scaffolding
 templates, scripts, shared infrastructure, and the selected coding agent
 integration. Runs non-interactively (defaults to `--ignore-agent-tools`)
 and resolves the integration from the step config or the workflow default:
@@ -152,7 +152,7 @@ and resolves the integration from the step config or the workflow default:
 
 ### Gate Steps
 
-Pause for human review. The workflow resumes when `specify workflow resume` is called:
+Pause for human review. The workflow resumes when `specdat workflow resume` is called:
 
 ```yaml
 - id: review-spec
@@ -172,10 +172,10 @@ Conditional branching based on an expression:
   condition: "{{ inputs.scope == 'full' }}"
   then:
     - id: full-plan
-      command: speckit.plan
+      command: specdat.plan
   else:
     - id: quick-plan
-      command: speckit.plan
+      command: specdat.plan
       options:
         quick: true
 ```
@@ -191,7 +191,7 @@ Multi-branch dispatch on an expression value:
   cases:
     approve:
       - id: plan
-        command: speckit.plan
+        command: specdat.plan
     reject:
       - id: log
         type: shell
@@ -213,7 +213,7 @@ Repeat steps while a condition is truthy:
   max_iterations: 5
   steps:
     - id: fix
-      command: speckit.implement
+      command: specdat.implement
 ```
 
 ### Do-While Loop Steps
@@ -227,7 +227,7 @@ Execute steps at least once, then repeat while condition holds:
   max_iterations: 3
   steps:
     - id: revise
-      command: speckit.specify
+      command: specdat.specify
 ```
 
 ### Fan-Out Steps
@@ -241,7 +241,7 @@ Dispatch a step template for each item in a collection (sequential):
   max_concurrency: 3
   step:
     id: impl
-    command: speckit.implement
+    command: specdat.implement
 ```
 
 ### Fan-In Steps
@@ -270,7 +270,7 @@ the operator via `{{ }}` interpolation in `message`):
 - id: heavy-thing
   type: command
   integration: claude
-  command: speckit.heavy-thing
+  command: specdat.heavy-thing
   continue_on_error: true
 
 - id: check-result
@@ -286,10 +286,10 @@ the operator via `{{ }}` interpolation in `message`):
       condition: "{{ steps.review.output.choice == 'approve' }}"
       then:
         - id: rerun
-          command: speckit.recovery
+          command: specdat.recovery
   else:
     - id: next-thing
-      command: speckit.next-thing
+      command: specdat.next-thing
 ```
 
 A few things worth knowing about that example:
@@ -304,7 +304,7 @@ A few things worth knowing about that example:
 - `on_reject` has three values: `abort` (default — reject → `StepStatus.FAILED`
   with `output.aborted = True`, halts the run), `skip` (reject →
   `StepStatus.COMPLETED`, author handles branching as shown), and `retry`
-  (reject → `StepStatus.PAUSED` so the next `specify workflow resume` re-runs
+  (reject → `StepStatus.PAUSED` so the next `specdat workflow resume` re-runs
   the gate).
 - Gates do not automatically re-run the failed step. To express a
   retry path, either define custom gate options and branch on the
@@ -326,7 +326,7 @@ A few things worth knowing about that example:
   the run — `continue_on_error` does not override them. The flag is
   for transient/expected step failures, not for overriding deliberate
   operator decisions.
-- Structural validation runs up-front: `specify workflow run` rejects
+- Structural validation runs up-front: `specdat workflow run` rejects
   invalid workflow definitions before the run is created, so
   validation failures never reach this code path.
 - When the flag is omitted, behaviour is byte-equivalent to before
@@ -359,7 +359,7 @@ current run:
 
 | Variable | Description |
 |----------|-------------|
-| `context.run_id` | The current workflow run id (the same value Spec Kit prints as `Run ID:` at the end of `workflow run`). Auto-generated runs are 8-character hex from `uuid4`; operator-supplied ids may be any alphanumeric string with hyphens or underscores. Empty string outside a run context. |
+| `context.run_id` | The current workflow run id (the same value SpecDat prints as `Run ID:` at the end of `workflow run`). Auto-generated runs are 8-character hex from `uuid4`; operator-supplied ids may be any alphanumeric string with hyphens or underscores. Empty string outside a run context. |
 | `context.workflow_dir` | The resolved absolute path to the directory containing the workflow source file. For file-loaded workflows this is the parent directory of the YAML file; for installed-by-ID workflows it is the absolute path to the installation directory (e.g. `<project>/.specify/workflows/<id>/`); for string-loaded workflows it is an empty string. On resume the original source directory is preserved from the first execution. |
 
 ```yaml
@@ -375,7 +375,7 @@ current run:
 
 # Pass run id into a command for artifact metadata.
 - id: tag-artifact
-  command: speckit.specify
+  command: specdat.specify
   input:
     args: "{{ context.run_id }}"
 
@@ -419,51 +419,51 @@ Every workflow run persists state to `.specify/workflows/runs/<run_id>/`:
 
 ```bash
 # List all runs with status
-specify workflow status
+specdat workflow status
 
 # Check a specific run
-specify workflow status <run_id>
+specdat workflow status <run_id>
 
 # Resume a paused run (after approving a gate)
-specify workflow resume <run_id>
+specdat workflow resume <run_id>
 
 # Resume a failed run (retries from the failed step)
-specify workflow resume <run_id>
+specdat workflow resume <run_id>
 ```
 
 Run states: `created` → `running` → `completed` | `paused` | `failed` | `aborted`
 
 ## Catalog Management
 
-Workflows are discovered through catalogs. By default, Spec Kit uses the official and community catalogs:
+Workflows are discovered through catalogs. By default, SpecDat uses the official and community catalogs:
 
 > [!NOTE]
-> Community workflows are independently created and maintained by their respective authors. GitHub and the Spec Kit maintainers may review pull requests that add entries to the community catalog for formatting and structure, but they do **not review, audit, endorse, or support the workflow definitions themselves**. Review workflow source before installation and use at your own discretion.
+> Community workflows are independently created and maintained by their respective authors. GitHub and the SpecDat maintainers may review pull requests that add entries to the community catalog for formatting and structure, but they do **not review, audit, endorse, or support the workflow definitions themselves**. Review workflow source before installation and use at your own discretion.
 
 ```bash
 # List active catalogs
-specify workflow catalog list
+specdat workflow catalog list
 
 # Add a custom catalog
-specify workflow catalog add https://example.com/catalog.json --name my-org
+specdat workflow catalog add https://example.com/catalog.json --name my-org
 
 # Remove a catalog
-specify workflow catalog remove <index>
+specdat workflow catalog remove <index>
 ```
 
 ## Creating a Workflow
 
 1. Create a `workflow.yml` following the schema above
-2. Test locally with `specify workflow run ./workflow.yml --input key=value`
-3. Verify with `specify workflow info ./workflow.yml`
+2. Test locally with `specdat workflow run ./workflow.yml --input key=value`
+3. Verify with `specdat workflow info ./workflow.yml`
 4. See [PUBLISHING.md](PUBLISHING.md) to submit to the catalog
 
 ## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `SPECKIT_WORKFLOW_CATALOG_URL` | Override the catalog URL (replaces all defaults) |
-| `SPECKIT_WORKFLOW_DIR` | Set automatically for shell steps; contains the resolved absolute path to the workflow source directory (same value as `{{ context.workflow_dir }}`). Not set when the workflow has no source path (string-loaded workflows). |
+| `SPECDAT_WORKFLOW_CATALOG_URL` | Override the catalog URL (replaces all defaults) |
+| `SPECDAT_WORKFLOW_DIR` | Set automatically for shell steps; contains the resolved absolute path to the workflow source directory (same value as `{{ context.workflow_dir }}`). Not set when the workflow has no source path (string-loaded workflows). |
 
 ## Configuration Files
 
@@ -481,6 +481,6 @@ workflows/
 ├── README.md                               # This file
 ├── catalog.json                            # Official workflow catalog
 ├── catalog.community.json                  # Community workflow catalog
-└── speckit/                                # Built-in SDD cycle workflow
+└── specdat/                                # Built-in SDD cycle workflow
     └── workflow.yml
 ```

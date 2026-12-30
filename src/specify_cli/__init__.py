@@ -12,7 +12,7 @@
 # ]
 # ///
 """
-Specify CLI - Setup tool for Specify projects
+SpecDat CLI - Setup tool for Specify projects
 
 Usage:
     uvx specify-cli.py init <project-name>
@@ -21,9 +21,9 @@ Usage:
 
 Or install globally:
     uv tool install --from specify-cli.py specify-cli
-    specify init <project-name>
-    specify init .
-    specify init --here
+    specdat init <project-name>
+    specdat init .
+    specdat init --here
 """
 
 import os
@@ -57,7 +57,7 @@ from ._assets import (
     _locate_bundled_workflow as _locate_bundled_workflow,
     _locate_core_pack,
     _repo_root,
-    get_speckit_version as get_speckit_version,
+    get_specdat_version as get_specdat_version,
 )
 from ._utils import (
     CLAUDE_LOCAL_PATH as CLAUDE_LOCAL_PATH,
@@ -89,7 +89,7 @@ from ._init_options import (
 )
 
 app = typer.Typer(
-    name="specify",
+    name="specdat",
     help=(
         "Dat Kit - spec-driven development toolkit.\n\n"
         "Update the installed Dat Kit from GitHub:\n"
@@ -103,7 +103,7 @@ app = typer.Typer(
 
 def _version_callback(value: bool):
     if value:
-        console.print(f"specify {get_speckit_version()}")
+        console.print(f"specdat {get_specdat_version()}")
         raise typer.Exit()
 
 @app.callback()
@@ -114,7 +114,7 @@ def callback(
     """Show banner when no subcommand is provided."""
     if ctx.invoked_subcommand is None and "--help" not in sys.argv and "-h" not in sys.argv:
         show_banner()
-        console.print(Align.center("[dim]Run 'specify --help' for usage information[/dim]"))
+        console.print(Align.center("[dim]Run 'specdat --help' for usage information[/dim]"))
         console.print()
 
 def _refresh_shared_templates(
@@ -127,7 +127,7 @@ def _refresh_shared_templates(
     """Refresh default-sensitive shared templates without touching scripts."""
     _refresh_shared_templates_impl(
         project_path,
-        version=get_speckit_version(),
+        version=get_specdat_version(),
         core_pack=_locate_core_pack(),
         repo_root=_repo_root(),
         console=console,
@@ -152,10 +152,10 @@ def _install_shared_infra(
     Copies ``.specify/scripts/<variant>/`` and ``.specify/templates/`` from
     the bundled core_pack or source checkout. ``sh`` installs Bash, ``ps``
     installs PowerShell, and ``py`` installs Python plus the platform shell
-    fallback. Tracks all installed files in ``speckit.manifest.json``.
+    fallback. Tracks all installed files in ``specdat.manifest.json``.
 
     Shared scripts and page templates are processed to resolve
-    ``__SPECKIT_COMMAND_<NAME>__`` placeholders using *invoke_separator*
+    ``__SPECDAT_COMMAND_<NAME>__`` placeholders using *invoke_separator*
     (``"."`` for markdown agents, ``"-"`` for skills agents).
 
     Overwrite policy:
@@ -164,7 +164,7 @@ def _install_shared_infra(
       to avoid following links outside the project root).
     * ``refresh_managed=True`` — overwrite only files whose on-disk hash
       still matches the previously recorded manifest hash (i.e. unmodified
-      files installed by spec-kit). Files with diverging hashes are
+      files installed by SpecDat). Files with diverging hashes are
       treated as user customizations and preserved with a warning.
     * Default — only add missing files; existing ones are skipped.
 
@@ -181,7 +181,7 @@ def _install_shared_infra(
     return _install_shared_infra_impl(
         project_path,
         script_type,
-        version=get_speckit_version(),
+        version=get_specdat_version(),
         core_pack=_locate_core_pack(),
         repo_root=_repo_root(),
         console=console,
@@ -424,12 +424,12 @@ def check():
 
     console.print(tracker.render())
 
-    console.print("\n[bold green]Specify CLI is ready to use![/bold green]")
+    console.print("\n[bold green]SpecDat CLI is ready to use![/bold green]")
 
     if not any(agent_results.values()):
         console.print("[dim]Tip: Install a coding agent for the best experience[/dim]")
 
-    console.print("[dim]Tip: Run 'specify self check' to see the installed CLI version[/dim]")
+    console.print("[dim]Tip: Run 'specdat self check' to see the installed CLI version[/dim]")
 
 
 def _feature_capabilities() -> dict[str, bool]:
@@ -461,7 +461,7 @@ def version(
     """Display version and system information."""
     import platform
 
-    cli_version = get_speckit_version()
+    cli_version = get_specdat_version()
 
     if json_output and not features:
         console.print("[red]Error:[/red] --json requires --features.")
@@ -474,7 +474,7 @@ def version(
             console.print(json.dumps(payload, indent=2))
             return
 
-        console.print(f"Spec Kit CLI: {cli_version}")
+        console.print(f"SpecDat CLI: {cli_version}")
         console.print()
         console.print("Features:")
         for key, enabled in capabilities.items():
@@ -497,7 +497,7 @@ def version(
 
     panel = Panel(
         info_table,
-        title="[bold cyan]Specify CLI Information[/bold cyan]",
+        title="[bold cyan]SpecDat CLI Information[/bold cyan]",
         border_style="cyan",
         padding=(1, 2)
     )
@@ -535,7 +535,7 @@ from ._project import _resolve_init_dir_override as _resolve_init_dir_override  
 
 
 def _require_specify_project() -> Path:
-    """Return the project root if it is a spec-kit project, else exit.
+    """Return the project root if it is a SpecDat project, else exit.
 
     Honors the ``SPECIFY_INIT_DIR`` override (same validation rules as the shell
     scripts) so a member project can be targeted from a monorepo root without
@@ -551,9 +551,9 @@ def _require_specify_project() -> Path:
     project_root = Path.cwd()
     if (project_root / ".specify").is_dir():
         return project_root
-    err_console.print("[red]Error:[/red] Not a Spec Kit project (no .specify/ directory)")
+    err_console.print("[red]Error:[/red] Not a SpecDat project (no .specify/ directory)")
     err_console.print(
-        "Run this command from a Spec Kit project root or set SPECIFY_INIT_DIR to one."
+        "Run this command from a SpecDat project root or set SPECIFY_INIT_DIR to one."
     )
     raise typer.Exit(1)
 
@@ -567,7 +567,7 @@ _register_preset_cmds(app)
 
 # ===== Bundle Commands =====
 
-# Bundler subcommand group (specify bundle ...) — see commands/bundle/.
+# Bundler subcommand group (specdat bundle ...) — see commands/bundle/.
 from .commands.bundle import register as _register_bundle_cmds  # noqa: E402
 _register_bundle_cmds(app)
 

@@ -35,10 +35,10 @@ extension:
 
 # Requirements for this extension
 requires:
-  # CUSTOMIZE: Minimum spec-kit version required
+  # CUSTOMIZE: Minimum SpecDat version required
   # Use >=X.Y.Z for minimum version
   # Use >=X.Y.Z,<Y.0.0 for version range
-  speckit_version: ">=0.1.0"
+  specdat_version: ">=0.1.0"
 
   # CUSTOMIZE: Add MCP tools or other dependencies
   # Remove if no external tools required
@@ -51,15 +51,15 @@ requires:
 provides:
   commands:
     # CUSTOMIZE: Define your commands
-    # Pattern: speckit.{extension-id}.{command-name}
-    - name: "speckit.my-extension.example"
+    # Pattern: specdat.{extension-id}.{command-name}
+    - name: "specdat.my-extension.example"
       file: "commands/example.md"
       description: "Example command that demonstrates functionality"
       # Optional: Add aliases in the same namespaced format
-      aliases: ["speckit.my-extension.example-short"]
+      aliases: ["specdat.my-extension.example-short"]
 
     # ADD MORE COMMANDS: Copy this block for each command
-    # - name: "speckit.my-extension.another-command"
+    # - name: "specdat.my-extension.another-command"
     #   file: "commands/another-command.md"
     #   description: "Another command"
 
@@ -73,9 +73,9 @@ provides:
 # CUSTOMIZE: Define hooks (optional)
 # Remove if no hooks needed
 hooks:
-  # Hook that runs after /speckit.tasks
+  # Hook that runs after /specdat.tasks
   after_tasks:
-    command: "speckit.my-extension.example"
+    command: "specdat.my-extension.example"
     optional: true # User will be prompted
     prompt: "Run example command?"
     description: "Demonstrates hook functionality"
@@ -83,16 +83,16 @@ hooks:
 
   # ADD MORE HOOKS: Copy this block for other events
   # after_implement:
-  #   command: "speckit.my-extension.another"
+  #   command: "specdat.my-extension.another"
   #   optional: false  # Auto-execute without prompting
   #   description: "Runs automatically after implementation"
 
   # MULTIPLE COMMANDS ON ONE EVENT: use a list of entries.
   # Add optional `priority` (integer >= 1, default 10) to order them, lowest first.
   # after_plan:
-  #   - command: "speckit.my-extension.verify"
+  #   - command: "specdat.my-extension.verify"
   #     priority: 5
-  #   - command: "speckit.my-extension.report"
+  #   - command: "specdat.my-extension.report"
   #     priority: 10
 
 # CUSTOMIZE: Add relevant tags (2-5 recommended)

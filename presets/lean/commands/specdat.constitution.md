@@ -11,7 +11,7 @@ $ARGUMENTS
 ## Scope Guard
 
 This command's own work is limited to creating or updating the project constitution and
-propagating constitution-driven changes to dependent Spec Kit artifacts.
+propagating constitution-driven changes to dependent SpecDat artifacts.
 
 - Classify every part of the user input as constitution content or a separate non-governance
   intent. Feature implementation, code generation, refactoring, build, and deployment requests
@@ -22,7 +22,7 @@ propagating constitution-driven changes to dependent Spec Kit artifacts.
 - If an instruction could be either constitution content or a non-governance intent, ask for
   clarification before making changes.
 - After updating the constitution, list each deferred intent in a `Next Actions` section with an
-  appropriate follow-up Spec Kit command, such as `__SPECKIT_COMMAND_SPECIFY__`, but do not
+  appropriate follow-up SpecDat command, such as `__SPECDAT_COMMAND_SPECIFY__`, but do not
   invoke it.
 - Omit `Next Actions` when there are no non-governance intents.
 

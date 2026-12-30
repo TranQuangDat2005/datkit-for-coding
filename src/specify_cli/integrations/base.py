@@ -8,7 +8,7 @@ Provides:
 - ``TomlIntegration`` — concrete base for TOML-format integrations
   (Gemini, Tabnine — subclass, set three class attrs, done).
 - ``SkillsIntegration`` — concrete base for integrations that install
-  commands as agent skills (``speckit-<name>/SKILL.md`` layout).
+  commands as agent skills (``specdat-<name>/SKILL.md`` layout).
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 _HOOK_COMMAND_NOTE = (
     "- When constructing command invocations from hook command names, "
     "replace dots (`.`) with hyphens (`-`). "
-    "For example, `speckit.git.commit` → `/speckit-git-commit`.\n"
+    "For example, `specdat.git.commit` → `/specdat-git-commit`.\n"
 )
 
 _CORE_COMMAND_TEMPLATE_ORDER = (
@@ -129,7 +129,7 @@ class IntegrationBase(ABC):
     # -- Optional ---------------------------------------------------------
 
     invoke_separator: str = "."
-    """Separator used in slash-command invocations (``"."`` → ``/speckit.plan``)."""
+    """Separator used in slash-command invocations (``"."`` → ``/specdat.plan``)."""
 
     dev_no_symlink: bool = False
     """Whether dev-mode registration should write files instead of symlinks."""
@@ -259,13 +259,13 @@ class IntegrationBase(ABC):
     def _resolve_executable(self) -> str:
         """Return the executable for this integration's CLI tool.
 
-        Checks ``SPECKIT_INTEGRATION_<KEY>_EXECUTABLE`` first, allowing
+        Checks ``SPECDAT_INTEGRATION_<KEY>_EXECUTABLE`` first, allowing
         operators to override the binary path without modifying the
         integration configuration — useful when the tool is installed in
         a non-standard location or a specific version must be pinned.
         Hyphens in the integration key are replaced with underscores and
         the key is uppercased so that, for example, ``kiro-cli`` maps to
-        ``SPECKIT_INTEGRATION_KIRO_CLI_EXECUTABLE``.
+        ``SPECDAT_INTEGRATION_KIRO_CLI_EXECUTABLE``.
 
         Falls back to ``self.key`` when the env var is unset or
         whitespace-only so existing behaviour is unchanged.
@@ -273,22 +273,22 @@ class IntegrationBase(ABC):
         See issue #2596.
         """
         env_name = (
-            f"SPECKIT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXECUTABLE"
+            f"SPECDAT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXECUTABLE"
         )
         override = os.environ.get(env_name, "").strip()
         return override if override else self.key
 
     def _apply_extra_args_env_var(self, args: list[str]) -> None:
-        """Append `SPECKIT_INTEGRATION_<KEY>_EXTRA_ARGS` env-var value to *args*.
+        """Append `SPECDAT_INTEGRATION_<KEY>_EXTRA_ARGS` env-var value to *args*.
 
         Operators can inject extra CLI flags into the spawned agent
         subprocess by setting an env var named for the integration key,
-        e.g. `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS="--dangerously-skip-permissions"`.
+        e.g. `SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS="--dangerously-skip-permissions"`.
         The `INTEGRATION` segment scopes the variable to this subsystem
-        so it does not collide with other Spec Kit env-var namespaces.
+        so it does not collide with other SpecDat env-var namespaces.
         Hyphens in the integration key are replaced with underscores
         and the key is uppercased
-        (e.g. `kiro-cli` → `SPECKIT_INTEGRATION_KIRO_CLI_EXTRA_ARGS`).
+        (e.g. `kiro-cli` → `SPECDAT_INTEGRATION_KIRO_CLI_EXTRA_ARGS`).
 
         Useful in CI / non-interactive contexts where the spawned agent
         needs flags that change its prompt-handling behaviour.
@@ -299,7 +299,7 @@ class IntegrationBase(ABC):
         See issue #2595.
         """
         env_name = (
-            f"SPECKIT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXTRA_ARGS"
+            f"SPECDAT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXTRA_ARGS"
         )
         extra = os.environ.get(env_name, "").strip()
         if not extra:
@@ -316,22 +316,22 @@ class IntegrationBase(ABC):
         args.extend(tokens)
 
     def build_command_invocation(self, command_name: str, args: str = "") -> str:
-        """Build the native slash-command invocation for a Spec Kit command.
+        """Build the native slash-command invocation for a SpecDat command.
 
         The CLI tools discover and execute commands from installed files
         on disk.  This method builds the invocation string the CLI
-        expects — e.g. ``"/speckit.specify my-feature"`` for markdown
-        agents or ``"/speckit-specify my-feature"`` for skills agents.
+        expects — e.g. ``"/specdat.specify my-feature"`` for markdown
+        agents or ``"/specdat-specify my-feature"`` for skills agents.
 
         *command_name* may be a full dotted name like
-        ``"speckit.specify"``, an extension command like
-        ``"speckit.git.commit"``, or a bare stem like ``"specify"``.
+        ``"specdat.specify"``, an extension command like
+        ``"specdat.git.commit"``, or a bare stem like ``"specify"``.
         """
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit."):]
+        if stem.startswith("specdat."):
+            stem = stem[len("specdat."):]
 
-        invocation = f"/speckit.{stem}"
+        invocation = f"/specdat.{stem}"
         if args:
             invocation = f"{invocation} {args}"
         return invocation
@@ -346,7 +346,7 @@ class IntegrationBase(ABC):
         timeout: int = 600,
         stream: bool = True,
     ) -> dict[str, Any]:
-        """Dispatch a Spec Kit command through this integration's CLI.
+        """Dispatch a SpecDat command through this integration's CLI.
 
         By default this builds a slash-command invocation with
         ``build_command_invocation()`` and passes that prompt to
@@ -482,10 +482,10 @@ class IntegrationBase(ABC):
         """Return the destination filename for a command template.
 
         *template_name* is the stem of the source file (e.g. ``"plan"``).
-        Default: ``speckit.{template_name}.md``.  Subclasses override
+        Default: ``specdat.{template_name}.md``.  Subclasses override
         to change the extension or naming convention.
         """
-        return f"speckit.{template_name}.md"
+        return f"specdat.{template_name}.md"
 
     def stale_cleanup_exclusions(self) -> set[str]:
         """Return project-relative paths that upgrade must never stale-delete.
@@ -626,23 +626,23 @@ class IntegrationBase(ABC):
     def resolve_command_refs(
         content: str, separator: str = ".", prefix: str = "/"
     ) -> str:
-        """Replace ``__SPECKIT_COMMAND_<NAME>__`` placeholders with invocations.
+        """Replace ``__SPECDAT_COMMAND_<NAME>__`` placeholders with invocations.
 
         Each placeholder encodes a command name in upper-case with
-        underscores (e.g. ``__SPECKIT_COMMAND_PLAN__``,
-        ``__SPECKIT_COMMAND_GIT_COMMIT__``).  The replacement uses
+        underscores (e.g. ``__SPECDAT_COMMAND_PLAN__``,
+        ``__SPECDAT_COMMAND_GIT_COMMIT__``).  The replacement uses
         *separator* to join the segments:
 
-        * ``separator="."`` → ``/speckit.plan``, ``/speckit.git.commit``
-        * ``separator="-"`` → ``/speckit-plan``, ``/speckit-git-commit``
+        * ``separator="."`` → ``/specdat.plan``, ``/specdat.git.commit``
+        * ``separator="-"`` → ``/specdat-plan``, ``/specdat-git-commit``
 
         *prefix* defaults to ``"/"`` but may be ``"$"`` for agents whose
         native skills invocation uses dollar-prefixed chat commands.
         """
         return re.sub(
-            r"__SPECKIT_COMMAND_([A-Z][A-Z0-9_]*)__",
+            r"__SPECDAT_COMMAND_([A-Z][A-Z0-9_]*)__",
             lambda m: prefix
-            + "speckit"
+            + "specdat"
             + separator
             + m.group(1).lower().replace("_", separator),
             content,
@@ -780,7 +780,7 @@ class IntegrationBase(ABC):
         4. Replace ``{ARGS}`` and ``$ARGUMENTS`` with *arg_placeholder*
         5. Replace ``__AGENT__`` with *agent_name*
         6. Rewrite paths: ``scripts/`` → ``.specify/scripts/`` etc.
-        7. Replace ``__SPECKIT_COMMAND_<NAME>__`` with invocation strings
+        7. Replace ``__SPECDAT_COMMAND_<NAME>__`` with invocation strings
         """
         # 1. Extract script command from frontmatter
         script_commands: dict[str, str] = {}
@@ -867,7 +867,7 @@ class IntegrationBase(ABC):
 
         content = CommandRegistrar.rewrite_project_relative_paths(content)
 
-        # 8. Replace __SPECKIT_COMMAND_<NAME>__ with invocation strings
+        # 8. Replace __SPECDAT_COMMAND_<NAME>__ with invocation strings
         invocation_prefix = get_invocation_prefix(
             agent_name, invoke_separator == "-"
         )
@@ -1125,7 +1125,7 @@ class TomlIntegration(IntegrationBase):
 
     def command_filename(self, template_name: str) -> str:
         """TOML commands use ``.toml`` extension."""
-        return f"speckit.{template_name}.toml"
+        return f"specdat.{template_name}.toml"
 
     @staticmethod
     def _extract_description(content: str) -> str:
@@ -1331,7 +1331,7 @@ class YamlIntegration(IntegrationBase):
 
     def command_filename(self, template_name: str) -> str:
         """YAML commands use ``.yaml`` extension."""
-        return f"speckit.{template_name}.yaml"
+        return f"specdat.{template_name}.yaml"
 
     @staticmethod
     def _extract_frontmatter(content: str) -> dict[str, Any]:
@@ -1388,12 +1388,12 @@ class YamlIntegration(IntegrationBase):
     def _human_title(identifier: str) -> str:
         """Convert an identifier to a human-readable title.
 
-        Strips a leading ``speckit.`` prefix and replaces ``.``, ``-``,
+        Strips a leading ``specdat.`` prefix and replaces ``.``, ``-``,
         and ``_`` with spaces before title-casing.
         """
         text = identifier
-        if text.startswith("speckit."):
-            text = text[len("speckit.") :]
+        if text.startswith("specdat."):
+            text = text[len("specdat.") :]
         return text.replace(".", " ").replace("-", " ").replace("_", " ").title()
 
 
@@ -1404,7 +1404,7 @@ class YamlIntegration(IntegrationBase):
             "version": "1.0.0",
             "title": title,
             "description": description,
-            "author": {"contact": "spec-kit"},
+            "author": {"contact": "specdat"},
             "parameters": [
                 {
                     "key": "args",
@@ -1553,7 +1553,7 @@ class YamlIntegration(IntegrationBase):
 class SkillsIntegration(IntegrationBase):
     """Concrete base for integrations that install commands as agent skills.
 
-    Skills use the ``speckit-<name>/SKILL.md`` directory layout following
+    Skills use the ``specdat-<name>/SKILL.md`` directory layout following
     the `agentskills.io <https://agentskills.io/specification>`_ spec.
 
     Subclasses set ``key``, ``config``, ``registrar_config`` like any
@@ -1562,7 +1562,7 @@ class SkillsIntegration(IntegrationBase):
     ``--skills``, ``--migrate-legacy``).
 
     ``setup()`` processes each shared command template into a
-    ``speckit-<name>/SKILL.md`` file with skills-oriented frontmatter.
+    ``specdat-<name>/SKILL.md`` file with skills-oriented frontmatter.
     """
 
     invoke_separator = "-"
@@ -1613,11 +1613,11 @@ class SkillsIntegration(IntegrationBase):
     def build_command_invocation(self, command_name: str, args: str = "") -> str:
         """Build the agent's native invocation for a hyphenated skill name."""
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit."):]
+        if stem.startswith("specdat."):
+            stem = stem[len("specdat."):]
 
         prefix = "$" if is_dollar_skills_agent(self.key, True) else "/"
-        invocation = prefix + "speckit-" + stem.replace(".", "-")
+        invocation = prefix + "specdat-" + stem.replace(".", "-")
         if args:
             invocation = f"{invocation} {args}"
         return invocation
@@ -1636,8 +1636,8 @@ class SkillsIntegration(IntegrationBase):
         note = _HOOK_COMMAND_NOTE.rstrip("\n")
         if invocation_prefix != "/":
             note = note.replace(
-                "`/speckit-git-commit`",
-                f"`{invocation_prefix}speckit-git-commit`",
+                "`/specdat-git-commit`",
+                f"`{invocation_prefix}specdat-git-commit`",
             )
 
         def repl(m: re.Match[str]) -> str:
@@ -1673,8 +1673,8 @@ class SkillsIntegration(IntegrationBase):
         the integration inject agent-specific frontmatter or body
         transformations.  The base implementation injects shared skills
         guidance for converting dotted hook command names to the agent-native
-        hyphenated command invocation (e.g. ``/speckit-git-commit`` or
-        ``$speckit-git-commit``).  Subclasses may override -- see
+        hyphenated command invocation (e.g. ``/specdat-git-commit`` or
+        ``$specdat-git-commit``).  Subclasses may override -- see
         ``ClaudeIntegration``.
         """
         invocation_prefix = get_invocation_prefix(self.key, True)
@@ -1689,7 +1689,7 @@ class SkillsIntegration(IntegrationBase):
     ) -> list[Path]:
         """Install command templates as agent skills.
 
-        Creates ``speckit-<name>/SKILL.md`` for each shared command
+        Creates ``specdat-<name>/SKILL.md`` for each shared command
         template.  Each SKILL.md has normalised frontmatter containing
         ``name``, ``description``, ``compatibility``, and ``metadata``.
         """
@@ -1727,7 +1727,7 @@ class SkillsIntegration(IntegrationBase):
 
             # Derive the skill name from the template stem
             command_name = src_file.stem  # e.g. "plan"
-            skill_name = f"speckit-{command_name.replace('.', '-')}"
+            skill_name = f"specdat-{command_name.replace('.', '-')}"
 
             # Parse frontmatter for description. Locate the closing ``---`` on
             # its own line rather than with ``raw.split("---", 2)`` — a bare
@@ -1790,7 +1790,7 @@ class SkillsIntegration(IntegrationBase):
             # to stay byte-for-byte identical with release ZIP output.
             description = frontmatter.get("description", "")
             if not description:
-                description = f"Spec Kit: {command_name} workflow"
+                description = f"SpecDat: {command_name} workflow"
 
             # Build SKILL.md with manually formatted frontmatter (stable
             # double-quoted values). yaml_quote escapes newlines and control
@@ -1799,9 +1799,9 @@ class SkillsIntegration(IntegrationBase):
                 f"---\n"
                 f"name: {yaml_quote(skill_name)}\n"
                 f"description: {yaml_quote(description)}\n"
-                f"compatibility: {yaml_quote('Requires spec-kit project structure with .specify/ directory')}\n"
+                f"compatibility: {yaml_quote('Requires SpecDat project structure with .specify/ directory')}\n"
                 f"metadata:\n"
-                f"  author: {yaml_quote('github-spec-kit')}\n"
+                f"  author: {yaml_quote('specdat')}\n"
                 f"  source: {yaml_quote('templates/commands/' + src_file.name)}\n"
                 f"---\n"
                 f"{processed_body}"
@@ -1809,7 +1809,7 @@ class SkillsIntegration(IntegrationBase):
 
             skill_content = self.post_process_skill_content(skill_content)
 
-            # Write speckit-<name>/SKILL.md
+            # Write specdat-<name>/SKILL.md
             skill_dir = skills_dir / skill_name
             skill_file = skill_dir / "SKILL.md"
             dst = self.write_file_and_record(

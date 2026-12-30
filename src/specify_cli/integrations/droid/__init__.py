@@ -1,7 +1,7 @@
 """Factory Droid CLI integration — skills-based agent.
 
 Droid discovers project skills from
-``.factory/skills/speckit-<name>/SKILL.md``. Spec Kit installs into that
+``.factory/skills/specdat-<name>/SKILL.md``. SpecDat installs into that
 native tree so the generated skills are visible to Droid without extra
 configuration.
 
@@ -75,7 +75,7 @@ class DroidIntegration(SkillsIntegration):
         """Inject Droid-specific skill frontmatter flags.
 
         Applies the shared hook-command normalization note (skills agents use
-        hyphenated ``/speckit-<name>`` invocations, not dotted ``/speckit.<name>``)
+        hyphenated ``/specdat-<name>`` invocations, not dotted ``/specdat.<name>``)
         and the Droid-specific ``user-invocable`` / ``disable-model-invocation``
         frontmatter flags so skills are both user- and Droid-invocable.
         """
@@ -93,17 +93,17 @@ class DroidIntegration(SkillsIntegration):
     ) -> list[str] | None:
         """Build CLI arguments for non-interactive ``droid`` execution.
 
-        Uses ``droid exec "<prompt>"`` for headless dispatch. Spec Kit does
+        Uses ``droid exec "<prompt>"`` for headless dispatch. SpecDat does
         not auto-apply any permission-bypass flag: operators who want to
         skip interactive confirmation can pass it through
-        ``SPECKIT_INTEGRATION_DROID_EXTRA_ARGS`` (e.g.
-        ``SPECKIT_INTEGRATION_DROID_EXTRA_ARGS="--skip-permissions-unsafe"``).
+        ``SPECDAT_INTEGRATION_DROID_EXTRA_ARGS`` (e.g.
+        ``SPECDAT_INTEGRATION_DROID_EXTRA_ARGS="--skip-permissions-unsafe"``).
 
         Output format and model selection mirror the documented CLI flags:
         ``--output-format json`` (when ``output_json`` is set) and
         ``--model <id>``. Operator-supplied extra args via
-        ``SPECKIT_INTEGRATION_DROID_EXTRA_ARGS`` are appended after the
-        canonical Spec Kit flags so the canonical flags are guaranteed to
+        ``SPECDAT_INTEGRATION_DROID_EXTRA_ARGS`` are appended after the
+        canonical SpecDat flags so the canonical flags are guaranteed to
         be present in argv. Note that with duplicate-flag CLI parsing the
         later (operator-supplied) value may take precedence over the
         canonical one, so operators can still override ``--model`` or
@@ -116,10 +116,10 @@ class DroidIntegration(SkillsIntegration):
             "exec",
             prompt,
         ]
-        # Operator-injected extra args are appended after Spec Kit's
+        # Operator-injected extra args are appended after SpecDat's
         # canonical --model / --output-format flags so the canonical
         # flags are guaranteed to be present in argv regardless of
-        # whatever the operator passes via SPECKIT_INTEGRATION_DROID_EXTRA_ARGS.
+        # whatever the operator passes via SPECDAT_INTEGRATION_DROID_EXTRA_ARGS.
         # This is a deliberate inversion of the cursor-agent / opencode /
         # codex ordering (which all apply extra args first, then append
         # canonical flags so the canonical values win under duplicate-flag

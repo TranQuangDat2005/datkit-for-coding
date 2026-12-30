@@ -2,7 +2,7 @@
 
 The plan the resolver produces is the single source of truth shared by
 ``info`` (preview) and ``install`` (execution) so the two never diverge
-(SC-002 transparency). Resolution also enforces the SpecKit version gate
+(SC-002 transparency). Resolution also enforces the SpecDat version gate
 (FR-016) and the integration-compatibility check (FR-019).
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ class InstallPlan:
 def resolve_install_plan(
     manifest: BundleManifest,
     *,
-    speckit_version: str,
+    specdat_version: str,
     active_integration: str | None,
     integration_explicit: bool = False,
     enforce_version: bool = True,
@@ -66,13 +66,13 @@ def resolve_install_plan(
             "Cannot resolve an invalid manifest:\n  - " + "\n  - ".join(structural)
         )
 
-    # FR-016: SpecKit version gate — refuse incompatible installs.
-    if enforce_version and manifest.requires.speckit_version:
-        if not satisfies(speckit_version, manifest.requires.speckit_version):
+    # FR-016: SpecDat version gate — refuse incompatible installs.
+    if enforce_version and manifest.requires.specdat_version:
+        if not satisfies(specdat_version, manifest.requires.specdat_version):
             raise BundlerError(
-                f"Bundle '{manifest.bundle.id}' requires Spec Kit "
-                f"{manifest.requires.speckit_version}, but this project uses "
-                f"{speckit_version}. Update Spec Kit or choose a compatible bundle."
+                f"Bundle '{manifest.bundle.id}' requires SpecDat "
+                f"{manifest.requires.specdat_version}, but this project uses "
+                f"{specdat_version}. Update SpecDat or choose a compatible bundle."
             )
 
     # FR-019: integration-compatibility — a bundle that pins a different

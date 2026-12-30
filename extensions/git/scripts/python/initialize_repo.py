@@ -28,7 +28,7 @@ def _find_project_root(start: Path) -> Path | None:
 
 def _read_commit_message(repo_root: Path) -> str:
     """Read init_commit_message from git-config.yml, mirroring the bash sed pipeline."""
-    default = "[Spec Kit] Initial commit"
+    default = "[SpecDat] Initial commit"
     config_file = repo_root / ".specify" / "extensions" / "git" / "git-config.yml"
     if not config_file.is_file():
         return default

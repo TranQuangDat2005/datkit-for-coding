@@ -1,7 +1,7 @@
 """Copilot integration — GitHub Copilot in VS Code.
 
 Copilot supports two layouts:
-- Skills are the default and use ``speckit-<name>/SKILL.md`` directories under
+- Skills are the default and use ``specdat-<name>/SKILL.md`` directories under
   ``.github/skills/``
 - ``--commands`` uses ``.agent.md`` files, companion ``.prompt.md`` files, and
   a VS Code settings merge
@@ -57,19 +57,19 @@ def _copilot_executable() -> str:
 def _allow_all() -> bool:
     """Return True if the Copilot CLI should run with full permissions.
 
-    Checks ``SPECKIT_COPILOT_ALLOW_ALL_TOOLS`` first (new canonical name).
-    Falls back to the deprecated ``SPECKIT_ALLOW_ALL_TOOLS`` if set,
+    Checks ``SPECDAT_COPILOT_ALLOW_ALL_TOOLS`` first (new canonical name).
+    Falls back to the deprecated ``SPECDAT_ALLOW_ALL_TOOLS`` if set,
     emitting a deprecation warning.  Default when neither is set: enabled.
     """
-    new_var = os.environ.get("SPECKIT_COPILOT_ALLOW_ALL_TOOLS")
+    new_var = os.environ.get("SPECDAT_COPILOT_ALLOW_ALL_TOOLS")
     if new_var is not None:
         return new_var != "0"
 
-    old_var = os.environ.get("SPECKIT_ALLOW_ALL_TOOLS")
+    old_var = os.environ.get("SPECDAT_ALLOW_ALL_TOOLS")
     if old_var is not None:
         warnings.warn(
-            "SPECKIT_ALLOW_ALL_TOOLS is deprecated; "
-            "use SPECKIT_COPILOT_ALLOW_ALL_TOOLS instead.",
+            "SPECDAT_ALLOW_ALL_TOOLS is deprecated; "
+            "use SPECDAT_COPILOT_ALLOW_ALL_TOOLS instead.",
             UserWarning,
             stacklevel=2,
         )
@@ -150,7 +150,7 @@ class CopilotIntegration(IntegrationBase):
         # agentStop (U3); mapping it so an extension's stop handler fires.
         "stop": "agentStop",
     }
-    events_config_file = ".github/hooks/speckit.json"
+    events_config_file = ".github/hooks/specdat.json"
     events_format = "copilot-json"
     # Copilot sessionStart and userPromptSubmitted inject a top-level
     # additionalContext field into the model-facing prompt (C13). Non-JSON
@@ -180,7 +180,7 @@ class CopilotIntegration(IntegrationBase):
         """Copilot defaults to skills; ``--commands`` opts into commands mode.
 
         Explicit flags override on-disk detection. Without a flag, existing
-        projects retain their managed Spec Kit layout while fresh projects use
+        projects retain their managed SpecDat layout while fresh projects use
         skills. This prevents ``use`` and ``upgrade`` from silently migrating
         projects created before skills became the default.
         """
@@ -206,13 +206,13 @@ class CopilotIntegration(IntegrationBase):
                 except (OSError, ValueError):
                     manifest_files = None
                 if manifest_files is not None and any(
-                    path.startswith(".github/skills/speckit-")
+                    path.startswith(".github/skills/specdat-")
                     and path.endswith("/SKILL.md")
                     for path in manifest_files
                 ):
                     return True
                 if manifest_files is not None and any(
-                    path.startswith(".github/agents/speckit.")
+                    path.startswith(".github/agents/specdat.")
                     and path.endswith(".agent.md")
                     for path in manifest_files
                 ):
@@ -223,7 +223,7 @@ class CopilotIntegration(IntegrationBase):
                 (
                     github_dir
                     / "skills"
-                    / f"speckit-{command}"
+                    / f"specdat-{command}"
                     / "SKILL.md"
                 ).is_file()
                 for command in _COPILOT_CORE_COMMANDS
@@ -232,12 +232,12 @@ class CopilotIntegration(IntegrationBase):
                 (
                     github_dir
                     / "agents"
-                    / f"speckit.{command}.agent.md"
+                    / f"specdat.{command}.agent.md"
                 ).is_file()
                 or (
                     github_dir
                     / "prompts"
-                    / f"speckit.{command}.prompt.md"
+                    / f"specdat.{command}.prompt.md"
                 ).is_file()
                 for command in _COPILOT_CORE_COMMANDS
             )
@@ -246,13 +246,13 @@ class CopilotIntegration(IntegrationBase):
         return True
 
     def invoke_separator_for_mode(self, skills_enabled: bool) -> str:
-        """Skills projects render ``/speckit-<cmd>``; commands use ``.``.
+        """Skills projects render ``/specdat-<cmd>``; commands use ``.``.
 
         Copilot is dual-layout, so — like Bob — the command-reference
         separator depends on the persisted ``ai_skills`` state rather than a
         single static value.  This keeps preset/extension command refs in a
         Copilot skills project consistent with ``build_command_invocation``
-        (which emits ``/speckit-<stem>``).
+        (which emits ``/specdat-<stem>``).
         """
         return "-" if skills_enabled else "."
 
@@ -290,12 +290,12 @@ class CopilotIntegration(IntegrationBase):
     def _resolve_executable(self) -> str:
         """Return the Copilot CLI executable, respecting the env-var override.
 
-        Checks ``SPECKIT_INTEGRATION_COPILOT_EXECUTABLE`` first.  Falls
+        Checks ``SPECDAT_INTEGRATION_COPILOT_EXECUTABLE`` first.  Falls
         back to the platform-specific default from ``_copilot_executable()``
         (``copilot.cmd`` on Windows, ``copilot`` elsewhere) so that
         existing behaviour is preserved when the env var is unset.
         """
-        env_name = "SPECKIT_INTEGRATION_COPILOT_EXECUTABLE"
+        env_name = "SPECDAT_INTEGRATION_COPILOT_EXECUTABLE"
         override = os.environ.get(env_name, "").strip()
         return override if override else _copilot_executable()
 
@@ -310,8 +310,8 @@ class CopilotIntegration(IntegrationBase):
         # non-interactive mode.  --yolo enables all permissions
         # (tools, paths, and URLs) so the agent can perform file
         # edits and shell commands without interactive prompts.
-        # Controlled by SPECKIT_COPILOT_ALLOW_ALL_TOOLS env var
-        # (default: enabled).  The deprecated SPECKIT_ALLOW_ALL_TOOLS
+        # Controlled by SPECDAT_COPILOT_ALLOW_ALL_TOOLS env var
+        # (default: enabled).  The deprecated SPECDAT_ALLOW_ALL_TOOLS
         # is also honoured as a fallback.
         args = [self._resolve_executable(), "-p", prompt]
         self._apply_extra_args_env_var(args)
@@ -327,13 +327,13 @@ class CopilotIntegration(IntegrationBase):
         """Build the native invocation for a Copilot command.
 
         Commands mode: agents are not slash-commands — return args as prompt.
-        Skills mode (default): ``/speckit-<stem>`` slash-command dispatch.
+        Skills mode (default): ``/specdat-<stem>`` slash-command dispatch.
         """
         if self._skills_mode:
             stem = command_name
-            if stem.startswith("speckit."):
-                stem = stem[len("speckit."):]
-            invocation = "/speckit-" + stem.replace(".", "-")
+            if stem.startswith("specdat."):
+                stem = stem[len("specdat."):]
+            invocation = "/specdat-" + stem.replace(".", "-")
             if args:
                 invocation = f"{invocation} {args}"
             return invocation
@@ -349,20 +349,20 @@ class CopilotIntegration(IntegrationBase):
         timeout: int = 600,
         stream: bool = True,
     ) -> dict[str, Any]:
-        """Dispatch via ``--agent speckit.<stem>`` instead of slash-commands.
+        """Dispatch via ``--agent specdat.<stem>`` instead of slash-commands.
 
         Copilot ``.agent.md`` files are agents, not skills.  The CLI
         selects them with ``--agent <name>`` and the prompt is just
         the user's arguments.
 
         In skills mode, the prompt includes the skill invocation
-        (``/speckit-<stem>``).
+        (``/specdat-<stem>``).
         """
         import subprocess
 
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit."):]
+        if stem.startswith("specdat."):
+            stem = stem[len("specdat."):]
 
         skills_mode = (
             self.is_skills_mode(project_root=project_root)
@@ -371,15 +371,15 @@ class CopilotIntegration(IntegrationBase):
         )
 
         if skills_mode:
-            prompt = "/speckit-" + stem.replace(".", "-")
+            prompt = "/specdat-" + stem.replace(".", "-")
             if args:
                 prompt = f"{prompt} {args}"
         else:
-            agent_name = f"speckit.{stem}"
+            agent_name = f"specdat.{stem}"
             prompt = args or ""
 
         cli_args = [self._resolve_executable(), "-p", prompt]
-        # Honour SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS for real workflow
+        # Honour SPECDAT_INTEGRATION_COPILOT_EXTRA_ARGS for real workflow
         # runs.  `dispatch_command` builds cli_args inline rather than
         # going through `build_exec_args`, so the hook must be invoked
         # here too — otherwise the env var is silently ignored.
@@ -429,7 +429,7 @@ class CopilotIntegration(IntegrationBase):
 
     def command_filename(self, template_name: str) -> str:
         """Copilot commands use ``.agent.md`` extension."""
-        return f"speckit.{template_name}.agent.md"
+        return f"specdat.{template_name}.agent.md"
 
     def stale_cleanup_exclusions(self) -> set[str]:
         """Protect ``.vscode/settings.json`` from upgrade stale-deletion.
@@ -521,7 +521,7 @@ class CopilotIntegration(IntegrationBase):
         # 1. Process and write command files as .agent.md
         for src_file in templates:
             resolved_template = preset_resolver.resolve(
-                f"speckit.{src_file.stem}", template_type="command"
+                f"specdat.{src_file.stem}", template_type="command"
             )
             source_path = resolved_template or src_file
             raw = source_path.read_text(encoding="utf-8")
@@ -538,7 +538,7 @@ class CopilotIntegration(IntegrationBase):
         # 2. Generate companion .prompt.md files from the templates we just wrote
         prompts_dir = project_root / ".github" / "prompts"
         for src_file in templates:
-            cmd_name = f"speckit.{src_file.stem}"
+            cmd_name = f"specdat.{src_file.stem}"
             prompt_content = f"---\nagent: {cmd_name}\n---\n"
             prompt_file = self.write_file_and_record(
                 prompt_content,

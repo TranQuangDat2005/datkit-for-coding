@@ -19,7 +19,7 @@ artifacts instead of relying on runtime resolution alone.
 For most projects the default composable stack is the **recommended** approach, and at organization
 scale it is usually the stronger governance model. Runtime resolution keeps the live constitution as
 the single source of truth (nothing to re-sync, so nothing drifts), and the stack composes the
-**entire** Spec Kit ecosystem — not just the SDD commands, but every command, template, script and
+**entire** SpecDat ecosystem — not just the SDD commands, but every command, template, script and
 extension — with explicit priority levels, strategies, and independent versioning. It is a
 capability, not automatic governance: a core team authors its own organizational presets and
 extensions, then owns, versions, and audits that policy in one place and rolls it across many
@@ -35,7 +35,7 @@ materializes the currently resolved `constitution-template`; later stack changes
 only while the live file still matches its recorded generated-content hash. Human edits disable
 automatic replacement.
 
-It also ships a single `wrap`-strategy override of `speckit.constitution`. It composes on top of the
+It also ships a single `wrap`-strategy override of `specdat.constitution`. It composes on top of the
 current core command (via `{CORE_TEMPLATE}`), so it stays forward-compatible with core changes, and
 appends a propagation pass that, after the constitution is written:
 
@@ -68,7 +68,7 @@ constitution is already the single source of truth and there is nothing to sync.
 
 ## Caveats you take on
 
-The preset resolution stack is how Spec Kit composes templates and commands going forward: they are
+The preset resolution stack is how SpecDat composes templates and commands going forward: they are
 **layered, package-owned artifacts recomposed on demand**, not frozen files you edit in place.
 Propagation is the opposite idea — it **materializes** guidance into files and freezes it. That
 tension is the main thing to understand before installing:
@@ -78,10 +78,10 @@ tension is the main thing to understand before installing:
   model has no drift because it reads the live constitution every run.
 
 - **Edits to composed files do not survive reconciliation.** If the rest of your SDD flow is
-  preset/extension-managed, the commands it materializes (`speckit.plan`, `speckit.specify`,
-  `speckit.tasks`, `speckit.analyze`, `speckit.implement`, …) are recomputed from the stack. Any
+  preset/extension-managed, the commands it materializes (`specdat.plan`, `specdat.specify`,
+  `specdat.tasks`, `specdat.analyze`, `specdat.implement`, …) are recomputed from the stack. Any
   guidance propagated into them is clobbered the next time the stack reconciles — on
-  `specify integration use <key>` / `switch`, `specify integration upgrade`, or any preset/extension
+  `specdat integration use <key>` / `switch`, `specdat integration upgrade`, or any preset/extension
   install or remove. The same applies to templates owned by another preset/extension. This is why
   the preset restricts itself to project-local files; propagation is reliable **only** for
   artifacts you own outright.
@@ -99,20 +99,20 @@ prefer the default runtime-resolution model.
 
 ```bash
 # constitution-sync is a bundled preset — no download needed
-specify preset add constitution-sync
+specdat preset add constitution-sync
 ```
 
 ## Development
 
 ```bash
 # Test from local directory
-specify preset add --dev ./presets/constitution-sync
+specdat preset add --dev ./presets/constitution-sync
 
 # Verify the wrapped command resolves
-specify preset resolve speckit.constitution
+specdat preset resolve specdat.constitution
 
 # Remove when done
-specify preset remove constitution-sync
+specdat preset remove constitution-sync
 ```
 
 ## Migrating back to the default

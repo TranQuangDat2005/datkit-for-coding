@@ -13,11 +13,11 @@ def _manifest(**overrides) -> BundleManifest:
     return BundleManifest.from_dict(valid_manifest_dict(**overrides))
 
 
-def test_invalid_speckit_constraint_reported_as_error():
-    manifest = _manifest(requires={"speckit_version": ">>bad"})
+def test_invalid_specdat_constraint_reported_as_error():
+    manifest = _manifest(requires={"specdat_version": ">>bad"})
     report = validate_manifest(manifest)
     assert not report.ok
-    assert any("speckit_version" in e for e in report.errors)
+    assert any("specdat_version" in e for e in report.errors)
 
 
 def test_non_bundler_error_not_swallowed(monkeypatch):
@@ -27,6 +27,6 @@ def test_non_bundler_error_not_swallowed(monkeypatch):
         raise RuntimeError("unexpected bug")
 
     monkeypatch.setattr(validator_mod, "parse_constraint", boom)
-    manifest = _manifest(requires={"speckit_version": ">=1.0.0"})
+    manifest = _manifest(requires={"specdat_version": ">=1.0.0"})
     with pytest.raises(RuntimeError, match="unexpected bug"):
         validate_manifest(manifest)

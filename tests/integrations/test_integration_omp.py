@@ -21,7 +21,7 @@ class TestOmpIntegration(MarkdownIntegrationTests):
         i = get_integration(self.KEY)
 
         args = i.build_exec_args(
-            "/speckit.specify Build auth",
+            "/specdat.specify Build auth",
             model="gpt-5",
         )
 
@@ -32,5 +32,5 @@ class TestOmpIntegration(MarkdownIntegrationTests):
             "gpt-5",
             "--mode",
             "json",
-            "/speckit.specify Build auth",
+            "/specdat.specify Build auth",
         ]

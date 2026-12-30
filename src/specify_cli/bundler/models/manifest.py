@@ -28,7 +28,7 @@ _SAFE_BUNDLE_ID = re.compile(r"^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$")
 
 @dataclass(frozen=True)
 class ComponentRef:
-    """A pointer to an existing Spec Kit primitive a bundle installs."""
+    """A pointer to an existing SpecDat primitive a bundle installs."""
 
     kind: str  # one of COMPONENT_KINDS (singularized concept), stored plural-of-origin
     id: str
@@ -48,7 +48,7 @@ class IntegrationRef:
 
 @dataclass(frozen=True)
 class Requires:
-    speckit_version: str
+    specdat_version: str
     tools: tuple[str, ...] = ()
     mcp: tuple[str, ...] = ()
 
@@ -117,7 +117,7 @@ class BundleManifest:
         elif not isinstance(requires_raw, dict):
             raise BundlerError("'requires' must be a mapping when present.")
         requires = Requires(
-            speckit_version=_text(requires_raw.get("speckit_version")),
+            specdat_version=_text(requires_raw.get("specdat_version")),
             tools=_parse_str_list(requires_raw.get("tools"), "requires.tools"),
             mcp=_parse_str_list(requires_raw.get("mcp"), "requires.mcp"),
         )
@@ -177,7 +177,7 @@ class BundleManifest:
             "bundle.description": self.bundle.description,
             "bundle.author": self.bundle.author,
             "bundle.license": self.bundle.license,
-            "requires.speckit_version": self.requires.speckit_version,
+            "requires.specdat_version": self.requires.specdat_version,
         }
         for field_path, value in required.items():
             if not value:

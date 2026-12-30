@@ -102,7 +102,7 @@ class TestAliasTraversal:
         with pytest.raises(ValueError, match="escapes|outside|Invalid"):
             registrar.register_commands(
                 "gemini",
-                [_cmd("speckit.myext.ok", [bad_alias])],
+                [_cmd("specdat.myext.ok", [bad_alias])],
                 "myext",
                 ext_dir,
                 project,
@@ -123,7 +123,7 @@ class TestAliasTraversal:
         with pytest.raises(ValueError, match="escapes|outside|Invalid"):
             registrar.register_commands(
                 "copilot",
-                [_cmd("speckit.myext.ok", [bad_alias])],
+                [_cmd("specdat.myext.ok", [bad_alias])],
                 "myext",
                 ext_dir,
                 project,
@@ -199,7 +199,7 @@ class TestCommandFileTraversal:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "claude",
-            [{"name": "speckit.myext.hello", "file": _resolve_payload(bad_file, outside_file), "aliases": []}],
+            [{"name": "specdat.myext.hello", "file": _resolve_payload(bad_file, outside_file), "aliases": []}],
             "myext",
             ext_dir,
             project,
@@ -219,7 +219,7 @@ class TestCommandFileTraversal:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "gemini",
-            [{"name": "speckit.myext.hello", "file": _resolve_payload(bad_file, outside_file), "aliases": []}],
+            [{"name": "specdat.myext.hello", "file": _resolve_payload(bad_file, outside_file), "aliases": []}],
             "myext",
             ext_dir,
             project,
@@ -237,7 +237,7 @@ class TestCommandFileTraversal:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "gemini",
-            [{"name": "speckit.myext.hello", "file": bad_value, "aliases": []}],
+            [{"name": "specdat.myext.hello", "file": bad_value, "aliases": []}],
             "myext",
             ext_dir,
             project,
@@ -262,7 +262,7 @@ class TestCommandFileTraversal:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "gemini",
-            [{"name": "speckit.myext.hello", "file": "commands/../cmd.md", "aliases": []}],
+            [{"name": "specdat.myext.hello", "file": "commands/../cmd.md", "aliases": []}],
             "myext",
             ext_dir,
             project,
@@ -327,7 +327,7 @@ class TestReadSkipWarning:
         with pytest.warns(UserWarning):
             registered = registrar.register_commands(
                 "gemini",
-                [{"name": "speckit.myext.hello", "file": "cmd.md", "aliases": []}],
+                [{"name": "specdat.myext.hello", "file": "cmd.md", "aliases": []}],
                 "myext",
                 ext_dir,
                 project,
@@ -377,26 +377,26 @@ class TestReadSkipWarning:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "claude",
-            [_cmd("speckit.myext.hello", ["speckit.myext.hi"])],
+            [_cmd("specdat.myext.hello", ["specdat.myext.hi"])],
             "myext",
             ext_dir,
             project,
         )
 
-        assert "speckit.myext.hello" in registered
-        assert "speckit.myext.hi" in registered
+        assert "specdat.myext.hello" in registered
+        assert "specdat.myext.hi" in registered
         assert (
             project
             / ".claude"
             / "skills"
-            / "speckit-myext-hello"
+            / "specdat-myext-hello"
             / "SKILL.md"
         ).exists()
         assert (
             project
             / ".claude"
             / "skills"
-            / "speckit-myext-hi"
+            / "specdat-myext-hi"
             / "SKILL.md"
         ).exists()
 
@@ -408,13 +408,13 @@ class TestReadSkipWarning:
         registrar = CommandRegistrar()
         registered = registrar.register_commands(
             "copilot",
-            [_cmd("speckit.myext.hello", ["group/run"])],
+            [_cmd("specdat.myext.hello", ["group/run"])],
             "myext",
             ext_dir,
             project,
         )
 
-        assert registered == ["speckit.myext.hello", "group/run"]
+        assert registered == ["specdat.myext.hello", "group/run"]
         assert (agents_dir / "group" / "run.agent.md").is_file()
         assert (
             project

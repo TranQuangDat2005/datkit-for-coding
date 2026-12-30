@@ -1,12 +1,12 @@
-"""`specify init` must render user-supplied values literally, not as Rich markup.
+"""`specdat init` must render user-supplied values literally, not as Rich markup.
 
 `commands/init.py` interpolated the project name, `--integration`/`--script`
 values and paths straight into Rich markup f-strings. A name containing a
 tag-shaped bracket run was therefore consumed as markup:
 
-* ``specify init "proj [v2]"`` succeeded and created the directory, but the
+* ``specdat init "proj [v2]"`` succeeded and created the directory, but the
   Next Steps panel printed ``cd proj`` -- a command that fails when pasted.
-* ``specify init "app[/red]x"`` created the directory and then died with
+* ``specdat init "app[/red]x"`` created the directory and then died with
   ``MarkupError``, so the user saw a traceback for a project that had in fact
   been scaffolded.
 
@@ -37,7 +37,7 @@ def _strip(text: str) -> str:
 
 
 def _init(tmp_path: Path, name: str):
-    """Run a fully offline, non-interactive `specify init <name>`."""
+    """Run a fully offline, non-interactive `specdat init <name>`."""
     previous = os.getcwd()
     os.chdir(tmp_path)
     try:

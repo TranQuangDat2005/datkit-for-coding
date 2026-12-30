@@ -15,9 +15,9 @@ branch_template: ""
 branch_prefix: ""
 
 # Commit message used by `git commit` during repository initialization
-init_commit_message: "[Spec Kit] Initial commit"
+init_commit_message: "[SpecDat] Initial commit"
 
-# Commit message style used by auto-commit hooks (speckit.git.commit):
+# Commit message style used by auto-commit hooks (specdat.git.commit):
 # "fixed"        - default; use the configured/static messages below.
 # "conventional" - ask the agent to inspect the diff and generate a
 #                  Conventional Commit message (e.g. "feat: add OAuth spec")
@@ -31,49 +31,49 @@ auto_commit:
   default: false
   before_clarify:
     enabled: false
-    message: "[Spec Kit] Save progress before clarification"
+    message: "[SpecDat] Save progress before clarification"
   before_plan:
     enabled: false
-    message: "[Spec Kit] Save progress before planning"
+    message: "[SpecDat] Save progress before planning"
   before_tasks:
     enabled: false
-    message: "[Spec Kit] Save progress before task generation"
+    message: "[SpecDat] Save progress before task generation"
   before_implement:
     enabled: false
-    message: "[Spec Kit] Save progress before implementation"
+    message: "[SpecDat] Save progress before implementation"
   before_checklist:
     enabled: false
-    message: "[Spec Kit] Save progress before checklist"
+    message: "[SpecDat] Save progress before checklist"
   before_analyze:
     enabled: false
-    message: "[Spec Kit] Save progress before analysis"
+    message: "[SpecDat] Save progress before analysis"
   before_taskstoissues:
     enabled: false
-    message: "[Spec Kit] Save progress before issue sync"
+    message: "[SpecDat] Save progress before issue sync"
   after_constitution:
     enabled: false
-    message: "[Spec Kit] Add project constitution"
+    message: "[SpecDat] Add project constitution"
   after_specify:
     enabled: false
-    message: "[Spec Kit] Add specification"
+    message: "[SpecDat] Add specification"
   after_clarify:
     enabled: false
-    message: "[Spec Kit] Clarify specification"
+    message: "[SpecDat] Clarify specification"
   after_plan:
     enabled: false
-    message: "[Spec Kit] Add implementation plan"
+    message: "[SpecDat] Add implementation plan"
   after_tasks:
     enabled: false
-    message: "[Spec Kit] Add tasks"
+    message: "[SpecDat] Add tasks"
   after_implement:
     enabled: false
-    message: "[Spec Kit] Implementation progress"
+    message: "[SpecDat] Implementation progress"
   after_checklist:
     enabled: false
-    message: "[Spec Kit] Add checklist"
+    message: "[SpecDat] Add checklist"
   after_analyze:
     enabled: false
-    message: "[Spec Kit] Add analysis report"
+    message: "[SpecDat] Add analysis report"
   after_taskstoissues:
     enabled: false
-    message: "[Spec Kit] Sync tasks to issues"
+    message: "[SpecDat] Sync tasks to issues"

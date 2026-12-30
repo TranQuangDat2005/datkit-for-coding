@@ -1,7 +1,7 @@
 """Tests for check_tool() — Claude Code CLI detection across install methods.
 
 Covers issue https://github.com/github/spec-kit/issues/550:
-  `specify check` reports "Claude Code CLI (not found)" even when claude is
+  `specdat check` reports "Claude Code CLI (not found)" even when claude is
   installed via npm-local (the default `claude` installer path).
 """
 
@@ -122,7 +122,7 @@ class TestCheckToolOther:
 
 
 class TestCheckTip:
-    """`specify check` should point users to the existing version check."""
+    """`specdat check` should point users to the existing version check."""
 
     def test_check_shows_self_check_tip(self):
         with patch("specify_cli.check_tool", return_value=True):
@@ -131,7 +131,7 @@ class TestCheckTip:
         output = strip_ansi(result.output)
         assert result.exit_code == 0
         assert (
-            "Tip: Run 'specify self check' to see the installed CLI version"
+            "Tip: Run 'specdat self check' to see the installed CLI version"
             in output
         )
 

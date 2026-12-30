@@ -2,7 +2,7 @@
 Unit tests verifying --branch-numbering removal (v0.10.0).
 
 Branch numbering is now managed entirely by the git extension's config.
-The --branch-numbering flag was removed from `specify init`.
+The --branch-numbering flag was removed from `specdat init`.
 """
 
 from pathlib import Path

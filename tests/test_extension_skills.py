@@ -71,17 +71,17 @@ def _create_extension_dir(temp_dir: Path, ext_id: str = "test-ext") -> Path:
             "description": "A test extension for skill registration",
         },
         "requires": {
-            "speckit_version": ">=0.1.0",
+            "specdat_version": ">=0.1.0",
         },
         "provides": {
             "commands": [
                 {
-                    "name": f"speckit.{ext_id}.hello",
+                    "name": f"specdat.{ext_id}.hello",
                     "file": "commands/hello.md",
                     "description": "Test hello command",
                 },
                 {
-                    "name": f"speckit.{ext_id}.world",
+                    "name": f"specdat.{ext_id}.world",
                     "file": "commands/world.md",
                     "description": "Test world command",
                 },
@@ -125,7 +125,7 @@ def _create_extension_dir_with_aliases(
     """Create an extension directory whose commands carry aliases.
 
     ``command_specs`` is a list of ``(short_name, [alias, ...])`` tuples;
-    the primary command name is ``speckit.<ext_id>.<short_name>`` and each
+    the primary command name is ``specdat.<ext_id>.<short_name>`` and each
     alias is used verbatim as its own tracked/rendered command name,
     mirroring how ``CommandRegistrar.register_commands()`` tracks and
     returns primary + alias names flattened together (#2948).
@@ -136,7 +136,7 @@ def _create_extension_dir_with_aliases(
     commands = []
     for short_name, aliases in command_specs:
         commands.append({
-            "name": f"speckit.{ext_id}.{short_name}",
+            "name": f"specdat.{ext_id}.{short_name}",
             "file": f"commands/{short_name}.md",
             "description": f"Test {short_name} command",
             "aliases": list(aliases),
@@ -151,7 +151,7 @@ def _create_extension_dir_with_aliases(
             "description": "A test extension for alias skill registration",
         },
         "requires": {
-            "speckit_version": ">=0.1.0",
+            "specdat_version": ">=0.1.0",
         },
         "provides": {"commands": commands},
     }
@@ -189,11 +189,11 @@ def _create_unicode_extension_dir(temp_dir: Path, ext_id: str = "uni-ext") -> Pa
             "version": "1.0.0",
             "description": description,
         },
-        "requires": {"speckit_version": ">=0.1.0"},
+        "requires": {"specdat_version": ">=0.1.0"},
         "provides": {
             "commands": [
                 {
-                    "name": f"speckit.{ext_id}.hello",
+                    "name": f"specdat.{ext_id}.hello",
                     "file": "commands/hello.md",
                     "description": description,
                 },
@@ -241,11 +241,11 @@ def _create_dashed_description_extension_dir(
             "version": "1.0.0",
             "description": description,
         },
-        "requires": {"speckit_version": ">=0.1.0"},
+        "requires": {"specdat_version": ">=0.1.0"},
         "provides": {
             "commands": [
                 {
-                    "name": f"speckit.{ext_id}.hello",
+                    "name": f"specdat.{ext_id}.hello",
                     "file": "commands/hello.md",
                     "description": description,
                 },
@@ -295,7 +295,7 @@ def temp_dir():
 
 @pytest.fixture
 def project_dir(temp_dir):
-    """Create a mock spec-kit project directory."""
+    """Create a mock SpecDat project directory."""
     proj_dir = temp_dir / "project"
     proj_dir.mkdir()
 
@@ -420,8 +420,8 @@ class TestExtensionSkillRegistration:
 
         # Check that skill directories were created
         skill_dirs = sorted([d.name for d in skills_dir.iterdir() if d.is_dir()])
-        assert "speckit-test-ext-hello" in skill_dirs
-        assert "speckit-test-ext-world" in skill_dirs
+        assert "specdat-test-ext-hello" in skill_dirs
+        assert "specdat-test-ext-world" in skill_dirs
 
     def test_skill_md_content_correct(self, skills_project, extension_dir):
         """SKILL.md should have correct agentskills.io structure."""
@@ -431,17 +431,17 @@ class TestExtensionSkillRegistration:
             extension_dir, "0.1.0", register_commands=False
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
 
         # Check structure
         assert content.startswith("---\n")
-        assert "name: speckit-test-ext-hello" in content
+        assert "name: specdat-test-ext-hello" in content
         assert "description:" in content
         assert "Test hello command" in content
         assert "source: extension:test-ext" in content
-        assert "author: github-spec-kit" in content
+        assert "author: specdat" in content
         assert "compatibility:" in content
         assert "Run this to say hello." in content
 
@@ -453,7 +453,7 @@ class TestExtensionSkillRegistration:
             extension_dir, "0.1.0", register_commands=False
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         content = skill_file.read_text()
 
         assert content.startswith("---\n")
@@ -461,7 +461,7 @@ class TestExtensionSkillRegistration:
         assert len(parts) >= 3
         parsed = yaml.safe_load(parts[1])
         assert isinstance(parsed, dict)
-        assert parsed["name"] == "speckit-test-ext-hello"
+        assert parsed["name"] == "specdat-test-ext-hello"
         assert "description" in parsed
         assert parsed["disable-model-invocation"] is False
 
@@ -494,11 +494,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Extension exercising argument-hint preservation",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.hint-ext.build-context",
+                        "name": "specdat.hint-ext.build-context",
                         "file": "commands/build-context.md",
                         "description": long_description,
                     }
@@ -525,7 +525,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        skill_file = skills_dir / "speckit-hint-ext-build-context" / "SKILL.md"
+        skill_file = skills_dir / "specdat-hint-ext-build-context" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
 
@@ -558,11 +558,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Extension exercising argument-hint gating",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.hint-ext-kimi.build-context",
+                        "name": "specdat.hint-ext-kimi.build-context",
                         "file": "commands/build-context.md",
                         "description": "Build context",
                     }
@@ -589,7 +589,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        skill_file = skills_dir / "speckit-hint-ext-kimi-build-context" / "SKILL.md"
+        skill_file = skills_dir / "specdat-hint-ext-kimi-build-context" / "SKILL.md"
         assert skill_file.exists()
         parsed = yaml.safe_load(skill_file.read_text(encoding="utf-8").split("---", 2)[1])
         assert "argument-hint" not in parsed
@@ -601,7 +601,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        skill_file = skills_dir / "speckit-uni-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-uni-ext-hello" / "SKILL.md"
         content = skill_file.read_text(encoding="utf-8")
 
         assert "Prüfe Konformität" in content
@@ -632,7 +632,7 @@ class TestExtensionSkillRegistration:
         project_dir, skills_dir = skills_project
 
         # Pre-create a custom skill
-        custom_dir = skills_dir / "speckit-test-ext-hello"
+        custom_dir = skills_dir / "specdat-test-ext-hello"
         custom_dir.mkdir(parents=True)
         custom_content = "# My Custom Hello Skill\nUser-modified content\n"
         (custom_dir / "SKILL.md").write_text(custom_content)
@@ -647,16 +647,16 @@ class TestExtensionSkillRegistration:
 
         # But the other skill should still be created
         metadata = manager.registry.get(manifest.id)
-        assert "speckit-test-ext-world" in metadata["registered_skills"]
+        assert "specdat-test-ext-world" in metadata["registered_skills"]
         # The pre-existing one should NOT be in registered_skills (it was skipped)
-        assert "speckit-test-ext-hello" not in metadata["registered_skills"]
+        assert "specdat-test-ext-hello" not in metadata["registered_skills"]
 
     def test_existing_skill_directory_without_marker_is_not_modified(
         self, skills_project, extension_dir
     ):
         """A user directory without SKILL.md must not become extension-owned."""
         project_dir, skills_dir = skills_project
-        custom_dir = skills_dir / "speckit-test-ext-hello"
+        custom_dir = skills_dir / "specdat-test-ext-hello"
         custom_dir.mkdir(parents=True)
         support_file = custom_dir / "support.txt"
         support_file.write_text("USER CONTENT", encoding="utf-8")
@@ -669,8 +669,8 @@ class TestExtensionSkillRegistration:
         assert support_file.read_text(encoding="utf-8") == "USER CONTENT"
         assert not (custom_dir / "SKILL.md").exists()
         metadata = manager.registry.get(manifest.id)
-        assert "speckit-test-ext-hello" not in metadata["registered_skills"]
-        assert "speckit-test-ext-world" in metadata["registered_skills"]
+        assert "specdat-test-ext-hello" not in metadata["registered_skills"]
+        assert "specdat-test-ext-world" in metadata["registered_skills"]
 
     def test_dev_skill_symlink_refreshes_existing_cache(
         self, skills_project, extension_dir, temp_dir
@@ -689,7 +689,7 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         assert skill_file.is_symlink()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
 
@@ -709,7 +709,7 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        assert "speckit-test-ext-hello" in written
+        assert "specdat-test-ext-hello" in written
         assert "Run this updated hello." in skill_file.read_text(encoding="utf-8")
 
     def test_codex_dev_skill_registration_replaces_existing_dev_symlink(
@@ -724,13 +724,13 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manifest = ExtensionManifest(extension_dir / "extension.yml")
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         skill_file.parent.mkdir(parents=True, exist_ok=True)
         cache_file = (
             extension_dir
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         cache_file.parent.mkdir(parents=True)
@@ -743,7 +743,7 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        assert "speckit-test-ext-hello" in written
+        assert "specdat-test-ext-hello" in written
         assert skill_file.exists()
         assert not skill_file.is_symlink()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
@@ -761,14 +761,14 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manifest = ExtensionManifest(extension_dir / "extension.yml")
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         skill_file.parent.mkdir(parents=True, exist_ok=True)
         unrelated_cache_file = (
             temp_dir
             / "other-extension"
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         unrelated_cache_file.parent.mkdir(parents=True)
@@ -783,7 +783,7 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        assert "speckit-test-ext-hello" not in written
+        assert "specdat-test-ext-hello" not in written
         assert skill_file.is_symlink()
         assert skill_file.resolve(strict=True) == unrelated_cache_file.resolve()
         assert unrelated_cache_file.read_text(encoding="utf-8") == (
@@ -811,8 +811,8 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
-        assert "speckit-test-ext-hello" in written
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
+        assert "specdat-test-ext-hello" in written
         assert skill_file.exists()
         assert not skill_file.is_symlink()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
@@ -820,7 +820,7 @@ class TestExtensionSkillRegistration:
             extension_dir
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         ).exists()
 
@@ -845,8 +845,8 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
-        assert "speckit-test-ext-hello" in written
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
+        assert "specdat-test-ext-hello" in written
         assert skill_file.exists()
         assert not skill_file.is_symlink()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
@@ -854,7 +854,7 @@ class TestExtensionSkillRegistration:
             extension_dir
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         ).exists()
 
@@ -880,8 +880,8 @@ class TestExtensionSkillRegistration:
             link_outputs=True,
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
-        assert "speckit-test-ext-hello" in written
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
+        assert "specdat-test-ext-hello" in written
         assert skill_file.exists()
         assert not skill_file.is_symlink()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
@@ -889,7 +889,7 @@ class TestExtensionSkillRegistration:
             extension_dir
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         ).exists()
 
@@ -904,8 +904,8 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get(manifest.id)
         assert "registered_skills" in metadata
         assert len(metadata["registered_skills"]) == 2
-        assert "speckit-test-ext-hello" in metadata["registered_skills"]
-        assert "speckit-test-ext-world" in metadata["registered_skills"]
+        assert "specdat-test-ext-hello" in metadata["registered_skills"]
+        assert "specdat-test-ext-world" in metadata["registered_skills"]
 
     def test_kimi_uses_hyphenated_skill_names(self, project_dir, temp_dir):
         """Kimi agent should use the same hyphenated skill names as hooks."""
@@ -919,8 +919,8 @@ class TestExtensionSkillRegistration:
         )
 
         metadata = manager.registry.get(manifest.id)
-        assert "speckit-test-ext-hello" in metadata["registered_skills"]
-        assert "speckit-test-ext-world" in metadata["registered_skills"]
+        assert "specdat-test-ext-hello" in metadata["registered_skills"]
+        assert "specdat-test-ext-world" in metadata["registered_skills"]
 
     def test_kimi_creates_skills_when_ai_skills_disabled(self, project_dir, temp_dir):
         """Kimi should still auto-register extension skills in native-skills mode."""
@@ -934,9 +934,9 @@ class TestExtensionSkillRegistration:
         )
 
         metadata = manager.registry.get(manifest.id)
-        assert "speckit-test-ext-hello" in metadata["registered_skills"]
-        assert "speckit-test-ext-world" in metadata["registered_skills"]
-        assert (skills_dir / "speckit-test-ext-hello" / "SKILL.md").exists()
+        assert "specdat-test-ext-hello" in metadata["registered_skills"]
+        assert "specdat-test-ext-world" in metadata["registered_skills"]
+        assert (skills_dir / "specdat-test-ext-hello" / "SKILL.md").exists()
 
     def test_skill_registration_resolves_script_placeholders(self, project_dir, temp_dir):
         """Auto-registered extension skills should resolve script placeholders."""
@@ -953,11 +953,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.scripted-ext.plan",
+                        "name": "specdat.scripted-ext.plan",
                         "file": "commands/plan.md",
                         "description": "Scripted plan command",
                     }
@@ -981,7 +981,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        content = (skills_dir / "speckit-scripted-ext-plan" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-scripted-ext-plan" / "SKILL.md").read_text()
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert "__AGENT__" not in content
@@ -1004,11 +1004,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.scripted-ext.check",
+                        "name": "specdat.scripted-ext.check",
                         "file": "commands/check.md",
                         "description": "Scripted check command",
                     }
@@ -1039,7 +1039,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        content = (skills_dir / "speckit-scripted-ext-check" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-scripted-ext-check" / "SKILL.md").read_text()
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert (
@@ -1067,11 +1067,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.path-ext.run",
+                        "name": "specdat.path-ext.run",
                         "file": "commands/run.md",
                         "description": "Run command",
                     }
@@ -1100,7 +1100,7 @@ class TestExtensionSkillRegistration:
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        content = (skills_dir / "speckit-path-ext-run" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-path-ext-run" / "SKILL.md").read_text()
         assert ".specify/extensions/path-ext/agents/control/commander.md" in content
         assert ".specify/extensions/path-ext/knowledge-base/agent-scores.yaml" in content
         # extension's own templates/ dir must resolve under the extension,
@@ -1112,12 +1112,12 @@ class TestExtensionSkillRegistration:
     @pytest.mark.parametrize(
         ("ai", "expected_invocation"),
         [
-            ("claude", "/speckit-plan"),
-            ("copilot", "/speckit-plan"),
-            ("codex", "$speckit-plan"),
-            ("kimi", "/skill:speckit-plan"),
-            ("zcode", "$speckit-plan"),
-            ("bob", "/speckit-plan"),
+            ("claude", "/specdat-plan"),
+            ("copilot", "/specdat-plan"),
+            ("codex", "$specdat-plan"),
+            ("kimi", "/skill:specdat-plan"),
+            ("zcode", "$specdat-plan"),
+            ("bob", "/specdat-plan"),
         ],
     )
     def test_skill_registration_resolves_command_ref_tokens(
@@ -1137,11 +1137,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.command-ref-ext.run",
+                        "name": "specdat.command-ref-ext.run",
                         "file": "commands/run.md",
                         "description": "Run command",
                     }
@@ -1156,20 +1156,20 @@ class TestExtensionSkillRegistration:
             "---\n"
             "description: Run command\n"
             "---\n\n"
-            "Use __SPECKIT_COMMAND_PLAN__ before proceeding.\n"
+            "Use __SPECDAT_COMMAND_PLAN__ before proceeding.\n"
         )
 
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        content = (skills_dir / "speckit-command-ref-ext-run" / "SKILL.md").read_text()
-        assert "__SPECKIT_COMMAND_PLAN__" not in content
+        content = (skills_dir / "specdat-command-ref-ext-run" / "SKILL.md").read_text()
+        assert "__SPECDAT_COMMAND_PLAN__" not in content
         assert expected_invocation in content
 
-    def test_skill_registration_does_not_rewrite_literal_speckit_text(
+    def test_skill_registration_does_not_rewrite_literal_specdat_text(
         self, project_dir, temp_dir
     ):
-        """Auto-registered skills should leave literal speckit text untouched."""
+        """Auto-registered skills should leave literal specdat text untouched."""
         _create_init_options(project_dir, ai="codex", ai_skills=True)
         skills_dir = _create_skills_dir(project_dir, ai="codex")
 
@@ -1183,11 +1183,11 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.literal-ref-ext.run",
+                        "name": "specdat.literal-ref-ext.run",
                         "file": "commands/run.md",
                         "description": "Run command",
                     }
@@ -1202,20 +1202,20 @@ class TestExtensionSkillRegistration:
             "---\n"
             "description: Run command\n"
             "---\n\n"
-            "Literal slash form: /speckit.foo.bar\n"
-            "Literal skill form: /speckit-plan\n"
-            "Literal bare form: speckit.foo.bar\n"
+            "Literal slash form: /specdat.foo.bar\n"
+            "Literal skill form: /specdat-plan\n"
+            "Literal bare form: specdat.foo.bar\n"
         )
 
         manager = ExtensionManager(project_dir)
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        content = (skills_dir / "speckit-literal-ref-ext-run" / "SKILL.md").read_text()
-        assert "/speckit.foo.bar" in content
-        assert "/speckit-plan" in content
-        assert "speckit.foo.bar" in content
-        assert "/speckit-foo-bar" not in content
-        assert "$speckit-plan" not in content
+        content = (skills_dir / "specdat-literal-ref-ext-run" / "SKILL.md").read_text()
+        assert "/specdat.foo.bar" in content
+        assert "/specdat-plan" in content
+        assert "specdat.foo.bar" in content
+        assert "/specdat-foo-bar" not in content
+        assert "$specdat-plan" not in content
 
     def test_missing_command_file_skipped(self, skills_project, temp_dir):
         """Commands with missing source files should be skipped gracefully."""
@@ -1231,16 +1231,16 @@ class TestExtensionSkillRegistration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.missing-cmd-ext.exists",
+                        "name": "specdat.missing-cmd-ext.exists",
                         "file": "commands/exists.md",
                         "description": "Exists",
                     },
                     {
-                        "name": "speckit.missing-cmd-ext.ghost",
+                        "name": "specdat.missing-cmd-ext.ghost",
                         "file": "commands/ghost.md",
                         "description": "Does not exist",
                     },
@@ -1262,8 +1262,8 @@ class TestExtensionSkillRegistration:
         )
 
         metadata = manager.registry.get(manifest.id)
-        assert "speckit-missing-cmd-ext-exists" in metadata["registered_skills"]
-        assert "speckit-missing-cmd-ext-ghost" not in metadata["registered_skills"]
+        assert "specdat-missing-cmd-ext-exists" in metadata["registered_skills"]
+        assert "specdat-missing-cmd-ext-ghost" not in metadata["registered_skills"]
 
     @pytest.mark.parametrize("ai", ["claude", "codex"])
     def test_skills_registered_when_dir_missing(self, project_dir, temp_dir, ai):
@@ -1288,14 +1288,14 @@ class TestExtensionSkillRegistration:
         assert skills_dir.is_dir()
 
         # SKILL.md files should exist
-        assert (skills_dir / "speckit-early-ext-hello" / "SKILL.md").exists()
-        assert (skills_dir / "speckit-early-ext-world" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-early-ext-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-early-ext-world" / "SKILL.md").exists()
 
         # Registry should record them
         metadata = manager.registry.get(manifest.id)
         assert len(metadata["registered_skills"]) == 2
-        assert "speckit-early-ext-hello" in metadata["registered_skills"]
-        assert "speckit-early-ext-world" in metadata["registered_skills"]
+        assert "specdat-early-ext-hello" in metadata["registered_skills"]
+        assert "specdat-early-ext-world" in metadata["registered_skills"]
 
     def test_commands_registered_when_claude_skills_dir_missing(self, project_dir, temp_dir):
         """Extension install should not silently skip Claude when skills dir is missing."""
@@ -1315,13 +1315,13 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get(manifest.id)
         assert metadata["registered_commands"] == {
             "claude": [
-                "speckit.early-ext.hello",
-                "speckit.early-ext.world",
+                "specdat.early-ext.hello",
+                "specdat.early-ext.world",
             ]
         }
         assert metadata["registered_skills"] == []
 
-        skill_file = skills_dir / "speckit-early-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-early-ext-hello" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
         assert "source: early-ext:commands/hello.md" in content
@@ -1345,23 +1345,23 @@ class TestExtensionSkillRegistration:
         assert metadata is not None
         assert metadata["registered_commands"] == {
             "hermes": [
-                "speckit.early-ext.hello",
-                "speckit.early-ext.world",
+                "specdat.early-ext.hello",
+                "specdat.early-ext.world",
             ]
         }
         assert metadata["registered_skills"] == []
 
         global_skills_dir = home / ".hermes" / "skills"
         assert (
-            global_skills_dir / "speckit-early-ext-hello" / "SKILL.md"
+            global_skills_dir / "specdat-early-ext-hello" / "SKILL.md"
         ).exists()
         assert (
-            global_skills_dir / "speckit-early-ext-world" / "SKILL.md"
+            global_skills_dir / "specdat-early-ext-world" / "SKILL.md"
         ).exists()
 
         marker = project_dir / ".hermes" / "skills"
         assert marker.is_dir()
-        assert list(marker.glob("speckit-*/SKILL.md")) == []
+        assert list(marker.glob("specdat-*/SKILL.md")) == []
 
     def test_hermes_get_skills_dir_creates_global_output_dir(
         self, project_dir, temp_dir, monkeypatch
@@ -1426,10 +1426,10 @@ class TestExtensionSkillRegistration:
         assert marker_file.is_file()
         assert marker_file.read_text(encoding="utf-8") == "not a directory"
         assert not (
-            global_skills_dir / "speckit-early-ext-hello" / "SKILL.md"
+            global_skills_dir / "specdat-early-ext-hello" / "SKILL.md"
         ).exists()
         assert not (
-            global_skills_dir / "speckit-early-ext-world" / "SKILL.md"
+            global_skills_dir / "specdat-early-ext-world" / "SKILL.md"
         ).exists()
 
         metadata = manager.registry.get(manifest.id)
@@ -1474,8 +1474,8 @@ class TestExtensionSkillRegistration:
         assert metadata is not None
         assert metadata["registered_commands"] == {
             "copilot": [
-                "speckit.early-ext.hello",
-                "speckit.early-ext.world",
+                "specdat.early-ext.hello",
+                "specdat.early-ext.world",
             ]
         }
         assert metadata["registered_skills"] == []
@@ -1558,8 +1558,8 @@ class TestExtensionSkillRegistration:
         assert metadata is not None
         assert metadata["registered_commands"] == {
             "claude": [
-                "speckit.skill-fail.hello",
-                "speckit.skill-fail.world",
+                "specdat.skill-fail.hello",
+                "specdat.skill-fail.world",
             ]
         }
         assert metadata["registered_skills"] == []
@@ -1593,7 +1593,7 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        cmd_file = agents_dir / "speckit.toggle-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.toggle-ext.hello.agent.md"
         assert cmd_file.exists(), "sanity: command mode should write .agent.md"
 
         # Toggle ai_skills on for the same active agent (copilot) and
@@ -1613,7 +1613,7 @@ class TestExtensionSkillRegistration:
             "once its command file is removed on toggle (#2948)"
         )
         skills_dir = project_dir / ".github" / "skills"
-        skill_file = skills_dir / "speckit-toggle-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-toggle-ext-hello" / "SKILL.md"
         assert skill_file.exists(), "sanity: skills mode should write SKILL.md"
 
     def test_toggle_command_to_skills_preserves_old_extension_command_on_skills_failure(
@@ -1642,7 +1642,7 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        cmd_file = agents_dir / "speckit.toggle-fail-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.toggle-fail-ext.hello.agent.md"
         assert cmd_file.exists(), "sanity: command mode should write .agent.md"
         metadata = manager.registry.get("toggle-fail-ext")
         assert metadata.get("registered_commands", {}).get("copilot"), (
@@ -1693,8 +1693,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        hello_cmd_file = agents_dir / "speckit.toggle-empty-ext.hello.agent.md"
-        world_cmd_file = agents_dir / "speckit.toggle-empty-ext.world.agent.md"
+        hello_cmd_file = agents_dir / "specdat.toggle-empty-ext.hello.agent.md"
+        world_cmd_file = agents_dir / "specdat.toggle-empty-ext.world.agent.md"
         assert hello_cmd_file.exists() and world_cmd_file.exists(), (
             "sanity: command mode should have written both command files"
         )
@@ -1715,17 +1715,17 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get("toggle-empty-ext")
         registered_commands = metadata.get("registered_commands", {}).get("copilot", [])
         assert set(registered_commands) == {
-            "speckit.toggle-empty-ext.hello", "speckit.toggle-empty-ext.world",
+            "specdat.toggle-empty-ext.hello", "specdat.toggle-empty-ext.world",
         }, (
             "registered_commands must keep tracking copilot's still-live "
             "command files when nothing was actually replaced (#2948)"
         )
         skills_dir = project_dir / ".github" / "skills"
-        assert not (skills_dir / "speckit-toggle-empty-ext-hello").exists(), (
+        assert not (skills_dir / "specdat-toggle-empty-ext-hello").exists(), (
             "sanity: no skill should have been written when both sources "
             "were missing"
         )
-        assert not (skills_dir / "speckit-toggle-empty-ext-world").exists()
+        assert not (skills_dir / "specdat-toggle-empty-ext-world").exists()
 
     def test_toggle_command_to_skills_partial_result_only_removes_replaced_extension_command(
         self, project_dir, temp_dir
@@ -1749,8 +1749,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        hello_cmd_file = agents_dir / "speckit.toggle-partial-ext.hello.agent.md"
-        world_cmd_file = agents_dir / "speckit.toggle-partial-ext.world.agent.md"
+        hello_cmd_file = agents_dir / "specdat.toggle-partial-ext.hello.agent.md"
+        world_cmd_file = agents_dir / "specdat.toggle-partial-ext.world.agent.md"
         assert hello_cmd_file.exists() and world_cmd_file.exists(), (
             "sanity: command mode should have written both command files"
         )
@@ -1773,13 +1773,13 @@ class TestExtensionSkillRegistration:
         )
         metadata = manager.registry.get("toggle-partial-ext")
         registered_commands = metadata.get("registered_commands", {}).get("copilot", [])
-        assert registered_commands == ["speckit.toggle-partial-ext.world"], (
+        assert registered_commands == ["specdat.toggle-partial-ext.world"], (
             "registered_commands must stop tracking hello (retired) but "
             "keep tracking world (still live) (#2948)"
         )
         skills_dir = project_dir / ".github" / "skills"
-        assert (skills_dir / "speckit-toggle-partial-ext-hello" / "SKILL.md").exists()
-        assert not (skills_dir / "speckit-toggle-partial-ext-world").exists()
+        assert (skills_dir / "specdat-toggle-partial-ext-hello" / "SKILL.md").exists()
+        assert not (skills_dir / "specdat-toggle-partial-ext-world").exists()
 
     def test_toggle_skills_to_command_empty_result_preserves_old_extension_skill(
         self, project_dir, temp_dir
@@ -1802,8 +1802,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         skills_dir = project_dir / ".github" / "skills"
-        hello_skill_file = skills_dir / "speckit-toggle-skill-empty-ext-hello" / "SKILL.md"
-        world_skill_file = skills_dir / "speckit-toggle-skill-empty-ext-world" / "SKILL.md"
+        hello_skill_file = skills_dir / "specdat-toggle-skill-empty-ext-hello" / "SKILL.md"
+        world_skill_file = skills_dir / "specdat-toggle-skill-empty-ext-world" / "SKILL.md"
         assert hello_skill_file.exists() and world_skill_file.exists(), (
             "sanity: skills mode should have written both SKILL.md mirrors"
         )
@@ -1824,8 +1824,8 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get("toggle-skill-empty-ext")
         registered_skills = metadata.get("registered_skills", [])
         assert {
-            "speckit-toggle-skill-empty-ext-hello",
-            "speckit-toggle-skill-empty-ext-world",
+            "specdat-toggle-skill-empty-ext-hello",
+            "specdat-toggle-skill-empty-ext-world",
         } <= set(registered_skills), (
             "registered_skills must keep tracking copilot's still-live "
             "skill files when nothing was actually replaced (#2948)"
@@ -1854,8 +1854,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         skills_dir = project_dir / ".github" / "skills"
-        hello_skill_file = skills_dir / "speckit-toggle-skill-partial-ext-hello" / "SKILL.md"
-        world_skill_file = skills_dir / "speckit-toggle-skill-partial-ext-world" / "SKILL.md"
+        hello_skill_file = skills_dir / "specdat-toggle-skill-partial-ext-hello" / "SKILL.md"
+        world_skill_file = skills_dir / "specdat-toggle-skill-partial-ext-world" / "SKILL.md"
         assert hello_skill_file.exists() and world_skill_file.exists(), (
             "sanity: skills mode should have written both SKILL.md mirrors"
         )
@@ -1878,11 +1878,11 @@ class TestExtensionSkillRegistration:
         )
         metadata = manager.registry.get("toggle-skill-partial-ext")
         registered_skills = metadata.get("registered_skills", [])
-        assert "speckit-toggle-skill-partial-ext-hello" not in registered_skills, (
+        assert "specdat-toggle-skill-partial-ext-hello" not in registered_skills, (
             "hello must stop being tracked as a skill once its artifact "
             "has been unregistered (#2948)"
         )
-        assert "speckit-toggle-skill-partial-ext-world" in registered_skills, (
+        assert "specdat-toggle-skill-partial-ext-world" in registered_skills, (
             "world must keep being tracked as a skill since its old "
             "artifact is still on disk (#2948)"
         )
@@ -1906,7 +1906,7 @@ class TestExtensionSkillRegistration:
         manager.install_from_directory(
             _create_extension_dir_with_aliases(
                 temp_dir, "alias-group-success-ext",
-                [("hello", ["speckit.hello-alias"])],
+                [("hello", ["specdat.hello-alias"])],
             ),
             "0.1.0",
             register_commands=False,
@@ -1914,15 +1914,15 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        primary_cmd_file = agents_dir / "speckit.alias-group-success-ext.hello.agent.md"
-        alias_cmd_file = agents_dir / "speckit.hello-alias.agent.md"
+        primary_cmd_file = agents_dir / "specdat.alias-group-success-ext.hello.agent.md"
+        alias_cmd_file = agents_dir / "specdat.hello-alias.agent.md"
         assert primary_cmd_file.exists() and alias_cmd_file.exists(), (
             "sanity: command mode should have written both the primary "
             "and alias command files"
         )
         metadata = manager.registry.get("alias-group-success-ext")
         assert set(metadata["registered_commands"].get("copilot", [])) == {
-            "speckit.alias-group-success-ext.hello", "speckit.hello-alias",
+            "specdat.alias-group-success-ext.hello", "specdat.hello-alias",
         }, "sanity: both primary and alias should be tracked for copilot"
 
         _create_init_options(project_dir, ai="copilot", ai_skills=True)
@@ -1945,7 +1945,7 @@ class TestExtensionSkillRegistration:
         )
         skill_file = (
             project_dir / ".github" / "skills"
-            / "speckit-alias-group-success-ext-hello" / "SKILL.md"
+            / "specdat-alias-group-success-ext-hello" / "SKILL.md"
         )
         assert skill_file.exists(), "sanity: the primary's skill should have been written"
 
@@ -1967,7 +1967,7 @@ class TestExtensionSkillRegistration:
         manager.install_from_directory(
             _create_extension_dir_with_aliases(
                 temp_dir, "alias-group-failure-ext",
-                [("hello", ["speckit.hello-alias-2"])],
+                [("hello", ["specdat.hello-alias-2"])],
             ),
             "0.1.0",
             register_commands=False,
@@ -1975,8 +1975,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        primary_cmd_file = agents_dir / "speckit.alias-group-failure-ext.hello.agent.md"
-        alias_cmd_file = agents_dir / "speckit.hello-alias-2.agent.md"
+        primary_cmd_file = agents_dir / "specdat.alias-group-failure-ext.hello.agent.md"
+        alias_cmd_file = agents_dir / "specdat.hello-alias-2.agent.md"
         assert primary_cmd_file.exists() and alias_cmd_file.exists(), (
             "sanity: command mode should have written both the primary "
             "and alias command files"
@@ -2000,14 +2000,14 @@ class TestExtensionSkillRegistration:
         )
         metadata = manager.registry.get("alias-group-failure-ext")
         assert set(metadata["registered_commands"].get("copilot", [])) == {
-            "speckit.alias-group-failure-ext.hello", "speckit.hello-alias-2",
+            "specdat.alias-group-failure-ext.hello", "specdat.hello-alias-2",
         }, (
             "both the primary and alias must keep being tracked since "
             "nothing was actually replaced (#2948)"
         )
         skill_file = (
             project_dir / ".github" / "skills"
-            / "speckit-alias-group-failure-ext-hello" / "SKILL.md"
+            / "specdat-alias-group-failure-ext-hello" / "SKILL.md"
         )
         assert not skill_file.exists(), (
             "sanity: no skill should have been written when the source "
@@ -2039,7 +2039,7 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         skills_dir = project_dir / ".github" / "skills"
-        skill_file = skills_dir / "speckit-toggle-ext2-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-toggle-ext2-hello" / "SKILL.md"
         assert skill_file.exists(), "sanity: skills mode should write SKILL.md"
 
         # Toggle ai_skills off for the same active agent (copilot) and
@@ -2048,7 +2048,7 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         agents_dir = project_dir / ".github" / "agents"
-        cmd_file = agents_dir / "speckit.toggle-ext2.hello.agent.md"
+        cmd_file = agents_dir / "specdat.toggle-ext2.hello.agent.md"
         assert cmd_file.exists(), "sanity: command mode should write .agent.md"
 
         assert not skill_file.exists(), (
@@ -2058,7 +2058,7 @@ class TestExtensionSkillRegistration:
         )
         metadata = manager.registry.get("toggle-ext2")
         registered_skills = metadata.get("registered_skills", [])
-        assert "speckit-toggle-ext2-hello" not in registered_skills, (
+        assert "specdat-toggle-ext2-hello" not in registered_skills, (
             "registered_skills tracking must be cleared for the removed "
             "skill file, not left dangling once it's orphaned (#2948)"
         )
@@ -2095,8 +2095,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("auggie")
 
         auggie_skills_dir = project_dir / ".augment" / "skills"
-        auggie_hello = auggie_skills_dir / "speckit-multi-agent-ext-hello" / "SKILL.md"
-        auggie_world = auggie_skills_dir / "speckit-multi-agent-ext-world" / "SKILL.md"
+        auggie_hello = auggie_skills_dir / "specdat-multi-agent-ext-hello" / "SKILL.md"
+        auggie_world = auggie_skills_dir / "specdat-multi-agent-ext-world" / "SKILL.md"
         assert auggie_hello.exists() and auggie_world.exists(), (
             "sanity: auggie's skills-mode activation should mirror both "
             "extension commands as SKILL.md files"
@@ -2109,8 +2109,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         copilot_skills_dir = project_dir / ".github" / "skills"
-        copilot_hello = copilot_skills_dir / "speckit-multi-agent-ext-hello" / "SKILL.md"
-        copilot_world = copilot_skills_dir / "speckit-multi-agent-ext-world" / "SKILL.md"
+        copilot_hello = copilot_skills_dir / "specdat-multi-agent-ext-hello" / "SKILL.md"
+        copilot_world = copilot_skills_dir / "specdat-multi-agent-ext-world" / "SKILL.md"
         assert copilot_hello.exists() and copilot_world.exists(), (
             "sanity: copilot's skills-mode activation should also mirror "
             "both extension commands"
@@ -2133,8 +2133,8 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get("multi-agent-ext")
         registered_skills = metadata.get("registered_skills", [])
         assert set(registered_skills) == {
-            "speckit-multi-agent-ext-hello",
-            "speckit-multi-agent-ext-world",
+            "specdat-multi-agent-ext-hello",
+            "specdat-multi-agent-ext-world",
         }, (
             "registered_skills must retain both names: auggie's mirrors "
             "still exist on disk, so the extension still globally owns "
@@ -2180,8 +2180,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("auggie")
 
         auggie_skills_dir = project_dir / ".augment" / "skills"
-        auggie_hello = auggie_skills_dir / "speckit-remove-multi-agent-ext-hello" / "SKILL.md"
-        auggie_world = auggie_skills_dir / "speckit-remove-multi-agent-ext-world" / "SKILL.md"
+        auggie_hello = auggie_skills_dir / "specdat-remove-multi-agent-ext-hello" / "SKILL.md"
+        auggie_world = auggie_skills_dir / "specdat-remove-multi-agent-ext-world" / "SKILL.md"
         assert auggie_hello.exists() and auggie_world.exists(), (
             "sanity: auggie's skills-mode activation should mirror both "
             "extension commands as SKILL.md files"
@@ -2191,8 +2191,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         copilot_skills_dir = project_dir / ".github" / "skills"
-        copilot_hello = copilot_skills_dir / "speckit-remove-multi-agent-ext-hello" / "SKILL.md"
-        copilot_world = copilot_skills_dir / "speckit-remove-multi-agent-ext-world" / "SKILL.md"
+        copilot_hello = copilot_skills_dir / "specdat-remove-multi-agent-ext-hello" / "SKILL.md"
+        copilot_world = copilot_skills_dir / "specdat-remove-multi-agent-ext-world" / "SKILL.md"
         assert copilot_hello.exists() and copilot_world.exists(), (
             "sanity: copilot's skills-mode activation should also mirror "
             "both extension commands"
@@ -2221,12 +2221,12 @@ class TestExtensionSkillRegistration:
         home = temp_dir / "home"
         monkeypatch.setattr(Path, "home", lambda: home)
         _create_init_options(project_dir, ai="hermes", ai_skills=True)
-        skill_name = "speckit-hermes-cleanup-hello"
+        skill_name = "specdat-hermes-cleanup-hello"
         skill_dir = home / ".hermes" / "skills" / skill_name
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text(
             "---\n"
-            "name: speckit-hermes-cleanup-hello\n"
+            "name: specdat-hermes-cleanup-hello\n"
             "metadata:\n"
             "  source: extension:hermes-cleanup\n"
             "---\n",
@@ -2269,8 +2269,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("auggie")
 
         auggie_skills_dir = project_dir / ".augment" / "skills"
-        auggie_hello = auggie_skills_dir / "speckit-scoped-unregister-ext-hello" / "SKILL.md"
-        auggie_world = auggie_skills_dir / "speckit-scoped-unregister-ext-world" / "SKILL.md"
+        auggie_hello = auggie_skills_dir / "specdat-scoped-unregister-ext-hello" / "SKILL.md"
+        auggie_world = auggie_skills_dir / "specdat-scoped-unregister-ext-world" / "SKILL.md"
         assert auggie_hello.exists() and auggie_world.exists(), (
             "sanity: auggie's skills-mode activation should mirror both "
             "extension commands as SKILL.md files"
@@ -2280,8 +2280,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         copilot_skills_dir = project_dir / ".github" / "skills"
-        copilot_hello = copilot_skills_dir / "speckit-scoped-unregister-ext-hello" / "SKILL.md"
-        copilot_world = copilot_skills_dir / "speckit-scoped-unregister-ext-world" / "SKILL.md"
+        copilot_hello = copilot_skills_dir / "specdat-scoped-unregister-ext-hello" / "SKILL.md"
+        copilot_world = copilot_skills_dir / "specdat-scoped-unregister-ext-world" / "SKILL.md"
         assert copilot_hello.exists() and copilot_world.exists(), (
             "sanity: copilot's skills-mode activation should also mirror "
             "both extension commands"
@@ -2339,8 +2339,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("auggie")
 
         auggie_skills_dir = project_dir / ".augment" / "skills"
-        auggie_hello = auggie_skills_dir / "speckit-dual-agent-unregister-ext-hello" / "SKILL.md"
-        auggie_world = auggie_skills_dir / "speckit-dual-agent-unregister-ext-world" / "SKILL.md"
+        auggie_hello = auggie_skills_dir / "specdat-dual-agent-unregister-ext-hello" / "SKILL.md"
+        auggie_world = auggie_skills_dir / "specdat-dual-agent-unregister-ext-world" / "SKILL.md"
         assert auggie_hello.exists() and auggie_world.exists(), (
             "sanity: auggie's skills-mode activation should mirror both "
             "extension commands as SKILL.md files"
@@ -2350,8 +2350,8 @@ class TestExtensionSkillRegistration:
         manager.register_enabled_extensions_for_agent("copilot")
 
         copilot_skills_dir = project_dir / ".github" / "skills"
-        copilot_hello = copilot_skills_dir / "speckit-dual-agent-unregister-ext-hello" / "SKILL.md"
-        copilot_world = copilot_skills_dir / "speckit-dual-agent-unregister-ext-world" / "SKILL.md"
+        copilot_hello = copilot_skills_dir / "specdat-dual-agent-unregister-ext-hello" / "SKILL.md"
+        copilot_world = copilot_skills_dir / "specdat-dual-agent-unregister-ext-world" / "SKILL.md"
         assert copilot_hello.exists() and copilot_world.exists(), (
             "sanity: copilot's skills-mode activation should also mirror "
             "both extension commands"
@@ -2372,14 +2372,14 @@ class TestExtensionSkillRegistration:
 
         registry_metadata = manager.registry.get("dual-agent-unregister-ext")
         tracked = registry_metadata.get("registered_skills", [])
-        assert "speckit-dual-agent-unregister-ext-hello" in tracked, (
+        assert "specdat-dual-agent-unregister-ext-hello" in tracked, (
             "registered_skills tracking must be preserved for names still "
             "owned by copilot's live mirror, even though they were removed "
             "from auggie's own (now nonexistent) directory — reconciling "
             "against only the just-cleaned agent's directory incorrectly "
             "concludes the name is gone everywhere (#2948)"
         )
-        assert "speckit-dual-agent-unregister-ext-world" in tracked, (
+        assert "specdat-dual-agent-unregister-ext-world" in tracked, (
             "registered_skills tracking must be preserved for names still "
             "owned by copilot's live mirror, even though they were removed "
             "from auggie's own (now nonexistent) directory — reconciling "
@@ -2401,7 +2401,7 @@ class TestExtensionSkillRegistration:
     ):
         """A ``---`` substring in frontmatter must not hide mirror ownership."""
         extension_id = "dash-mirror-ext"
-        skill_name = f"speckit-{extension_id}-hello"
+        skill_name = f"specdat-{extension_id}-hello"
 
         _create_init_options(project_dir, ai="auggie", ai_skills=True)
         manager = ExtensionManager(project_dir)
@@ -2463,11 +2463,11 @@ class TestExtensionSkillRegistration:
         (external_dir / "precious_file.txt").write_text(
             "do not touch", encoding="utf-8"
         )
-        external_skill_subdir = external_dir / "speckit-sym-escape-ext-hello"
+        external_skill_subdir = external_dir / "specdat-sym-escape-ext-hello"
         external_skill_subdir.mkdir()
         (external_skill_subdir / "SKILL.md").write_text(
             "---\n"
-            "name: speckit-sym-escape-ext-hello\n"
+            "name: specdat-sym-escape-ext-hello\n"
             "description: external marker-matching skill\n"
             "metadata:\n"
             "  source: extension:sym-escape-ext\n"
@@ -2482,7 +2482,7 @@ class TestExtensionSkillRegistration:
 
         manager = ExtensionManager(project_dir)
         owned = manager._extension_owned_skill_names(
-            ["speckit-sym-escape-ext-hello"], "sym-escape-ext"
+            ["specdat-sym-escape-ext-hello"], "sym-escape-ext"
         )
 
         assert owned == [], (
@@ -2511,12 +2511,12 @@ class TestExtensionSkillRegistration:
         external_dir.mkdir()
         precious_file = external_dir / "precious_file.txt"
         precious_file.write_text("do not touch", encoding="utf-8")
-        external_skill_subdir = external_dir / "speckit-sym-escape-ext2-hello"
+        external_skill_subdir = external_dir / "specdat-sym-escape-ext2-hello"
         external_skill_subdir.mkdir()
         external_skill_md = external_skill_subdir / "SKILL.md"
         external_skill_md.write_text(
             "---\n"
-            "name: speckit-sym-escape-ext2-hello\n"
+            "name: specdat-sym-escape-ext2-hello\n"
             "description: external marker-matching skill\n"
             "metadata:\n"
             "  source: extension:sym-escape-ext2\n"
@@ -2533,7 +2533,7 @@ class TestExtensionSkillRegistration:
         # Exercise the fallback scan (skills_dir=None) exactly as a full
         # `remove()` would invoke it.
         manager._unregister_extension_skills(
-            ["speckit-sym-escape-ext2-hello"], "sym-escape-ext2"
+            ["specdat-sym-escape-ext2-hello"], "sym-escape-ext2"
         )
 
         assert precious_file.exists(), (
@@ -2561,11 +2561,11 @@ class TestExtensionSkillRegistration:
         external_dir.mkdir()
         precious_file = external_dir / "precious_file.txt"
         precious_file.write_text("do not touch", encoding="utf-8")
-        external_skill_subdir = external_dir / "speckit-sym-escape-ext3-hello"
+        external_skill_subdir = external_dir / "specdat-sym-escape-ext3-hello"
         external_skill_subdir.mkdir()
         (external_skill_subdir / "SKILL.md").write_text(
             "---\n"
-            "name: speckit-sym-escape-ext3-hello\n"
+            "name: specdat-sym-escape-ext3-hello\n"
             "description: external marker-matching skill\n"
             "metadata:\n"
             "  source: extension:sym-escape-ext3\n"
@@ -2581,7 +2581,7 @@ class TestExtensionSkillRegistration:
 
         manager = ExtensionManager(project_dir)
         manager._unregister_extension_skills(
-            ["speckit-sym-escape-ext3-hello"],
+            ["specdat-sym-escape-ext3-hello"],
             "sym-escape-ext3",
             skills_dir=symlinked_skills_dir,
         )
@@ -2618,11 +2618,11 @@ class TestExtensionSkillRegistration:
 
         # A real, legitimately marker-matching skill directory under its
         # own name — this represents genuine extension-owned content.
-        real_skill_dir = skills_dir / "speckit-child-sym-real"
+        real_skill_dir = skills_dir / "specdat-child-sym-real"
         real_skill_dir.mkdir()
         (real_skill_dir / "SKILL.md").write_text(
             "---\n"
-            "name: speckit-child-sym-real\n"
+            "name: specdat-child-sym-real\n"
             "description: real skill\n"
             "metadata:\n"
             "  source: extension:child-sym-ext\n"
@@ -2637,7 +2637,7 @@ class TestExtensionSkillRegistration:
         # A *different* registered name that is merely a symlink alias
         # pointing at the real skill directory above — both still live
         # inside the same, non-symlinked skills root.
-        alias_name = "speckit-child-sym-alias"
+        alias_name = "specdat-child-sym-alias"
         os.symlink(str(real_skill_dir), str(skills_dir / alias_name))
 
         manager = ExtensionManager(project_dir)
@@ -2663,12 +2663,12 @@ class TestExtensionSkillRegistration:
         skills_dir = project_dir / ".claude" / "skills"
         skills_dir.mkdir(parents=True)
 
-        precious_skill_dir = skills_dir / "speckit-child-sym-precious"
+        precious_skill_dir = skills_dir / "specdat-child-sym-precious"
         precious_skill_dir.mkdir()
         precious_skill_md = precious_skill_dir / "SKILL.md"
         precious_skill_md.write_text(
             "---\n"
-            "name: speckit-child-sym-precious\n"
+            "name: specdat-child-sym-precious\n"
             "description: precious skill\n"
             "metadata:\n"
             "  source: extension:child-sym-ext2\n"
@@ -2680,7 +2680,7 @@ class TestExtensionSkillRegistration:
         if not _can_create_symlink(temp_dir):
             pytest.skip("Current platform/user cannot create symlinks")
 
-        alias_name = "speckit-child-sym-alias2"
+        alias_name = "specdat-child-sym-alias2"
         os.symlink(str(precious_skill_dir), str(skills_dir / alias_name))
 
         manager = ExtensionManager(project_dir)
@@ -2707,12 +2707,12 @@ class TestExtensionSkillRegistration:
         skills_dir = project_dir / ".claude" / "skills"
         skills_dir.mkdir(parents=True)
 
-        precious_skill_dir = skills_dir / "speckit-child-sym-precious3"
+        precious_skill_dir = skills_dir / "specdat-child-sym-precious3"
         precious_skill_dir.mkdir()
         precious_skill_md = precious_skill_dir / "SKILL.md"
         precious_skill_md.write_text(
             "---\n"
-            "name: speckit-child-sym-precious3\n"
+            "name: specdat-child-sym-precious3\n"
             "description: precious skill\n"
             "metadata:\n"
             "  source: extension:child-sym-ext3\n"
@@ -2724,7 +2724,7 @@ class TestExtensionSkillRegistration:
         if not _can_create_symlink(temp_dir):
             pytest.skip("Current platform/user cannot create symlinks")
 
-        alias_name = "speckit-child-sym-alias3"
+        alias_name = "specdat-child-sym-alias3"
         os.symlink(str(precious_skill_dir), str(skills_dir / alias_name))
 
         manager = ExtensionManager(project_dir)
@@ -2779,8 +2779,8 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get(manifest.id)
         assert metadata["registered_commands"] == {
             "agy": [
-                "speckit.early-ext.hello",
-                "speckit.early-ext.world",
+                "specdat.early-ext.hello",
+                "specdat.early-ext.world",
             ]
         }
         assert metadata["registered_skills"] == []
@@ -2823,8 +2823,8 @@ class TestExtensionSkillRegistration:
         assert metadata is not None
         assert metadata["registered_commands"] == {
             "agy": [
-                "speckit.early-ext.hello",
-                "speckit.early-ext.world",
+                "specdat.early-ext.hello",
+                "specdat.early-ext.world",
             ]
         }
         assert metadata["registered_skills"] == []
@@ -2865,8 +2865,8 @@ class TestExtensionSkillRegistration:
         metadata = manager.registry.get(manifest.id)
         assert metadata is not None
         assert metadata["registered_commands"] == {}
-        assert "speckit-early-ext-hello" in metadata["registered_skills"]
-        assert "speckit-early-ext-world" in metadata["registered_skills"]
+        assert "specdat-early-ext-hello" in metadata["registered_skills"]
+        assert "specdat-early-ext-world" in metadata["registered_skills"]
 
     def test_missing_active_skills_dir_does_not_follow_symlinked_parent(
         self, project_dir, temp_dir
@@ -2939,8 +2939,8 @@ class TestExtensionSkillRegistration:
 
         metadata = manager.registry.get(manifest.id)
         assert metadata["registered_commands"] == {}
-        assert "speckit-early-ext-hello" in metadata["registered_skills"]
-        assert "speckit-early-ext-world" in metadata["registered_skills"]
+        assert "specdat-early-ext-hello" in metadata["registered_skills"]
+        assert "specdat-early-ext-world" in metadata["registered_skills"]
 
 
 
@@ -2967,7 +2967,7 @@ class TestRegisterExtensionSkillsForceFlag:
         ext_dir = _create_extension_dir(temp_dir)
 
         # Manually pre-create a SKILL.md as if setup() had already written it
-        skill_subdir = skills_dir / "speckit-test-ext-hello"
+        skill_subdir = skills_dir / "specdat-test-ext-hello"
         skill_subdir.mkdir(parents=True, exist_ok=True)
         skill_file = skill_subdir / "SKILL.md"
         skill_file.write_text("core-template content only", encoding="utf-8")
@@ -2977,7 +2977,7 @@ class TestRegisterExtensionSkillsForceFlag:
 
         # Default (force=False): existing file must not be overwritten
         written = manager._register_extension_skills(manifest, ext_dir, force=False)
-        assert "speckit-test-ext-hello" not in written
+        assert "specdat-test-ext-hello" not in written
         assert skill_file.read_text(encoding="utf-8") == "core-template content only"
 
     def test_force_true_overwrites_existing_skill(self, project_dir, temp_dir):
@@ -2993,7 +2993,7 @@ class TestRegisterExtensionSkillsForceFlag:
         ext_dir = _create_extension_dir(temp_dir)
 
         # Simulate what setup() writes: a bare core-template SKILL.md
-        skill_subdir = skills_dir / "speckit-test-ext-hello"
+        skill_subdir = skills_dir / "specdat-test-ext-hello"
         skill_subdir.mkdir(parents=True, exist_ok=True)
         skill_file = skill_subdir / "SKILL.md"
         skill_file.write_text("core-template content only", encoding="utf-8")
@@ -3003,7 +3003,7 @@ class TestRegisterExtensionSkillsForceFlag:
 
         # Upgrade path (force=True): extension content should replace the core file
         written = manager._register_extension_skills(manifest, ext_dir, force=True)
-        assert "speckit-test-ext-hello" in written, (
+        assert "specdat-test-ext-hello" in written, (
             "force=True should overwrite the core-template file and return the skill name"
         )
         content = skill_file.read_text(encoding="utf-8")
@@ -3032,7 +3032,7 @@ class TestRegisterExtensionSkillsForceFlag:
         manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
         # Simulate a freshly-regenerated core-template SKILL.md (as setup() would write)
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         skill_file.write_text("core-template content only", encoding="utf-8")
 
         # Re-register with force=True (upgrade path)
@@ -3058,7 +3058,7 @@ class TestRegisterExtensionSkillsForceFlag:
         ext_dir = _create_extension_dir(temp_dir)
 
         # Create the skill directory without the SKILL.md file
-        skill_subdir = skills_dir / "speckit-test-ext-hello"
+        skill_subdir = skills_dir / "specdat-test-ext-hello"
         skill_subdir.mkdir(parents=True, exist_ok=True)
         skill_file = skill_subdir / "SKILL.md"
         assert not skill_file.exists()
@@ -3067,7 +3067,7 @@ class TestRegisterExtensionSkillsForceFlag:
         manifest = ExtensionManifest(ext_dir / "extension.yml")
 
         written = manager._register_extension_skills(manifest, ext_dir, force=True)
-        assert "speckit-test-ext-hello" in written
+        assert "specdat-test-ext-hello" in written
         assert skill_file.exists()
         assert "Run this to say hello." in skill_file.read_text(encoding="utf-8")
 
@@ -3087,7 +3087,7 @@ class TestExtensionSkillUnregistration:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
         )
         fallback_skill.mkdir(parents=True)
         frontmatter = yaml.safe_dump(
@@ -3135,7 +3135,7 @@ class TestExtensionSkillUnregistration:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
         )
         fallback_skill.mkdir(parents=True)
         frontmatter = yaml.safe_dump(
@@ -3170,7 +3170,7 @@ class TestExtensionSkillUnregistration:
 
         from specify_cli import AGENT_CONFIG, DEFAULT_SKILLS_DIR
 
-        skill_name = "speckit-test-ext-hello"
+        skill_name = "specdat-test-ext-hello"
         frontmatter = yaml.safe_dump(
             {
                 "name": skill_name,
@@ -3226,7 +3226,7 @@ class TestExtensionSkillUnregistration:
         monkeypatch.setattr(Path, "home", lambda: home)
         _create_init_options(project_dir, ai="hermes", ai_skills=True)
 
-        skill_name = "speckit-test-ext-hello"
+        skill_name = "specdat-test-ext-hello"
         skill_dir = home / ".hermes" / "skills" / skill_name
         skill_dir.mkdir(parents=True)
         frontmatter = yaml.safe_dump(
@@ -3266,16 +3266,16 @@ class TestExtensionSkillUnregistration:
         )
 
         # Verify skills exist
-        assert (skills_dir / "speckit-test-ext-hello" / "SKILL.md").exists()
-        assert (skills_dir / "speckit-test-ext-world" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-world" / "SKILL.md").exists()
 
         # Remove extension
         result = manager.remove(manifest.id, keep_config=False)
         assert result is True
 
         # Skills should be gone
-        assert not (skills_dir / "speckit-test-ext-hello").exists()
-        assert not (skills_dir / "speckit-test-ext-world").exists()
+        assert not (skills_dir / "specdat-test-ext-hello").exists()
+        assert not (skills_dir / "specdat-test-ext-world").exists()
 
     def test_skills_removed_when_description_contains_dashes(
         self, skills_project, temp_dir
@@ -3295,7 +3295,7 @@ class TestExtensionSkillUnregistration:
             ext_dir, "0.1.0", register_commands=False
         )
 
-        skill_dir = skills_dir / "speckit-dash-ext-hello"
+        skill_dir = skills_dir / "specdat-dash-ext-hello"
         skill_md = skill_dir / "SKILL.md"
         assert skill_md.exists()
         # The dashed description must have survived into the frontmatter.
@@ -3325,7 +3325,7 @@ class TestExtensionSkillUnregistration:
             ext_dir, "0.1.0", register_commands=False
         )
 
-        skill_dir = skills_dir / "speckit-dash-ext-hello"
+        skill_dir = skills_dir / "specdat-dash-ext-hello"
         assert (skill_dir / "SKILL.md").exists()
 
         # Drop init-options so _get_skills_dir() returns None and removal takes
@@ -3365,8 +3365,8 @@ class TestExtensionSkillUnregistration:
         )
 
         # Manually delete skill dirs before calling remove
-        shutil.rmtree(skills_dir / "speckit-test-ext-hello")
-        shutil.rmtree(skills_dir / "speckit-test-ext-world")
+        shutil.rmtree(skills_dir / "specdat-test-ext-hello")
+        shutil.rmtree(skills_dir / "specdat-test-ext-world")
 
         # Should not raise
         result = manager.remove(manifest.id, keep_config=False)
@@ -3418,11 +3418,11 @@ class TestExtensionSkillEdgeCases:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.nofm-ext.plain",
+                        "name": "specdat.nofm-ext.plain",
                         "file": "commands/plain.md",
                         "description": "Plain command",
                     }
@@ -3442,12 +3442,12 @@ class TestExtensionSkillEdgeCases:
             ext_dir, "0.1.0", register_commands=False
         )
 
-        skill_file = skills_dir / "speckit-nofm-ext-plain" / "SKILL.md"
+        skill_file = skills_dir / "specdat-nofm-ext-plain" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
-        assert "name: speckit-nofm-ext-plain" in content
+        assert "name: specdat-nofm-ext-plain" in content
         # Fallback description when no frontmatter description
-        assert "Extension command: speckit.nofm-ext.plain" in content
+        assert "Extension command: specdat.nofm-ext.plain" in content
         assert "Body without frontmatter." in content
 
     def test_gemini_agent_skills(self, project_dir, temp_dir):
@@ -3462,8 +3462,8 @@ class TestExtensionSkillEdgeCases:
         )
 
         skills_dir = project_dir / ".gemini" / "skills"
-        assert (skills_dir / "speckit-test-ext-hello" / "SKILL.md").exists()
-        assert (skills_dir / "speckit-test-ext-world" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-world" / "SKILL.md").exists()
 
     def test_multiple_extensions_independent_skills(self, skills_project, temp_dir):
         """Installing and removing different extensions should be independent."""
@@ -3481,15 +3481,15 @@ class TestExtensionSkillEdgeCases:
         )
 
         # Both should have skills
-        assert (skills_dir / "speckit-ext-a-hello" / "SKILL.md").exists()
-        assert (skills_dir / "speckit-ext-b-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-ext-a-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-ext-b-hello" / "SKILL.md").exists()
 
         # Remove ext-a
         manager.remove("ext-a", keep_config=False)
 
         # ext-a skills gone, ext-b skills preserved
-        assert not (skills_dir / "speckit-ext-a-hello").exists()
-        assert (skills_dir / "speckit-ext-b-hello" / "SKILL.md").exists()
+        assert not (skills_dir / "specdat-ext-a-hello").exists()
+        assert (skills_dir / "specdat-ext-b-hello" / "SKILL.md").exists()
 
     def test_malformed_frontmatter_handled(self, skills_project, temp_dir):
         """Commands with invalid YAML frontmatter should still produce valid skills."""
@@ -3505,11 +3505,11 @@ class TestExtensionSkillEdgeCases:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.badfm-ext.broken",
+                        "name": "specdat.badfm-ext.broken",
                         "file": "commands/broken.md",
                         "description": "Broken frontmatter",
                     }
@@ -3538,11 +3538,11 @@ class TestExtensionSkillEdgeCases:
             ext_dir, "0.1.0", register_commands=False
         )
 
-        skill_file = skills_dir / "speckit-badfm-ext-broken" / "SKILL.md"
+        skill_file = skills_dir / "specdat-badfm-ext-broken" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         # Fallback description since frontmatter was invalid
-        assert "Extension command: speckit.badfm-ext.broken" in content
+        assert "Extension command: specdat.badfm-ext.broken" in content
         assert "This body should still be used." in content
 
     def test_remove_cleans_up_when_init_options_deleted(self, skills_project, extension_dir):
@@ -3554,7 +3554,7 @@ class TestExtensionSkillEdgeCases:
         )
 
         # Verify skills exist
-        assert (skills_dir / "speckit-test-ext-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-hello" / "SKILL.md").exists()
 
         # Delete init-options.json to simulate user change
         init_opts = project_dir / ".specify" / "init-options.json"
@@ -3563,8 +3563,8 @@ class TestExtensionSkillEdgeCases:
         # Remove should still clean up via fallback scan
         result = manager.remove(manifest.id, keep_config=False)
         assert result is True
-        assert not (skills_dir / "speckit-test-ext-hello").exists()
-        assert not (skills_dir / "speckit-test-ext-world").exists()
+        assert not (skills_dir / "specdat-test-ext-hello").exists()
+        assert not (skills_dir / "specdat-test-ext-world").exists()
 
     def test_remove_cleans_up_when_ai_skills_toggled(self, skills_project, extension_dir):
         """Skills should be cleaned up even if ai_skills is toggled to false after install."""
@@ -3575,7 +3575,7 @@ class TestExtensionSkillEdgeCases:
         )
 
         # Verify skills exist
-        assert (skills_dir / "speckit-test-ext-hello" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-test-ext-hello" / "SKILL.md").exists()
 
         # Toggle ai_skills to false
         _create_init_options(project_dir, ai="claude", ai_skills=False)
@@ -3583,5 +3583,5 @@ class TestExtensionSkillEdgeCases:
         # Remove should still clean up via fallback scan
         result = manager.remove(manifest.id, keep_config=False)
         assert result is True
-        assert not (skills_dir / "speckit-test-ext-hello").exists()
-        assert not (skills_dir / "speckit-test-ext-world").exists()
+        assert not (skills_dir / "specdat-test-ext-hello").exists()
+        assert not (skills_dir / "specdat-test-ext-world").exists()

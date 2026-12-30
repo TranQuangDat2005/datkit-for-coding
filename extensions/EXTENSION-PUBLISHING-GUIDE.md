@@ -1,6 +1,6 @@
 # Extension Publishing Guide
 
-This guide explains how to publish your extension to the Spec Kit extension catalog, making it discoverable by `specify extension search`.
+This guide explains how to publish your extension to the SpecDat extension catalog, making it discoverable by `specdat extension search`.
 
 ## Table of Contents
 
@@ -68,11 +68,11 @@ extension:
   homepage: "https://github.com/your-org/spec-kit-your-extension"
 
 requires:
-  speckit_version: ">=0.1.0"    # Required spec-kit version
+  specdat_version: ">=0.1.0"    # Required spec-kit version
 
 provides:
   commands:                       # List all commands
-    - name: "speckit.your-extension.command"
+    - name: "specdat.your-extension.command"
       file: "commands/command.md"
       description: "Command description"
 
@@ -118,10 +118,10 @@ Test that users can install from your release:
 
 ```bash
 # Test dev installation
-specify extension add --dev /path/to/your-extension
+specdat extension add --dev /path/to/your-extension
 
 # Test from GitHub archive
-specify extension add <extension-name> --from https://github.com/your-org/spec-kit-your-extension/archive/refs/tags/v1.0.0.zip
+specdat extension add <extension-name> --from https://github.com/your-org/spec-kit-your-extension/archive/refs/tags/v1.0.0.zip
 ```
 
 ---
@@ -130,7 +130,7 @@ specify extension add <extension-name> --from https://github.com/your-org/spec-k
 
 ### Understanding the Catalogs
 
-Spec Kit uses a dual-catalog system. For details about how catalogs work, see the main [Extensions README](README.md#extension-catalogs).
+SpecDat uses a dual-catalog system. For details about how catalogs work, see the main [Extensions README](README.md#extension-catalogs).
 
 **For extension publishing**: All community extensions are listed in `extensions/catalog.community.json`. Users browse this catalog and copy extensions they trust into their own `catalog.json`.
 
@@ -141,7 +141,7 @@ To submit your extension to the community catalog, file a new issue using the **
 - Extension ID, name, and version
 - Description, author, and license
 - Repository, download URL, and documentation links
-- Required Spec Kit version and any tool dependencies
+- Required SpecDat version and any tool dependencies
 - Number of commands and hooks
 - Tags and key features
 - Testing confirmation
@@ -154,7 +154,7 @@ To submit your extension to the community catalog, file a new issue using the **
 1. A maintainer reviews the issue during issue triage and applies the `extension-submission` label, which starts the automated catalog validation. On this public repository, contributors cannot apply that label themselves, so there is nothing to label or re-request — the issue simply waits in triage.
 2. A maintainer verifies that the catalog entry is complete and correctly formatted
 3. Once approved, the maintainer adds your extension to `extensions/catalog.community.json` and the Community Extensions table in the README
-4. Your extension becomes discoverable via `specify extension search`
+4. Your extension becomes discoverable via `specdat extension search`
 
 ### What Maintainers Check
 
@@ -274,7 +274,7 @@ When releasing a new version:
 A: The main catalog is for public extensions only. For private extensions:
 
 - Host your own catalog.json file
-- Users add your catalog: `specify extension add-catalog https://your-domain.com/catalog.json`
+- Users add your catalog: `specdat extension add-catalog https://your-domain.com/catalog.json`
 - Not yet implemented - coming in Phase 4
 
 ### Q: How long does review take?
@@ -327,7 +327,7 @@ A: Extensions should be free and open-source. Commercial support/services are al
   "changelog": "string (optional, valid URL)",
   "license": "string (required)",
   "requires": {
-    "speckit_version": "string (required, version specifier)",
+    "specdat_version": "string (required, version specifier)",
     "tools": [
       {
         "name": "string (required)",

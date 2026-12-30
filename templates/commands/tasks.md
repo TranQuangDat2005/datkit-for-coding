@@ -2,11 +2,11 @@
 description: Generate an actionable, dependency-ordered tasks.md from an approved SPEC.md and PLAN.md using atomic, independent, and verifiable tasks.
 handoffs:
   - label: Analyze For Consistency
-    agent: speckit.analyze
+    agent: specdat.analyze
     prompt: Run a project analysis for consistency
     send: true
   - label: Implement Project
-    agent: speckit.implement
+    agent: specdat.implement
     prompt: Start the implementation task-by-task
     send: true
 

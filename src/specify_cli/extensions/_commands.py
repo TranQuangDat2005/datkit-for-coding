@@ -1,4 +1,4 @@
-"""specify extension * and catalog * command handlers — app objects and register().
+"""specdat extension * and catalog * command handlers — app objects and register().
 
 Moved out of __init__.py (PR-7/8). Handlers reference helpers that remain in
 the package root (`_require_specify_project`, `_locate_bundled_extension`,
@@ -25,7 +25,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from .._console import console
-from .._assets import get_speckit_version
+from .._assets import get_specdat_version
 from .._download_security import (
     archive_format_from_name,
     detect_archive_format,
@@ -37,7 +37,7 @@ from .._init_options import is_ai_skills_enabled
 
 extension_app = typer.Typer(
     name="extension",
-    help="Manage spec-kit extensions",
+    help="Manage SpecDat extensions",
     add_completion=False,
 )
 
@@ -48,7 +48,7 @@ catalog_app = typer.Typer(
         "Catalogs are either install sources (install_allowed) or discovery-only "
         "search surfaces. The built-in 'community' catalog is discovery-only by "
         "design: it is unvetted, so it is searchable but not installable. To install "
-        "something you found there, either use 'specify extension add <name> --from "
+        "something you found there, either use 'specdat extension add <name> --from "
         "<url>' after vetting it, or curate your own catalog you control. Never flip a "
         "discovery-only catalog to install_allowed — that is the vetting boundary."
     ),
@@ -123,7 +123,7 @@ def _refresh_events_and_warn(project_root: Path) -> None:
         console.print(
             f"\n[yellow]⚠[/yellow]  Extension updated, but event refresh failed "
             f"for {len(exc.failures)} integration(s); a stale native hook may "
-            f"still be active. Re-run [cyan]specify integration upgrade "
+            f"still be active. Re-run [cyan]specdat integration upgrade "
             f"<key>[cyan][/cyan][/cyan] to retry."
         )
         for key, detail in exc.failures:
@@ -134,7 +134,7 @@ def install_extension_from_url(
     manager,
     project_root: Path,
     url: str,
-    speckit_version: str,
+    specdat_version: str,
     *,
     priority: int = 10,
     force: bool = False,
@@ -243,7 +243,7 @@ def install_extension_from_url(
         try:
             return manager.install_from_zip(
                 archive_path,
-                speckit_version,
+                specdat_version,
                 priority=priority,
                 force=force,
                 archive_file=download_file,
@@ -335,7 +335,7 @@ def _resolve_installed_extension(
             )
         console.print(table)
         console.print("\nPlease rerun using the extension ID:")
-        console.print(f"  [bold]specify extension {command_name} <extension-id>[/bold]")
+        console.print(f"  [bold]specdat extension {command_name} <extension-id>[/bold]")
         raise typer.Exit(1)
     else:
         # No match by ID or display name
@@ -405,7 +405,7 @@ def _resolve_catalog_extension(
                 )
             console.print(table)
             console.print("\nPlease rerun using the extension ID:")
-            console.print(f"  [bold]specify extension {command_name} <extension-id>[/bold]")
+            console.print(f"  [bold]specdat extension {command_name} <extension-id>[/bold]")
             raise typer.Exit(1)
 
         # Not found
@@ -430,7 +430,7 @@ def extension_list(
     if not installed and not (available or all_extensions):
         console.print("[yellow]No extensions installed.[/yellow]")
         console.print("\nInstall an extension with:")
-        console.print("  specify extension add <extension-name>")
+        console.print("  specdat extension add <extension-name>")
         return
 
     if installed:
@@ -448,7 +448,7 @@ def extension_list(
 
     if available or all_extensions:
         console.print("\nInstall an extension:")
-        console.print("  [cyan]specify extension add <name>[/cyan]")
+        console.print("  [cyan]specdat extension add <name>[/cyan]")
 
 
 @catalog_app.command("list")
@@ -483,14 +483,14 @@ def catalog_list():
         console.print(
             "[dim]Discovery-only catalogs are searchable but not installable by design "
             "(unvetted sources). To install something you found in one, vet it and run "
-            "'specify extension add <name> --from <url>', or add it to a catalog you "
+            "'specdat extension add <name> --from <url>', or add it to a catalog you "
             "control. Don't flip a discovery-only catalog to install_allowed.[/dim]\n"
         )
 
     config_path = project_root / ".specify" / "extension-catalogs.yml"
     user_config_path = Path.home() / ".specify" / "extension-catalogs.yml"
-    if os.environ.get("SPECKIT_CATALOG_URL"):
-        console.print("[dim]Catalog configured via SPECKIT_CATALOG_URL environment variable.[/dim]")
+    if os.environ.get("SPECDAT_CATALOG_URL"):
+        console.print("[dim]Catalog configured via SPECDAT_CATALOG_URL environment variable.[/dim]")
     else:
         try:
             proj_loaded = config_path.exists() and catalog._load_catalog_config(config_path) is not None
@@ -562,7 +562,7 @@ def catalog_add(
     for existing in catalogs:
         if isinstance(existing, dict) and existing.get("name") == name:
             console.print(f"[yellow]Warning:[/yellow] A catalog named '{safe_name}' already exists.")
-            console.print("Use 'specify extension catalog remove' first, or choose a different name.")
+            console.print("Use 'specdat extension catalog remove' first, or choose a different name.")
             raise typer.Exit(1)
 
     catalogs.append({
@@ -909,7 +909,7 @@ def extension_add(
         raise typer.Exit(1)
 
     manager = ExtensionManager(project_root)
-    speckit_version = get_speckit_version()
+    specdat_version = get_specdat_version()
 
     if force:
         console.print("[yellow]--force:[/yellow] Will overwrite if already installed")
@@ -985,7 +985,7 @@ def extension_add(
 
                 manifest = manager.install_from_directory(
                     source_path,
-                    speckit_version,
+                    specdat_version,
                     priority=priority,
                     link_commands=True,
                     force=force
@@ -995,23 +995,23 @@ def extension_add(
                 # Install from URL archive via the shared hardened downloader
                 # (HTTPS enforcement, authenticated redirect-guarded fetch,
                 # bounded read, archive-format detection, TOCTOU-safe transient
-                # archive). Same path used by ``specify init --extension <url>``.
+                # archive). Same path used by ``specdat init --extension <url>``.
                 console.print(f"Downloading from {safe_url}...")
                 manifest = install_extension_from_url(
                     manager,
                     project_root,
                     from_url,
-                    speckit_version,
+                    specdat_version,
                     priority=priority,
                     force=force,
                 )
 
             else:
-                # Try bundled extensions first (shipped with spec-kit)
+                # Try bundled extensions first (shipped with SpecDat)
                 bundled_path = _locate_bundled_extension(extension)
                 if bundled_path is not None:
                     manifest = manager.install_from_directory(
-                        bundled_path, speckit_version, priority=priority, force=force
+                        bundled_path, specdat_version, priority=priority, force=force
                     )
                 else:
                     # Install from catalog (also resolves display names to IDs)
@@ -1025,7 +1025,7 @@ def extension_add(
                     if not ext_info:
                         console.print(f"[red]Error:[/red] Extension '{safe_extension}' not found in catalog")
                         console.print("\nSearch available extensions:")
-                        console.print("  specify extension search")
+                        console.print("  specdat extension search")
                         raise typer.Exit(1)
 
                     # If catalog resolved a display name to an ID, check bundled again
@@ -1034,20 +1034,20 @@ def extension_add(
                         bundled_path = _locate_bundled_extension(resolved_id)
                         if bundled_path is not None:
                             manifest = manager.install_from_directory(
-                                bundled_path, speckit_version, priority=priority, force=force
+                                bundled_path, specdat_version, priority=priority, force=force
                             )
 
                     if bundled_path is None:
                         # Bundled extensions without a download URL must come from the local package
                         if ext_info.get("bundled") and not ext_info.get("download_url"):
                             console.print(
-                                f"[red]Error:[/red] Extension '{_escape_markup(ext_info['id'])}' is bundled with spec-kit "
+                                f"[red]Error:[/red] Extension '{_escape_markup(ext_info['id'])}' is bundled with SpecDat "
                                 f"but could not be found in the installed package."
                             )
                             console.print(
-                                "\nThis usually means the spec-kit installation is incomplete or corrupted."
+                                "\nThis usually means the SpecDat installation is incomplete or corrupted."
                             )
-                            console.print("Try reinstalling spec-kit:")
+                            console.print("Try reinstalling SpecDat:")
                             console.print(f"  {REINSTALL_COMMAND}")
                             raise typer.Exit(1)
 
@@ -1068,7 +1068,7 @@ def extension_add(
                             )
                             console.print(
                                 f"  • install it directly from its archive URL:\n"
-                                f"      specify extension add {resolved_id} --from <archive-url>"
+                                f"      specdat extension add {resolved_id} --from <archive-url>"
                             )
                             console.print(
                                 "  • or add it to a catalog you curate and control "
@@ -1084,7 +1084,7 @@ def extension_add(
                         try:
                             manifest = manager.install_from_zip(
                                 archive_path,
-                                speckit_version,
+                                specdat_version,
                                 priority=priority,
                                 force=force,
                             )
@@ -1231,7 +1231,7 @@ def extension_remove(
         # #1: regenerate native event config so the removed extension's events
         # are stripped from installed integrations.
         _refresh_events_and_warn(project_root)
-        console.print(f"\nTo reinstall: specify extension add {safe_extension_id}")
+        console.print(f"\nTo reinstall: specdat extension add {safe_extension_id}")
     else:
         console.print("[red]Error:[/red] Failed to remove extension")
         raise typer.Exit(1)
@@ -1260,7 +1260,7 @@ def extension_search(
                 console.print("\nTry:")
                 console.print("  • Broader search terms")
                 console.print("  • Remove filters")
-                console.print("  • specify extension search (show all)")
+                console.print("  • specdat extension search (show all)")
             raise typer.Exit(0)
 
         console.print(f"\n[green]Found {len(results)} extension(s):[/green]\n")
@@ -1317,11 +1317,11 @@ def extension_search(
             # Install command (show warning if not installable)
             cmd_id = _command_safe_id(ext['id'])
             if install_allowed:
-                console.print(f"\n  [cyan]Install:[/cyan] specify extension add {cmd_id}")
+                console.print(f"\n  [cyan]Install:[/cyan] specdat extension add {cmd_id}")
             else:
                 console.print(f"\n  [yellow]⚠[/yellow]  Not directly installable from '{catalog_name}' (discovery-only).")
                 console.print(
-                    f"  Once vetted, install it directly: specify extension add {cmd_id} --from <archive-url>"
+                    f"  Once vetted, install it directly: specdat extension add {cmd_id} --from <archive-url>"
                 )
                 console.print(
                     "  Don't flip a discovery-only catalog to install_allowed — that's the vetting boundary."
@@ -1396,8 +1396,8 @@ def extension_info(
             if ext_manifest.commands:
                 # Print each command the way the active agent registers it.
                 # Cline and Forge hyphenate command names (e.g. Forge invokes
-                # `/speckit-jira-sync`, not the manifest's dotted
-                # `speckit.jira.sync`), so mirror the same formatting used by
+                # `/specdat-jira-sync`, not the manifest's dotted
+                # `specdat.jira.sync`), so mirror the same formatting used by
                 # `extension add`'s "Provided commands" listing — otherwise the
                 # names shown here don't match what the user actually types.
                 selected_ai = load_init_options(project_root).get("ai")
@@ -1431,7 +1431,7 @@ def extension_info(
         console.print("[green]✓ Installed[/green]")
         priority = normalize_priority(metadata.get("priority") if metadata_is_dict else None)
         console.print(f"[dim]Priority:[/dim] {priority}")
-        console.print(f"\nTo remove: specify extension remove {_escape_markup(str(resolved_installed_id))}")
+        console.print(f"\nTo remove: specdat extension remove {_escape_markup(str(resolved_installed_id))}")
         return
 
     # Case 3: Not found anywhere
@@ -1440,7 +1440,7 @@ def extension_info(
         console.print("\nTry again when online, or use the extension ID directly.")
     else:
         console.print(f"[red]Error:[/red] Extension '{_escape_markup(extension)}' not found")
-        console.print("\nTry: specify extension search")
+        console.print("\nTry: specdat extension search")
     raise typer.Exit(1)
 
 
@@ -1479,8 +1479,8 @@ def _print_extension_info(ext_info: dict, manager):
     if ext_info.get('requires'):
         console.print("[bold]Requirements:[/bold]")
         reqs = ext_info['requires']
-        if reqs.get('speckit_version'):
-            console.print(f"  • Spec Kit: {_escape_markup(str(reqs['speckit_version']))}")
+        if reqs.get('specdat_version'):
+            console.print(f"  • SpecDat: {_escape_markup(str(reqs['specdat_version']))}")
         if reqs.get('tools'):
             for tool in reqs['tools']:
                 tool_name = _escape_markup(str(tool['name']))
@@ -1552,10 +1552,10 @@ def _print_extension_info(ext_info: dict, manager):
         metadata = manager.registry.get(ext_info['id'])
         priority = normalize_priority(metadata.get("priority") if isinstance(metadata, dict) else None)
         console.print(f"[dim]Priority:[/dim] {priority}")
-        console.print(f"\nTo remove: specify extension remove {cmd_id}")
+        console.print(f"\nTo remove: specdat extension remove {cmd_id}")
     elif install_allowed:
         console.print("[yellow]Not installed[/yellow]")
-        console.print(f"\n[cyan]Install:[/cyan] specify extension add {cmd_id}")
+        console.print(f"\n[cyan]Install:[/cyan] specdat extension add {cmd_id}")
     else:
         catalog_name = _escape_markup(str(ext_info.get("_catalog_name", "community")))
         console.print("[yellow]Not installed[/yellow]")
@@ -1569,12 +1569,12 @@ def _print_extension_info(ext_info: dict, manager):
                 f"Candidate archive (vet before installing): {_escape_markup(str(download_url))}"
             )
             console.print(
-                f"Once vetted, install directly: specify extension add {cmd_id} --from <archive-url>"
+                f"Once vetted, install directly: specdat extension add {cmd_id} --from <archive-url>"
             )
         else:
             console.print(
                 f"Once you've vetted its release archive, install directly: "
-                f"specify extension add {cmd_id} --from <archive-url>"
+                f"specdat extension add {cmd_id} --from <archive-url>"
             )
         console.print(
             "Discovery-only catalogs are intentionally not install sources — don't set "
@@ -1602,7 +1602,7 @@ def extension_update(
     project_root = _require_specify_project()
     manager = ExtensionManager(project_root)
     catalog = ExtensionCatalog(project_root)
-    speckit_version = get_speckit_version()
+    specdat_version = get_specdat_version()
 
     try:
         # Get list of extensions to update
@@ -1975,7 +1975,7 @@ def extension_update(
                     # the existing installation. The shared extractor applies
                     # the same bounded security checks to ZIP and tar archives.
                     with tempfile.TemporaryDirectory(
-                        prefix="speckit-update-archive-"
+                        prefix="specdat-update-archive-"
                     ) as archive_tmpdir:
                         extracted_root = Path(archive_tmpdir)
                         try:
@@ -2069,13 +2069,13 @@ def extension_update(
                     # normal install while the existing extension is still
                     # untouched. Reuse the exact bounded bytes selected above.
                     with tempfile.TemporaryDirectory(
-                        prefix="speckit-update-manifest-"
+                        prefix="specdat-update-manifest-"
                     ) as manifest_tmpdir:
                         manifest_file = Path(manifest_tmpdir) / "extension.yml"
                         manifest_file.write_bytes(manifest_bytes)
                         preflight_manifest = ExtensionManifest(manifest_file)
                         manager.check_compatibility(
-                            preflight_manifest, speckit_version
+                            preflight_manifest, specdat_version
                         )
 
                     zip_extension_id = preflight_manifest.id
@@ -2263,7 +2263,7 @@ def extension_update(
                     manager.remove(extension_id, keep_config=True)
 
                     # 8. Install new version
-                    _ = manager.install_from_zip(archive_path, speckit_version)
+                    _ = manager.install_from_zip(archive_path, specdat_version)
 
                     # Restore user config files from backup after successful install.
                     new_extension_dir = manager.extensions_dir / extension_id
@@ -2717,7 +2717,7 @@ def extension_disable(
 
     console.print(f"[green]✓[/green] Extension '{_escape_markup(str(display_name))}' disabled")
     console.print("\nCommands will no longer be available. Hooks will not execute.")
-    console.print(f"To re-enable: specify extension enable {_escape_markup(str(extension_id))}")
+    console.print(f"To re-enable: specdat extension enable {_escape_markup(str(extension_id))}")
 
     # #1: regenerate native event config so the disabled extension's events
     # are stripped from installed integrations.

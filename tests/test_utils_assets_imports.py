@@ -1,7 +1,7 @@
 """Regression guard: utility and asset symbols importable from specify_cli."""
 from specify_cli import (
     check_tool, merge_json_files,
-    get_speckit_version,
+    get_specdat_version,
     CLAUDE_LOCAL_PATH, CLAUDE_NPM_LOCAL_PATH,
 )
 from pathlib import Path
@@ -10,8 +10,8 @@ def test_utils_symbols_importable():
     assert callable(check_tool)
     assert callable(merge_json_files)
 
-def test_get_speckit_version_returns_string():
-    version = get_speckit_version()
+def test_get_specdat_version_returns_string():
+    version = get_specdat_version()
     assert isinstance(version, str) and len(version) > 0
 
 def test_claude_paths_are_paths():

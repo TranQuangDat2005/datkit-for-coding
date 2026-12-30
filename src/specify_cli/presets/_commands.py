@@ -1,7 +1,7 @@
-"""specify preset * command handlers — app objects and register() entry point.
+"""specdat preset * command handlers — app objects and register() entry point.
 
 Moved out of __init__.py (PR-6/8). Handlers reference helpers that remain in
-the package root (`_require_specify_project`, `get_speckit_version`,
+the package root (`_require_specify_project`, `get_specdat_version`,
 `_locate_bundled_preset`, `_display_project_path`) via lazy `from .. import`
 calls inside each function so test monkeypatching of `specify_cli.<helper>`
 keeps working.
@@ -28,7 +28,7 @@ from .._download_security import (
 
 preset_app = typer.Typer(
     name="preset",
-    help="Manage spec-kit presets",
+    help="Manage SpecDat presets",
     add_completion=False,
 )
 
@@ -56,7 +56,7 @@ def preset_list():
     if not installed:
         console.print("[yellow]No presets installed.[/yellow]")
         console.print("\nInstall a preset with:")
-        console.print("  [cyan]specify preset add <pack-name>[/cyan]")
+        console.print("  [cyan]specdat preset add <pack-name>[/cyan]")
         return
 
     # Sort by actual resolution precedence: lower priority number wins, ties
@@ -98,7 +98,7 @@ def preset_add(
     priority: int = typer.Option(10, "--priority", help="Resolution priority (lower = higher precedence, default 10)"),
 ):
     """Install a preset."""
-    from .. import _locate_bundled_preset, _require_specify_project, get_speckit_version
+    from .. import _locate_bundled_preset, _require_specify_project, get_specdat_version
     from . import (
         PresetManager,
         PresetCatalog,
@@ -114,7 +114,7 @@ def preset_add(
         raise typer.Exit(1)
 
     manager = PresetManager(project_root)
-    speckit_version = get_speckit_version()
+    specdat_version = get_specdat_version()
 
     try:
         if dev:
@@ -124,7 +124,7 @@ def preset_add(
                 raise typer.Exit(1)
 
             console.print(f"Installing preset from [cyan]{dev_path}[/cyan]...")
-            manifest = manager.install_from_directory(dev_path, speckit_version, priority)
+            manifest = manager.install_from_directory(dev_path, specdat_version, priority)
             console.print(f"[green]✓[/green] Preset '{manifest.name}' v{manifest.version} installed (priority {priority})")
 
         elif from_url:
@@ -224,7 +224,7 @@ def preset_add(
 
                 manifest = manager.install_from_zip(
                     archive_path,
-                    speckit_version,
+                    specdat_version,
                     priority,
                 )
 
@@ -235,7 +235,7 @@ def preset_add(
             bundled_path = _locate_bundled_preset(preset_id)
             if bundled_path:
                 console.print(f"Installing bundled preset [cyan]{preset_id}[/cyan]...")
-                manifest = manager.install_from_directory(bundled_path, speckit_version, priority)
+                manifest = manager.install_from_directory(bundled_path, specdat_version, priority)
                 console.print(f"[green]✓[/green] Preset '{manifest.name}' v{manifest.version} installed (priority {priority})")
             else:
                 catalog = PresetCatalog(project_root)
@@ -250,13 +250,13 @@ def preset_add(
                 if pack_info.get("bundled") and not pack_info.get("download_url"):
                     from ..extensions import REINSTALL_COMMAND
                     console.print(
-                        f"[red]Error:[/red] Preset '{preset_id}' is bundled with spec-kit "
+                        f"[red]Error:[/red] Preset '{preset_id}' is bundled with SpecDat "
                         f"but could not be found in the installed package."
                     )
                     console.print(
-                        "\nThis usually means the spec-kit installation is incomplete or corrupted."
+                        "\nThis usually means the SpecDat installation is incomplete or corrupted."
                     )
-                    console.print("Try reinstalling spec-kit:")
+                    console.print("Try reinstalling SpecDat:")
                     console.print(f"  {REINSTALL_COMMAND}")
                     raise typer.Exit(1)
 
@@ -272,7 +272,7 @@ def preset_add(
                     archive_path = catalog.download_pack(preset_id)
                     manifest = manager.install_from_zip(
                         archive_path,
-                        speckit_version,
+                        specdat_version,
                         priority,
                     )
                     console.print(f"[green]✓[/green] Preset '{manifest.name}' v{manifest.version} installed (priority {priority})")
@@ -545,7 +545,7 @@ def preset_info(
             f"  License:     {_escape_markup(str(pack_info['license']))}"
         )
     console.print("\n  [yellow]Status: not installed[/yellow]")
-    console.print(f"  Install with: [cyan]specify preset add {safe_preset_id}[/cyan]")
+    console.print(f"  Install with: [cyan]specdat preset add {safe_preset_id}[/cyan]")
     console.print()
 
 
@@ -676,7 +676,7 @@ def preset_disable(
     console.print(f"[green]✓[/green] Preset '{preset_id}' disabled")
     console.print("\nTemplates from this preset will be skipped during resolution.")
     console.print("[dim]Note: Previously registered commands/skills remain active until preset removal.[/dim]")
-    console.print(f"To re-enable: specify preset enable {preset_id}")
+    console.print(f"To re-enable: specdat preset enable {preset_id}")
 
 
 # ===== Preset Catalog Commands =====
@@ -713,8 +713,8 @@ def preset_catalog_list():
 
     config_path = project_root / ".specify" / "preset-catalogs.yml"
     user_config_path = Path.home() / ".specify" / "preset-catalogs.yml"
-    if os.environ.get("SPECKIT_PRESET_CATALOG_URL"):
-        console.print("[dim]Catalog configured via SPECKIT_PRESET_CATALOG_URL environment variable.[/dim]")
+    if os.environ.get("SPECDAT_PRESET_CATALOG_URL"):
+        console.print("[dim]Catalog configured via SPECDAT_PRESET_CATALOG_URL environment variable.[/dim]")
     else:
         try:
             proj_loaded = config_path.exists() and catalog._load_catalog_config(config_path) is not None
@@ -794,7 +794,7 @@ def preset_catalog_add(
     for existing in catalogs:
         if isinstance(existing, dict) and existing.get("name") == name:
             console.print(f"[yellow]Warning:[/yellow] A catalog named '{safe_name}' already exists.")
-            console.print("Use 'specify preset catalog remove' first, or choose a different name.")
+            console.print("Use 'specdat preset catalog remove' first, or choose a different name.")
             raise typer.Exit(1)
 
     catalogs.append({

@@ -4,7 +4,7 @@ This guide covers adding integrations to both the **built-in** and **community**
 
 ## Adding a Built-In Integration
 
-Built-in integrations are maintained by the Spec Kit core team and ship with the CLI.
+Built-in integrations are maintained by the SpecDat core team and ship with the CLI.
 
 ### Checklist
 
@@ -43,7 +43,7 @@ Community integrations are contributed by external developers and listed in `int
 
 ### Prerequisites
 
-1. **Working integration** — tested with `specify integration install`
+1. **Working integration** — tested with `specdat integration install`
 2. **Public repository** — hosted on GitHub or similar
 3. **`integration.yml` descriptor** — valid descriptor file (see below)
 4. **Documentation** — README with usage instructions
@@ -64,15 +64,15 @@ integration:
   repository: "https://github.com/your-name/speckit-my-agent"
   license: "MIT"
 requires:
-  speckit_version: ">=0.6.0"
+  specdat_version: ">=0.6.0"
   tools:
     - name: "my-agent"
       version: ">=1.0.0"
       required: true
 provides:
   commands:
-    - name: "speckit.specify"
-      file: "templates/speckit.specify.md"
+    - name: "specdat.specify"
+      file: "templates/specdat.specify.md"
   scripts:
     - update-context.sh
 ```
@@ -84,7 +84,7 @@ provides:
 | `schema_version` | Must be `"1.0"` |
 | `integration.id` | Lowercase alphanumeric + hyphens (`^[a-z0-9-]+$`) |
 | `integration.version` | Valid PEP 440 version (parsed with `packaging.version.Version()`) |
-| `requires.speckit_version` | Required field; specify a version constraint such as `>=0.6.0` (current validation checks presence only) |
+| `requires.specdat_version` | Required field; specify a version constraint such as `>=0.6.0` (current validation checks presence only) |
 | `provides` | Must include at least one command or script |
 | `provides.commands[].name` | String identifier |
 | `provides.commands[].file` | Relative path to template file |
@@ -126,7 +126,7 @@ To update your integration version in the catalog:
 
 ## Upgrade Workflow
 
-The `specify integration upgrade` command supports diff-aware upgrades:
+The `specdat integration upgrade` command supports diff-aware upgrades:
 
 1. **Hash comparison** — the manifest records SHA-256 hashes of all installed files
 2. **Modified file detection** — files changed since installation are flagged
@@ -135,8 +135,8 @@ The `specify integration upgrade` command supports diff-aware upgrades:
 
 ```bash
 # Upgrade current integration (blocks if files are modified)
-specify integration upgrade
+specdat integration upgrade
 
 # Force upgrade (overwrites modified files)
-specify integration upgrade --force
+specdat integration upgrade --force
 ```

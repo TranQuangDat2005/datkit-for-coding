@@ -49,7 +49,7 @@ Thực thi **một task sẵn sàng** từ `tasks.md` theo đúng:
 - declared `Deps`;
 - declared `Done when`.
 
-`__SPECKIT_COMMAND_IMPLEMENT__` không phải command để tự tái thiết kế feature.
+`__SPECDAT_COMMAND_IMPLEMENT__` không phải command để tự tái thiết kế feature.
 
 Nó chỉ:
 
@@ -159,9 +159,9 @@ Required:
 
 Nếu thiếu:
 
-- SPEC → STOP, suggest `__SPECKIT_COMMAND_SPECIFY__`
-- PLAN → STOP, suggest `__SPECKIT_COMMAND_PLAN__`
-- TASKS → STOP, suggest `__SPECKIT_COMMAND_TASKS__`
+- SPEC → STOP, suggest `__SPECDAT_COMMAND_SPECIFY__`
+- PLAN → STOP, suggest `__SPECDAT_COMMAND_PLAN__`
+- TASKS → STOP, suggest `__SPECDAT_COMMAND_TASKS__`
 
 ### 2. Load Project Context
 
@@ -188,7 +188,7 @@ Nếu `FEATURE_DIR/checklists/requirements.md` tồn tại:
 - nếu còn unchecked item có thể ảnh hưởng requirement quality:
   - **STOP**;
   - report checklist status;
-  - recommend `__SPECKIT_COMMAND_CLARIFY__` hoặc review checklist trước implementation.
+  - recommend `__SPECDAT_COMMAND_CLARIFY__` hoặc review checklist trước implementation.
 
 Không tự mark checklist item.
 
@@ -258,7 +258,7 @@ Nếu selected task invalid:
 
 - **STOP**;
 - không implement;
-- recommend `__SPECKIT_COMMAND_TASKS__`.
+- recommend `__SPECDAT_COMMAND_TASKS__`.
 
 Không tự sửa task schema.
 
@@ -368,7 +368,7 @@ Nếu implementation thực sự cần sửa thêm file chưa nằm trong `Files
 - không tự mở rộng scope;
 - **STOP** trước khi sửa file ngoài scope;
 - report task decomposition gap;
-- recommend `__SPECKIT_COMMAND_TASKS__`.
+- recommend `__SPECDAT_COMMAND_TASKS__`.
 
 Ngoại lệ: generated/build artifact mà project tooling tự sinh không được coi là planned source-file expansion, nhưng không commit/edit thủ công nếu project conventions không cho phép.
 
@@ -523,10 +523,10 @@ Nếu working tree có unrelated changes:
 
 Route remediation theo ownership:
 
-- product/requirement ambiguity → `__SPECKIT_COMMAND_CLARIFY__` hoặc `__SPECKIT_COMMAND_SPECIFY__`
-- technical design issue → `__SPECKIT_COMMAND_PLAN__`
-- task decomposition/schema issue → `__SPECKIT_COMMAND_TASKS__`
-- governance issue → adjust violating artifact, hoặc `__SPECKIT_COMMAND_CONSTITUTION__` chỉ khi user muốn thay governance
+- product/requirement ambiguity → `__SPECDAT_COMMAND_CLARIFY__` hoặc `__SPECDAT_COMMAND_SPECIFY__`
+- technical design issue → `__SPECDAT_COMMAND_PLAN__`
+- task decomposition/schema issue → `__SPECDAT_COMMAND_TASKS__`
+- governance issue → adjust violating artifact, hoặc `__SPECDAT_COMMAND_CONSTITUTION__` chỉ khi user muốn thay governance
 
 Không tự invoke các command này.
 
@@ -582,7 +582,7 @@ Chỉ khi tất cả real tasks trong `tasks.md` đã `[x]` / `[X]`:
 
 - report `ALL TASKS COMPLETE`;
 - không tạo thêm work;
-- recommend `__SPECKIT_COMMAND_CONVERGE__` để kiểm tra codebase hiện tại so với SPEC + PLAN + TASKS.
+- recommend `__SPECDAT_COMMAND_CONVERGE__` để kiểm tra codebase hiện tại so với SPEC + PLAN + TASKS.
 
 ## Mandatory Post-Execution Hooks
 
@@ -605,7 +605,7 @@ Hooks phải chạy sau implementation/check state phù hợp với hook contrac
 
 ## Done When
 
-Một invocation `__SPECKIT_COMMAND_IMPLEMENT__` được coi là hoàn tất khi một trong các trạng thái sau được xác định rõ:
+Một invocation `__SPECDAT_COMMAND_IMPLEMENT__` được coi là hoàn tất khi một trong các trạng thái sau được xác định rõ:
 
 - selected task PASS và đã mark `[x]`;
 - selected task FAIL và vẫn `[ ]`;

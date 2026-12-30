@@ -189,7 +189,7 @@ def test_scaffold_creates_only_leaf_integration_directory(tmp_path, monkeypatch)
 
 
 def test_scaffold_requires_repo_root(tmp_path):
-    with pytest.raises(ValueError, match="Spec Kit repository root"):
+    with pytest.raises(ValueError, match="SpecDat repository root"):
         scaffold_integration(tmp_path, "my-agent", "markdown")
 
 
@@ -197,7 +197,7 @@ def test_scaffold_requires_integration_registry_file(tmp_path):
     root = _repo_root(tmp_path)
     (root / "src" / "specify_cli" / "integrations" / "__init__.py").unlink()
 
-    with pytest.raises(ValueError, match="Spec Kit repository root"):
+    with pytest.raises(ValueError, match="SpecDat repository root"):
         scaffold_integration(root, "my-agent", "markdown")
 
 

@@ -1,4 +1,4 @@
-"""Shared Spec Kit infrastructure installation helpers."""
+"""Shared SpecDat infrastructure installation helpers."""
 
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ from .integrations.manifest import IntegrationManifest
 
 logger = logging.getLogger(__name__)
 
-# Managed ``.specify/.gitignore``. Keeps machine-local Spec Kit state out of
+# Managed ``.specify/.gitignore``. Keeps machine-local SpecDat state out of
 # version control while leaving shareable project files (specs, constitution,
 # templates, scripts, extension config) tracked. Patterns are relative to the
 # ``.specify/`` directory the file lives in.
 SPECIFY_GITIGNORE_CONTENT = """\
-# Machine-local Spec Kit state — not meant to be shared.
-# Managed by the Specify CLI; safe to edit (your changes are preserved on refresh).
+# Machine-local SpecDat state — not meant to be shared.
+# Managed by the SpecDat CLI; safe to edit (your changes are preserved on refresh).
 
 # Local pointer to the current feature directory. Rewritten every time you
 # switch features, so it is per-checkout state rather than something to share.
@@ -108,17 +108,17 @@ class SymlinkedSharedPathError(ValueError):
     """
 
 
-def load_speckit_manifest(
+def load_specdat_manifest(
     project_path: Path,
     *,
     version: str,
     console: Any | None = None,
 ) -> IntegrationManifest:
     """Load the shared infrastructure manifest, preserving existing entries."""
-    manifest_path = project_path / ".specify" / "integrations" / "speckit.manifest.json"
+    manifest_path = project_path / ".specify" / "integrations" / "specdat.manifest.json"
     if manifest_path.exists():
         try:
-            manifest = IntegrationManifest.load("speckit", project_path)
+            manifest = IntegrationManifest.load("specdat", project_path)
             manifest.version = version
             return manifest
         except (ValueError, FileNotFoundError, OSError, UnicodeDecodeError) as exc:
@@ -131,7 +131,7 @@ def load_speckit_manifest(
                     "A new shared manifest will be created; previously tracked "
                     "shared files may be treated as untracked."
                 )
-    return IntegrationManifest("speckit", project_path, version=version)
+    return IntegrationManifest("specdat", project_path, version=version)
 
 
 def shared_templates_source(
@@ -282,32 +282,32 @@ def _write_shared_bytes(
 
 
 _BASH_FORMAT_COMMAND_RE = re.compile(
-    r"\$\(\s*format_speckit_command\s+(['\"]?)([A-Za-z0-9_.-]+)\1(?:\s+[^)]*)?\)"
+    r"\$\(\s*format_specdat_command\s+(['\"]?)([A-Za-z0-9_.-]+)\1(?:\s+[^)]*)?\)"
 )
 _POWERSHELL_FORMAT_COMMAND_RE = re.compile(
-    r"Format-SpecKitCommand\s+-CommandName\s+(['\"])([A-Za-z0-9_.-]+)\1(?:\s+-RepoRoot\s+[^\r\n]+)?"
+    r"Format-SpecDatCommand\s+-CommandName\s+(['\"])([A-Za-z0-9_.-]+)\1(?:\s+-RepoRoot\s+[^\r\n]+)?"
 )
 _PYTHON_FORMAT_COMMAND_RETURN_RE = re.compile(
-    r'return f"/speckit\{separator\}\{name\}"'
+    r'return f"/specdat\{separator\}\{name\}"'
 )
 _BASH_FORMATTER_RETURN_RE = re.compile(
-    r'''printf '/speckit%s%s\\n' "\$separator" "\$command_name"'''
+    r'''printf '/specdat%s%s\\n' "\$separator" "\$command_name"'''
 )
 _POWERSHELL_FORMATTER_RETURN_RE = re.compile(
-    r'return "/speckit\$separator\$name"'
+    r'return "/specdat\$separator\$name"'
 )
 
 
-def _format_speckit_command(
+def _format_specdat_command(
     command_name: str, separator: str, prefix: str = "/"
 ) -> str:
     name = command_name.strip().lstrip("/")
-    if name.startswith("speckit."):
-        name = name[len("speckit.") :]
-    elif name.startswith("speckit-"):
-        name = name[len("speckit-") :]
+    if name.startswith("specdat."):
+        name = name[len("specdat.") :]
+    elif name.startswith("specdat-"):
+        name = name[len("specdat-") :]
     name = name.replace(".", separator)
-    return f"{prefix}speckit{separator}{name}"
+    return f"{prefix}specdat{separator}{name}"
 
 
 def _resolve_dynamic_command_refs(
@@ -317,26 +317,26 @@ def _resolve_dynamic_command_refs(
 
     bash_prefix = r"\$" if prefix == "$" else prefix
     content = _BASH_FORMAT_COMMAND_RE.sub(
-        lambda match: _format_speckit_command(
+        lambda match: _format_specdat_command(
             match.group(2), separator, bash_prefix
         ),
         content,
     )
     content = _POWERSHELL_FORMAT_COMMAND_RE.sub(
-        lambda match: f"'{_format_speckit_command(match.group(2), separator, prefix)}'",
+        lambda match: f"'{_format_specdat_command(match.group(2), separator, prefix)}'",
         content,
     )
     content = _BASH_FORMATTER_RETURN_RE.sub(
-        f'''printf '{prefix}speckit%s%s\\\\n' "$separator" "$command_name"''',
+        f'''printf '{prefix}specdat%s%s\\\\n' "$separator" "$command_name"''',
         content,
     )
     powershell_prefix = "`$" if prefix == "$" else prefix
     content = _POWERSHELL_FORMATTER_RETURN_RE.sub(
-        f'return "{powershell_prefix}speckit$separator$name"',
+        f'return "{powershell_prefix}specdat$separator$name"',
         content,
     )
     return _PYTHON_FORMAT_COMMAND_RETURN_RE.sub(
-        f'return f"{prefix}speckit{{separator}}{{name}}"',
+        f'return f"{prefix}specdat{{separator}}{{name}}"',
         content,
     )
 
@@ -357,7 +357,7 @@ def refresh_shared_templates(
     if not templates_src.is_dir():
         return
 
-    manifest = load_speckit_manifest(project_path, version=version, console=console)
+    manifest = load_specdat_manifest(project_path, version=version, console=console)
     tracked_files = manifest.files
     modified = set(manifest.check_modified())
     skipped_files: list[str] = []
@@ -428,7 +428,7 @@ def install_shared_infra(
     """
     from .integrations.manifest import _sha256, _validate_rel_path
 
-    manifest = load_speckit_manifest(project_path, version=version, console=console)
+    manifest = load_specdat_manifest(project_path, version=version, console=console)
     prior_hashes = dict(manifest.files)
 
     def _is_managed(rel: str, dst: Path) -> bool:
@@ -628,7 +628,7 @@ def install_shared_infra(
     # out of git while leaving everything else shareable. Routed through the
     # same overwrite/skip/preserve policy as templates so ``--force`` refreshes
     # it and user edits are preserved. Like every other shared-infra file it is
-    # tracked in ``speckit.manifest.json`` (not the per-integration manifest) and
+    # tracked in ``specdat.manifest.json`` (not the per-integration manifest) and
     # is therefore intentionally left in place by ``integration uninstall``.
     specify_dir = project_path / ".specify"
     if _ensure_or_bucket_dir(specify_dir):
@@ -674,8 +674,8 @@ def install_shared_infra(
         else:
             console.print(
                 "To refresh shared infrastructure, run "
-                "[cyan]specify init --here --force[/cyan] or "
-                "[cyan]specify integration upgrade --force[/cyan]."
+                "[cyan]specdat init --here --force[/cyan] or "
+                "[cyan]specdat integration upgrade --force[/cyan]."
             )
 
     if symlinked_files:

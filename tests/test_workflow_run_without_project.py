@@ -7,7 +7,7 @@ import yaml
 
 
 class TestWorkflowRunWithoutProject:
-    """Tests that specify workflow run works with YAML files without .specify/ dir."""
+    """Tests that specdat workflow run works with YAML files without .specify/ dir."""
 
     def test_workflow_run_yaml_without_project(self, tmp_path):
         """Running a .yml file should work without a .specify/ directory."""
@@ -108,7 +108,7 @@ class TestWorkflowRunWithoutProject:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_workflow_run_missing_yaml_file(self, tmp_path):
         """Running a non-existent .yml file should still require a project."""

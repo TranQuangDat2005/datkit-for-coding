@@ -15,17 +15,17 @@ def _manifest(**overrides) -> BundleManifest:
 
 def test_plan_expands_all_components():
     plan = resolve_install_plan(
-        _manifest(), speckit_version="0.11.2", active_integration="copilot"
+        _manifest(), specdat_version="0.11.2", active_integration="copilot"
     )
     assert plan.component_count == 4
     assert plan.bundle_id == "demo-bundle"
 
 
 def test_version_gate_refuses_incompatible():
-    manifest = _manifest(requires={"speckit_version": ">=99.0.0"})
-    with pytest.raises(BundlerError, match="requires Spec Kit"):
+    manifest = _manifest(requires={"specdat_version": ">=99.0.0"})
+    with pytest.raises(BundlerError, match="requires SpecDat"):
         resolve_install_plan(
-            manifest, speckit_version="0.11.2", active_integration="copilot"
+            manifest, specdat_version="0.11.2", active_integration="copilot"
         )
 
 
@@ -33,13 +33,13 @@ def test_integration_clash_halts():
     manifest = _manifest(integration={"id": "claude"})
     with pytest.raises(BundlerError, match="active integration"):
         resolve_install_plan(
-            manifest, speckit_version="0.11.2", active_integration="copilot"
+            manifest, specdat_version="0.11.2", active_integration="copilot"
         )
 
 
 def test_agnostic_inherits_active_integration():
     plan = resolve_install_plan(
-        _manifest(), speckit_version="0.11.2", active_integration="copilot"
+        _manifest(), specdat_version="0.11.2", active_integration="copilot"
     )
     assert plan.effective_integration == "copilot"
 
@@ -47,7 +47,7 @@ def test_agnostic_inherits_active_integration():
 def test_matching_integration_is_allowed():
     manifest = _manifest(integration={"id": "copilot"})
     plan = resolve_install_plan(
-        manifest, speckit_version="0.11.2", active_integration="copilot"
+        manifest, specdat_version="0.11.2", active_integration="copilot"
     )
     assert plan.effective_integration == "copilot"
 
@@ -58,7 +58,7 @@ def test_pinned_integration_with_indeterminate_active_fails():
     manifest = _manifest(integration={"id": "claude"})
     with pytest.raises(BundlerError, match="could not be determined"):
         resolve_install_plan(
-            manifest, speckit_version="0.11.2", active_integration=None
+            manifest, specdat_version="0.11.2", active_integration=None
         )
 
 
@@ -74,7 +74,7 @@ def test_pinned_integration_with_blank_active_fails(blank):
     manifest = _manifest(integration={"id": "claude"})
     with pytest.raises(BundlerError, match="could not be determined"):
         resolve_install_plan(
-            manifest, speckit_version="0.11.2", active_integration=blank
+            manifest, specdat_version="0.11.2", active_integration=blank
         )
 
 
@@ -83,7 +83,7 @@ def test_padded_active_integration_is_not_a_clash_with_itself():
     rather than be reported as clashing with its own unpadded form."""
     manifest = _manifest(integration={"id": "claude"})
     plan = resolve_install_plan(
-        manifest, speckit_version="0.11.2", active_integration="  claude  "
+        manifest, specdat_version="0.11.2", active_integration="  claude  "
     )
     assert plan.effective_integration == "claude"
 
@@ -92,7 +92,7 @@ def test_pinned_integration_with_indeterminate_active_allows_explicit_override()
     manifest = _manifest(integration={"id": "claude"})
     plan = resolve_install_plan(
         manifest,
-        speckit_version="0.11.2",
+        specdat_version="0.11.2",
         active_integration="claude",
         integration_explicit=True,
     )
@@ -100,8 +100,8 @@ def test_pinned_integration_with_indeterminate_active_allows_explicit_override()
 
 
 def test_tool_requirements_become_warnings():
-    manifest = _manifest(requires={"speckit_version": ">=0.1.0", "tools": ["docker"]})
+    manifest = _manifest(requires={"specdat_version": ">=0.1.0", "tools": ["docker"]})
     plan = resolve_install_plan(
-        manifest, speckit_version="0.11.2", active_integration="copilot"
+        manifest, specdat_version="0.11.2", active_integration="copilot"
     )
     assert any("docker" in w for w in plan.warnings)

@@ -2,10 +2,10 @@
 description: Create a new feature specification using one shared feature name for the Git branch and specs directory.
 handoffs:
   - label: Build Technical Plan
-    agent: speckit.plan
+    agent: specdat.plan
     prompt: Create a plan for the spec. I am building with...
   - label: Clarify Spec Requirements
-    agent: speckit.clarify
+    agent: specdat.clarify
     prompt: Clarify specification requirements
     send: true
 
@@ -25,7 +25,7 @@ You **MUST** consider the user input before proceeding.
 
 ## Feature Identity
 
-Spec Kit dùng **tên Git branch hiện tại** làm tên feature.
+SpecDat dùng **tên Git branch hiện tại** làm tên feature.
 
 Ví dụ:
 
@@ -43,8 +43,8 @@ Luôn dùng giá trị `FEATURE_DIR` mà script trả về, không tự suy ra `
 
 Rules:
 
-- Spec Kit **không quản lý Git branch** trong `__SPECKIT_COMMAND_SPECIFY__`.
-- Spec Kit không tạo, switch, rename, merge hoặc delete branch.
+- SpecDat **không quản lý Git branch** trong `__SPECDAT_COMMAND_SPECIFY__`.
+- SpecDat không tạo, switch, rename, merge hoặc delete branch.
 - User hoặc công cụ bên ngoài phải checkout đúng feature branch trước.
 - Tên branch hiện tại là nguồn dùng để đặt `FEATURE_NAME`.
 - `basename(FEATURE_DIR)` phải giống chính xác `BRANCH_NAME`.
@@ -56,7 +56,7 @@ Rules:
 
 ## Outline
 
-The text the user typed after `__SPECKIT_COMMAND_SPECIFY__` is the feature description.
+The text the user typed after `__SPECDAT_COMMAND_SPECIFY__` is the feature description.
 Do not ask the user to repeat it unless the command was invoked without a description.
 
 ### 1. Pre-Execution Hooks
@@ -74,7 +74,7 @@ Rules:
 - invalid YAML -> KHÔNG skip im lặng: báo cho user rằng `.specify/extensions.yml` không đọc được (kèm parser error), không hook nào được check (kể cả các hook mandatory `optional: false` đã đăng ký), sau đó tiếp tục bình thường.
 
 Một hook có thể chuẩn bị hoặc checkout Git branch nếu project muốn.
-Core `__SPECKIT_COMMAND_SPECIFY__` và script `create-new-feature` **không tự quản lý branch**.
+Core `__SPECDAT_COMMAND_SPECIFY__` và script `create-new-feature` **không tự quản lý branch**.
 
 Sau hooks, Git branch hiện tại phải là feature branch cần làm.
 
@@ -275,7 +275,7 @@ After writing the initial spec, validate it against these quality criteria:
 
       ## Notes
 
-      - Items marked incomplete require spec updates before `__SPECKIT_COMMAND_CLARIFY__` or `__SPECKIT_COMMAND_PLAN__`
+      - Items marked incomplete require spec updates before `__SPECDAT_COMMAND_CLARIFY__` or `__SPECDAT_COMMAND_PLAN__`
       ```
 
    b. **Run Validation Check**: Review the spec against each checklist item:
@@ -359,7 +359,7 @@ Report:
 - `NUMBERING_MODE` lấy từ format của branch hiện tại
 - specification checklist result
 - unresolved clarification count
-- readiness for `__SPECKIT_COMMAND_CLARIFY__` or `__SPECKIT_COMMAND_PLAN__`
+- readiness for `__SPECDAT_COMMAND_CLARIFY__` or `__SPECDAT_COMMAND_PLAN__`
 
 Confirm:
 
@@ -372,8 +372,8 @@ branch name == feature name == feature directory basename
 - Focus on **WHAT** users need and **WHY**.
 - Avoid HOW to implement (no tech stack, frameworks, code structure, or database choice unless the requirement itself explicitly depends on them).
 - Write for product/business understanding first.
-- Do not create custom `__SPECKIT_COMMAND_CHECKLIST__` artifacts here.
-- `checklists/requirements.md` is the built-in specification-quality checklist owned by this command and `__SPECKIT_COMMAND_CLARIFY__`.
+- Do not create custom `__SPECDAT_COMMAND_CHECKLIST__` artifacts here.
+- `checklists/requirements.md` is the built-in specification-quality checklist owned by this command and `__SPECDAT_COMMAND_CLARIFY__`.
 
 ### Section Requirements
 
@@ -391,8 +391,8 @@ branch name == feature name == feature directory basename
 
 ## Done When
 
-- [ ] Git branch hiện tại đã tồn tại trước khi Spec Kit chạy (hoặc tên feature được đặt rõ ràng qua `--feature-name` khi script exit 3).
-- [ ] Spec Kit không tạo/switch/rename/delete Git branch.
+- [ ] Git branch hiện tại đã tồn tại trước khi SpecDat chạy (hoặc tên feature được đặt rõ ràng qua `--feature-name` khi script exit 3).
+- [ ] SpecDat không tạo/switch/rename/delete Git branch.
 - [ ] `FEATURE_NAME == basename(FEATURE_DIR)`; khi không dùng `--feature-name` thì `FEATURE_NAME == BRANCH_NAME` nữa.
 - [ ] `SPEC_FILE` tồn tại trong đúng feature directory.
 - [ ] `.specify/feature.json` trỏ tới feature directory hiện tại.

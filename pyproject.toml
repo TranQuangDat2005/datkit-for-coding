@@ -1,7 +1,7 @@
 [project]
 name = "spec-datkit"
 version = "1.0.6"
-description = "Specify CLI of Dat Kit (spec-datkit), a rebuild based on the original GitHub Spec Kit (MIT License). A tool to bootstrap your projects for Spec-Driven Development (SDD)."
+description = "SpecDat CLI for traceable, scope-aware development workflows."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -17,7 +17,6 @@ dependencies = [
 ]
 
 [project.scripts]
-specify = "specify_cli:main"
 specdat = "specify_cli:main"
 
 [build-system]
@@ -28,7 +27,7 @@ build-backend = "hatchling.build"
 packages = ["src/specify_cli"]
 
 [tool.hatch.build.targets.wheel.force-include]
-# Bundle core assets so `specify init` works without network access (air-gapped / enterprise)
+# Bundle core assets so `specdat init` works without network access (air-gapped / enterprise)
 # Page templates (exclude commands/ — bundled separately below to avoid duplication)
 "templates/checklist-template.md" = "specify_cli/core_pack/templates/checklist-template.md"
 "templates/constitution-template.md" = "specify_cli/core_pack/templates/constitution-template.md"
@@ -41,14 +40,14 @@ packages = ["src/specify_cli"]
 "scripts/bash" = "specify_cli/core_pack/scripts/bash"
 "scripts/powershell" = "specify_cli/core_pack/scripts/powershell"
 "scripts/python" = "specify_cli/core_pack/scripts/python"
-# Bundled extensions (installable via `specify extension add <name>`)
+# Bundled extensions (installable via `specdat extension add <name>`)
 "extensions/git" = "specify_cli/core_pack/extensions/git"
 "extensions/agent-context" = "specify_cli/core_pack/extensions/agent-context"
 "extensions/assess" = "specify_cli/core_pack/extensions/assess"
 "extensions/bug" = "specify_cli/core_pack/extensions/bug"
-# Bundled workflows (auto-installed during `specify init`)
-"workflows/speckit" = "specify_cli/core_pack/workflows/speckit"
-# Bundled presets (installable via `specify preset add <name>` or `specify init --preset <name>`)
+# Bundled workflows (auto-installed during `specdat init`)
+"workflows/specdat" = "specify_cli/core_pack/workflows/specdat"
+# Bundled presets (installable via `specdat preset add <name>` or `specdat init --preset <name>`)
 "presets/lean" = "specify_cli/core_pack/presets/lean"
 "presets/constitution-sync" = "specify_cli/core_pack/presets/constitution-sync"
 # Community bundle catalog snapshot (used for offline discovery)

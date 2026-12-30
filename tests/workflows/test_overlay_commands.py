@@ -17,7 +17,7 @@ runner = CliRunner()
 
 @pytest.fixture
 def project_dir(tmp_path):
-    """Create a mock spec-kit project with ``.specify/workflows/`` directory."""
+    """Create a mock SpecDat project with ``.specify/workflows/`` directory."""
     workflows_dir = tmp_path / ".specify" / "workflows"
     workflows_dir.mkdir(parents=True, exist_ok=True)
     return tmp_path
@@ -40,7 +40,7 @@ def _write_overlay(project_root: Path, workflow_id: str, overlay_id: str, data: 
 
 
 class TestOverlayCli:
-    """CLI-level tests for ``specify workflow overlay *``."""
+    """CLI-level tests for ``specdat workflow overlay *``."""
 
     def test_overlay_add(self, project_dir, monkeypatch):
         monkeypatch.setattr("specify_cli._require_specify_project", lambda: project_dir)

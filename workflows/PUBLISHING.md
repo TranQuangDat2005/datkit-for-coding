@@ -1,6 +1,6 @@
 # Workflow Publishing Guide
 
-This guide explains how to publish your workflow to the Spec Kit workflow catalog, making it discoverable by `specify workflow search`.
+This guide explains how to publish your workflow to the SpecDat workflow catalog, making it discoverable by `specdat workflow search`.
 
 ## Table of Contents
 
@@ -17,7 +17,7 @@ This guide explains how to publish your workflow to the Spec Kit workflow catalo
 
 Before publishing a workflow, ensure you have:
 
-1. **Valid Workflow**: A working `workflow.yml` that passes `specify workflow run` validation
+1. **Valid Workflow**: A working `workflow.yml` that passes `specdat workflow run` validation
 2. **Git Repository**: Workflow hosted on GitHub (or other public git hosting)
 3. **Documentation**: README.md with description, inputs, and step graph
 4. **License**: Open source license file (MIT, Apache 2.0, etc.)
@@ -57,7 +57,7 @@ workflow:
   model: "claude-sonnet-4-20250514"         # Default model (optional)
 
 requires:
-  speckit_version: ">=0.6.1"
+  specdat_version: ">=0.6.1"
   integrations:
     any: ["claude", "gemini"]      # At least one required
 
@@ -73,7 +73,7 @@ inputs:
 
 steps:
   - id: specify
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ inputs.spec }}"
 
@@ -99,16 +99,16 @@ steps:
 
 ```bash
 # Run with required inputs
-specify workflow run ./workflow.yml --input spec="Build a user authentication system with OAuth support"
+specdat workflow run ./workflow.yml --input spec="Build a user authentication system with OAuth support"
 
 # Check validation
-specify workflow info ./workflow.yml
+specdat workflow info ./workflow.yml
 
 # Resume after a gate pause
-specify workflow resume <run_id>
+specdat workflow resume <run_id>
 
 # Check run status
-specify workflow status <run_id>
+specdat workflow status <run_id>
 ```
 
 ### 4. Create GitHub Release
@@ -129,7 +129,7 @@ https://raw.githubusercontent.com/your-org/spec-kit-workflow-your-workflow/v1.0.
 ### 5. Test Installation from URL
 
 ```bash
-specify workflow add your-workflow
+specdat workflow add your-workflow
 # (once published to catalog)
 ```
 
@@ -139,7 +139,7 @@ specify workflow add your-workflow
 
 ### Understanding the Catalogs
 
-Spec Kit uses a dual-catalog system:
+SpecDat uses a dual-catalog system:
 
 - **`catalog.json`** — Official, verified workflows (install allowed by default)
 - **`catalog.community.json`** — Community-contributed workflows (discovery only by default)
@@ -175,7 +175,7 @@ Edit `workflows/catalog.community.json` and add your workflow.
       "repository": "https://github.com/your-org/spec-kit-workflow-your-workflow",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.15.0"
+        "specdat_version": ">=0.15.0"
       },
       "tags": [
         "category",
@@ -214,11 +214,11 @@ git push origin add-your-workflow
 **Repository**: https://github.com/your-org/spec-kit-workflow-your-workflow
 
 ### Checklist
-- [ ] Valid workflow.yml (passes `specify workflow info`)
+- [ ] Valid workflow.yml (passes `specdat workflow info`)
 - [ ] README.md with description, inputs, and step graph
 - [ ] LICENSE file included
 - [ ] GitHub release created with raw YAML URL
-- [ ] Workflow tested end-to-end with `specify workflow run`
+- [ ] Workflow tested end-to-end with `specdat workflow run`
 - [ ] All gate steps have clear review messages
 - [ ] Input prompts are descriptive
 - [ ] Added to workflows/catalog.community.json (alphabetical order)
@@ -236,7 +236,7 @@ After submission, maintainers will review:
 4. **Security** — no malicious shell commands, safe operations
 5. **Documentation** — clear README explaining what the workflow does and when to use it
 
-Once verified, the workflow appears in `specify workflow search`.
+Once verified, the workflow appears in `specdat workflow search`.
 
 ---
 
@@ -268,7 +268,7 @@ When releasing a new version:
 
 ### Shell Steps
 
-- **Shell runs with the user's privileges** — a `shell` step executes a local command directly; there is no capability sandbox. `requires` is an advisory pre-condition block (recognised keys: `speckit_version`, `integrations`), **not** a runtime permission gate — there is no `requires.permissions`. Gate sensitive commands explicitly with a `gate` step.
+- **Shell runs with the user's privileges** — a `shell` step executes a local command directly; there is no capability sandbox. `requires` is an advisory pre-condition block (recognised keys: `specdat_version`, `integrations`), **not** a runtime permission gate — there is no `requires.permissions`. Gate sensitive commands explicitly with a `gate` step.
 - **Avoid destructive commands** — don't delete files or directories without explicit confirmation via a gate
 - **Quote variables** — use proper quoting in shell commands to handle spaces
 - **Check exit codes** — shell step failures stop the workflow; make sure commands are robust
@@ -279,7 +279,7 @@ Workflow `shell` steps execute their `run` field through `/bin/sh` (POSIX) or th
 
 Catalog-listed workflows are reviewed at submission time (see [Verification Process](#verification-process)), but you should still treat every install as code-execution from an untrusted source until you have read the `workflow.yml`:
 
-- **Before installing a workflow**, fetch the raw YAML and audit every `shell` step's `run` field directly. `specify workflow info <name>` only shows metadata (name, version, inputs, step IDs/types) — not the shell content that would actually execute.
+- **Before installing a workflow**, fetch the raw YAML and audit every `shell` step's `run` field directly. `specdat workflow info <name>` only shows metadata (name, version, inputs, step IDs/types) — not the shell content that would actually execute.
 - **Constrain interpolated values, don't just quote them** in `run` blocks: expressions are spliced in as raw text with no automatic escaping, and there is no shell-escaping filter, so quoting is not a security boundary. Restrict `{{ inputs.something }}` substitutions to a fixed set with `enum`/an allowlist so a malicious input can't inject shell syntax; treat quoting only as correctness handling for already-constrained values.
 - **Treat prior-step output as untrusted too** — `{{ steps.*.output.* }}` from a `prompt` step is AI-generated text that upstream content can influence. Don't interpolate agent output into a `run` field at all when you can't constrain it; branch on it with `if`/`switch` or act on it in a non-shell step instead.
 - **Limit privilege**: shell steps inherit the user's environment. Workflows that need elevated access (sudo, secrets, GitHub tokens) should call them out explicitly in the README so reviewers can spot the requirement.

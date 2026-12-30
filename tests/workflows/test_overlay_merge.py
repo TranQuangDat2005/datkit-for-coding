@@ -19,7 +19,7 @@ from specify_cli.workflows.overlays.schema import Overlay, OverlayEdit
 
 def _step(id: str, **kwargs: Any) -> dict[str, Any]:  # noqa: A002
     """Build a minimal step dict with the given id."""
-    return {"id": id, "type": "command", "command": "speckit.specify", **kwargs}
+    return {"id": id, "type": "command", "command": "specdat.specify", **kwargs}
 
 
 def _layer(overlay: Overlay, source: str) -> OverlayLayer:
@@ -712,7 +712,7 @@ class TestMergeStepsIdCollision:
             priority=10,
             edits=[
                 # Replace "a" with a new step that reuses id "b".
-                OverlayEdit("replace", "a", {**_step("b"), "command": "speckit.replaced"}),
+                OverlayEdit("replace", "a", {**_step("b"), "command": "specdat.replaced"}),
                 # Remove the original "b".
                 OverlayEdit("remove", "b"),
             ],
@@ -724,7 +724,7 @@ class TestMergeStepsIdCollision:
         remaining_ids = [s["id"] for s in steps]
         assert remaining_ids == ["b", "c"]
         # The surviving "b" step is the replacement (has the custom command).
-        assert steps[0]["command"] == "speckit.replaced"
+        assert steps[0]["command"] == "specdat.replaced"
         # Attribution for the surviving replacement "b" must not be "unknown".
         # Previously, removing original "b" would pop sources["b"], erasing the
         # attribution recorded for the replacement step (regression guard for the

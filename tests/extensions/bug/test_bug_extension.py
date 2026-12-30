@@ -23,9 +23,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 EXT_DIR = PROJECT_ROOT / "extensions" / "bug"
 
 EXPECTED_COMMANDS = {
-    "speckit.bug.assess",
-    "speckit.bug.fix",
-    "speckit.bug.test",
+    "specdat.bug.assess",
+    "specdat.bug.fix",
+    "specdat.bug.test",
 }
 
 

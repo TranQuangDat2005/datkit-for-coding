@@ -54,7 +54,7 @@ class TestKimiLegacyMigration:
 
     def test_migrate_dotted_to_hyphenated(self, tmp_path):
         skills_dir = tmp_path / ".kimi" / "skills"
-        legacy = skills_dir / "speckit.plan"
+        legacy = skills_dir / "specdat.plan"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text("# Plan Skill\n")
 
@@ -63,15 +63,15 @@ class TestKimiLegacyMigration:
         assert migrated == 1
         assert removed == 0
         assert not legacy.exists()
-        assert (skills_dir / "speckit-plan" / "SKILL.md").exists()
+        assert (skills_dir / "specdat-plan" / "SKILL.md").exists()
 
     def test_skip_when_target_exists_different_content(self, tmp_path):
         skills_dir = tmp_path / ".kimi" / "skills"
-        legacy = skills_dir / "speckit.plan"
+        legacy = skills_dir / "specdat.plan"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text("# Old\n")
 
-        target = skills_dir / "speckit-plan"
+        target = skills_dir / "specdat-plan"
         target.mkdir(parents=True)
         (target / "SKILL.md").write_text("# New (different)\n")
 
@@ -85,11 +85,11 @@ class TestKimiLegacyMigration:
     def test_remove_when_target_exists_same_content(self, tmp_path):
         skills_dir = tmp_path / ".kimi" / "skills"
         content = "# Identical\n"
-        legacy = skills_dir / "speckit.plan"
+        legacy = skills_dir / "specdat.plan"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text(content)
 
-        target = skills_dir / "speckit-plan"
+        target = skills_dir / "specdat-plan"
         target.mkdir(parents=True)
         (target / "SKILL.md").write_text(content)
 
@@ -103,12 +103,12 @@ class TestKimiLegacyMigration:
     def test_preserve_legacy_with_extra_files(self, tmp_path):
         skills_dir = tmp_path / ".kimi" / "skills"
         content = "# Same\n"
-        legacy = skills_dir / "speckit.plan"
+        legacy = skills_dir / "specdat.plan"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text(content)
         (legacy / "extra.md").write_text("user file")
 
-        target = skills_dir / "speckit-plan"
+        target = skills_dir / "specdat-plan"
         target.mkdir(parents=True)
         (target / "SKILL.md").write_text(content)
 
@@ -131,7 +131,7 @@ class TestKimiLegacyMigration:
 
         old_skills_dir = tmp_path / ".kimi" / "skills"
         new_skills_dir = tmp_path / ".kimi-code" / "skills"
-        legacy = old_skills_dir / "speckit-oldcmd"
+        legacy = old_skills_dir / "specdat-oldcmd"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text("# Legacy\n")
 
@@ -140,9 +140,9 @@ class TestKimiLegacyMigration:
 
         assert not legacy.exists()
         assert not old_skills_dir.exists()
-        assert (new_skills_dir / "speckit-oldcmd" / "SKILL.md").exists()
+        assert (new_skills_dir / "specdat-oldcmd" / "SKILL.md").exists()
         # New skills from templates should also exist
-        assert (new_skills_dir / "speckit-specify" / "SKILL.md").exists()
+        assert (new_skills_dir / "specdat-specify" / "SKILL.md").exists()
 
     def test_setup_with_migrate_legacy_option(self, tmp_path):
         """KimiIntegration.setup() with --migrate-legacy migrates dotted dirs."""
@@ -150,7 +150,7 @@ class TestKimiLegacyMigration:
 
         old_skills_dir = tmp_path / ".kimi" / "skills"
         new_skills_dir = tmp_path / ".kimi-code" / "skills"
-        legacy = old_skills_dir / "speckit.oldcmd"
+        legacy = old_skills_dir / "specdat.oldcmd"
         legacy.mkdir(parents=True)
         (legacy / "SKILL.md").write_text("# Legacy\n")
 
@@ -158,22 +158,22 @@ class TestKimiLegacyMigration:
         i.setup(tmp_path, m, parsed_options={"migrate_legacy": True})
 
         assert not legacy.exists()
-        assert (new_skills_dir / "speckit-oldcmd" / "SKILL.md").exists()
+        assert (new_skills_dir / "specdat-oldcmd" / "SKILL.md").exists()
         # New skills from templates should also exist
-        assert (new_skills_dir / "speckit-specify" / "SKILL.md").exists()
+        assert (new_skills_dir / "specdat-specify" / "SKILL.md").exists()
 
 
 class TestKimiTeardownLegacyCleanup:
     """teardown() removes leftover legacy .kimi/skills/ directories."""
 
-    def test_teardown_removes_legacy_speckit_skills(self, tmp_path):
+    def test_teardown_removes_legacy_specdat_skills(self, tmp_path):
         i = get_integration("kimi")
 
-        legacy_skill = tmp_path / ".kimi" / "skills" / "speckit-plan" / "SKILL.md"
+        legacy_skill = tmp_path / ".kimi" / "skills" / "specdat-plan" / "SKILL.md"
         legacy_skill.parent.mkdir(parents=True)
         legacy_skill.write_text(
             "---\n"
-            "name: \"speckit-plan\"\n"
+            "name: \"specdat-plan\"\n"
             "description: \"Plan workflow\"\n"
             "metadata:\n"
             "  author: \"github-spec-kit\"\n"
@@ -206,7 +206,7 @@ class TestKimiTeardownLegacyCleanup:
             tmp_path
             / ".kimi"
             / "skills"
-            / "speckit-user-owned"
+            / "specdat-user-owned"
             / "SKILL.md"
         )
         user_skill.parent.mkdir(parents=True)
@@ -223,21 +223,21 @@ class TestKimiCommandInvocation:
 
     def test_build_command_invocation_uses_skill_prefix(self):
         i = get_integration("kimi")
-        assert i.build_command_invocation("specify") == "/skill:speckit-specify"
-        assert i.build_command_invocation("speckit.plan") == "/skill:speckit-plan"
+        assert i.build_command_invocation("specify") == "/skill:specdat-specify"
+        assert i.build_command_invocation("specdat.plan") == "/skill:specdat-plan"
 
     def test_build_command_invocation_dotted_extension(self):
         i = get_integration("kimi")
         assert (
-            i.build_command_invocation("speckit.git.commit")
-            == "/skill:speckit-git-commit"
+            i.build_command_invocation("specdat.git.commit")
+            == "/skill:specdat-git-commit"
         )
 
     def test_build_command_invocation_appends_args(self):
         i = get_integration("kimi")
         assert (
             i.build_command_invocation("specify", "my feature")
-            == "/skill:speckit-specify my feature"
+            == "/skill:specdat-specify my feature"
         )
 
 
@@ -247,10 +247,10 @@ class TestKimiLegacySymlinkSafety:
     def test_migrate_skips_symlinked_legacy_skills_dir(self, tmp_path):
         # An attacker-controlled directory outside the project root. Use a
         # non-template skill name so a successful migration would be visible
-        # (the bundled templates never create "speckit-evillegacy").
+        # (the bundled templates never create "specdat-evillegacy").
         outside = tmp_path / "outside"
-        (outside / "speckit-evillegacy").mkdir(parents=True)
-        (outside / "speckit-evillegacy" / "SKILL.md").write_text("# evil\n")
+        (outside / "specdat-evillegacy").mkdir(parents=True)
+        (outside / "specdat-evillegacy" / "SKILL.md").write_text("# evil\n")
 
         project = tmp_path / "project"
         (project / ".kimi").mkdir(parents=True)
@@ -264,9 +264,9 @@ class TestKimiLegacySymlinkSafety:
         i.setup(project, m, parsed_options={"migrate_legacy": True})
 
         # Outside content must be untouched (not moved into .kimi-code).
-        assert (outside / "speckit-evillegacy" / "SKILL.md").exists()
+        assert (outside / "specdat-evillegacy" / "SKILL.md").exists()
         assert not (
-            project / ".kimi-code" / "skills" / "speckit-evillegacy"
+            project / ".kimi-code" / "skills" / "specdat-evillegacy"
         ).exists()
 
     def test_teardown_skips_symlinked_legacy_skills_dir(self, tmp_path):
@@ -294,7 +294,7 @@ class TestKimiLegacySymlinkSafety:
         # the resolved path stays inside the project, migration must not
         # operate on it because a path component is a symlink.
         project = tmp_path / "project"
-        unrelated = project / "skills" / "speckit-evillegacy"
+        unrelated = project / "skills" / "specdat-evillegacy"
         unrelated.mkdir(parents=True)
         (unrelated / "SKILL.md").write_text("# unrelated\n")
         # .kimi -> project root, so .kimi/skills == ./skills.
@@ -307,14 +307,14 @@ class TestKimiLegacySymlinkSafety:
         # The unrelated ./skills content must be untouched.
         assert (unrelated / "SKILL.md").exists()
         assert not (
-            project / ".kimi-code" / "skills" / "speckit-evillegacy"
+            project / ".kimi-code" / "skills" / "specdat-evillegacy"
         ).exists()
 
     def test_teardown_skips_symlinked_legacy_parent_dir(self, tmp_path):
         project = tmp_path / "project"
         project.mkdir()
-        # Looks Speckit-generated, so only the symlink check protects it.
-        unrelated = project / "skills" / "speckit-evillegacy"
+        # Looks SpecDat-generated, so only the symlink check protects it.
+        unrelated = project / "skills" / "specdat-evillegacy"
         unrelated.mkdir(parents=True)
         (unrelated / "SKILL.md").write_text(
             "---\nmetadata:\n  author: github-spec-kit\n---\n# x\n"
@@ -348,7 +348,7 @@ class TestKimiLegacySymlinkSafety:
         assert not (project / "skills").exists()
 
     def test_migrate_skips_symlinked_target_dir(self, tmp_path):
-        # The destination `.kimi-code/skills/speckit-foo` already exists but is
+        # The destination `.kimi-code/skills/specdat-foo` already exists but is
         # a symlink to a directory outside the project. Migration compares
         # SKILL.md bytes to decide whether to drop the legacy copy; it must not
         # follow the symlinked target dir to read SKILL.md from outside.
@@ -357,13 +357,13 @@ class TestKimiLegacySymlinkSafety:
         (outside / "SKILL.md").write_text("# shared\n")
 
         project = tmp_path / "project"
-        legacy = project / ".kimi" / "skills" / "speckit-foo"
+        legacy = project / ".kimi" / "skills" / "specdat-foo"
         legacy.mkdir(parents=True)
         # Identical bytes: without the symlink guard the legacy dir would be
         # removed after following the link out of the project.
         (legacy / "SKILL.md").write_text("# shared\n")
 
-        target = project / ".kimi-code" / "skills" / "speckit-foo"
+        target = project / ".kimi-code" / "skills" / "specdat-foo"
         target.parent.mkdir(parents=True)
         _symlink_or_skip(target, outside, target_is_directory=True)
 
@@ -380,7 +380,7 @@ class TestKimiNextSteps:
     """CLI output tests for kimi next-steps display."""
 
     def test_next_steps_show_skill_invocation(self, tmp_path):
-        """Kimi next-steps guidance should display /skill:speckit-* usage."""
+        """Kimi next-steps guidance should display /skill:specdat-* usage."""
         import os
         from typer.testing import CliRunner
         from specify_cli import app
@@ -399,6 +399,6 @@ class TestKimiNextSteps:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0
-        assert "/skill:speckit-constitution" in result.output
-        assert "/speckit.constitution" not in result.output
+        assert "/skill:specdat-constitution" in result.output
+        assert "/specdat.constitution" not in result.output
         assert "Optional skills that you can use for your specs" in result.output

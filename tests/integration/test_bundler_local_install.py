@@ -114,7 +114,7 @@ def test_install_bundled_extension_from_zip_offline(tmp_path: Path):
                     "author": "tests",
                     "license": "MIT",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {
                     "extensions": [{"id": "agent-context", "version": "1.0.0"}]
                 },
@@ -293,7 +293,7 @@ def test_incompatible_local_manifest_is_rejected_before_project_init(
 ):
     bundle_dir = tmp_path / "incompatible-bundle"
     data = valid_manifest_dict()
-    data["requires"]["speckit_version"] = ">=999.0.0"
+    data["requires"]["specdat_version"] = ">=999.0.0"
     write_manifest(bundle_dir, data)
     empty_cwd = tmp_path / "empty"
     empty_cwd.mkdir()
@@ -307,5 +307,5 @@ def test_incompatible_local_manifest_is_rejected_before_project_init(
         )
 
     assert result.exit_code == 1
-    assert "requires Spec Kit >=999.0.0" in result.output
+    assert "requires SpecDat >=999.0.0" in result.output
     run_init.assert_not_called()

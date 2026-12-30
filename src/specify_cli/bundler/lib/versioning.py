@@ -72,7 +72,7 @@ def parse_constraint(value: str) -> SpecifierSet:
 def satisfies(installed: str, constraint: str) -> bool:
     """Return True if *installed* satisfies *constraint* (e.g. ``">=0.9.0"``).
 
-    Pre-releases are allowed so a dev/pre build of Spec Kit still counts.
+    Pre-releases are allowed so a dev/pre build of SpecDat still counts.
     """
     spec = parse_constraint(constraint)
     version = parse_version(installed)

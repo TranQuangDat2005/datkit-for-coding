@@ -90,7 +90,7 @@ def write_config(project_root: Path, **overrides: object) -> None:
         "context_files": overrides.get("context_files", []),
         "context_markers": overrides.get(
             "context_markers",
-            {"start": "<!-- SPECKIT START -->", "end": "<!-- SPECKIT END -->"},
+            {"start": "<!-- SPECDAT START -->", "end": "<!-- SPECDAT END -->"},
         ),
     }
     cfg_dir = project_root / ".specify" / "extensions" / "agent-context"
@@ -158,7 +158,7 @@ def test_python_replaces_existing_section_matching_bash(tmp_path: Path) -> None:
     repo_a, repo_b = twin_projects(tmp_path, context_file="AGENTS.md")
     existing = (
         "# My project\n\n"
-        "<!-- SPECKIT START -->\nstale section\n<!-- SPECKIT END -->\n"
+        "<!-- SPECDAT START -->\nstale section\n<!-- SPECDAT END -->\n"
         "\nTrailing prose stays.\n"
     )
     for repo in (repo_a, repo_b):
@@ -180,8 +180,8 @@ def test_python_replaces_existing_section_matching_bash(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "existing",
     [
-        "# Doc\n<!-- SPECKIT START -->\ndangling start\n",
-        "dangling end\n<!-- SPECKIT END -->\nrest\n",
+        "# Doc\n<!-- SPECDAT START -->\ndangling start\n",
+        "dangling end\n<!-- SPECDAT END -->\nrest\n",
         "no markers at all",
     ],
     ids=["start-only", "end-only", "no-markers-no-newline"],
@@ -241,7 +241,7 @@ def test_python_multiple_context_files_dedup_matching_bash(tmp_path: Path) -> No
 @requires_posix_bash
 def test_python_normalizes_crlf_matching_bash(tmp_path: Path) -> None:
     repo_a, repo_b = twin_projects(tmp_path, context_file="AGENTS.md")
-    existing = b"# Doc\r\n\r\n<!-- SPECKIT START -->\r\nold\r\n<!-- SPECKIT END -->\r\ntail\r\n"
+    existing = b"# Doc\r\n\r\n<!-- SPECDAT START -->\r\nold\r\n<!-- SPECDAT END -->\r\ntail\r\n"
     for repo in (repo_a, repo_b):
         add_plan(repo)
         (repo / "AGENTS.md").write_bytes(existing)
@@ -550,7 +550,7 @@ def test_python_upsert_matches_powershell(tmp_path: Path) -> None:
     repo_b = make_project(tmp_path / "proj-py", context_file="AGENTS.md")
     existing = (
         "# My project\n\n"
-        "<!-- SPECKIT START -->\nstale\n<!-- SPECKIT END -->\n"
+        "<!-- SPECDAT START -->\nstale\n<!-- SPECDAT END -->\n"
         "\ntail\n"
     )
     for repo in (repo_a, repo_b):

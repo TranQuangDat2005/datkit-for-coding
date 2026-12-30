@@ -27,7 +27,7 @@ class TestCursorAgentInitFlow:
         result = runner.invoke(app, ["init", str(target), "--integration", "cursor-agent", "--ignore-agent-tools", "--script", "sh"])
 
         assert result.exit_code == 0, f"init --integration cursor-agent failed: {result.output}"
-        assert (target / ".cursor" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (target / ".cursor" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
 
 class TestCursorAgentCliDispatch:
@@ -42,7 +42,7 @@ class TestCursorAgentCliDispatch:
     def test_requires_cli_is_false_for_ide_first_flow(self):
         """``requires_cli`` must stay False so the IDE-only flow keeps working.
 
-        ``specify init --integration cursor-agent`` (without ``--ignore-agent-tools``)
+        ``specdat init --integration cursor-agent`` (without ``--ignore-agent-tools``)
         treats ``requires_cli=True`` as a hard precheck and fails when the
         ``cursor-agent`` CLI isn't on PATH — even though the Cursor IDE
         / skills flow can run without it.  Workflow dispatch support is
@@ -68,29 +68,29 @@ class TestCursorAgentCliDispatch:
         --approve-mcps --force, then prompt, then --output-format json.
         """
         i = get_integration("cursor-agent")
-        args = i.build_exec_args("/speckit-specify some-feature")
+        args = i.build_exec_args("/specdat-specify some-feature")
         assert args == [
             "cursor-agent", "-p", "--trust", "--approve-mcps", "--force",
-            "/speckit-specify some-feature",
+            "/specdat-specify some-feature",
             "--output-format", "json",
         ]
 
     def test_build_exec_args_text_output_omits_format(self):
         i = get_integration("cursor-agent")
-        args = i.build_exec_args("/speckit-plan", output_json=False)
+        args = i.build_exec_args("/specdat-plan", output_json=False)
         assert args == [
             "cursor-agent", "-p", "--trust", "--approve-mcps", "--force",
-            "/speckit-plan",
+            "/specdat-plan",
         ]
 
     def test_build_exec_args_with_model(self):
         i = get_integration("cursor-agent")
         args = i.build_exec_args(
-            "/speckit-specify", model="sonnet-4-thinking", output_json=False
+            "/specdat-specify", model="sonnet-4-thinking", output_json=False
         )
         assert args == [
             "cursor-agent", "-p", "--trust", "--approve-mcps", "--force",
-            "/speckit-specify",
+            "/specdat-specify",
             "--model", "sonnet-4-thinking",
         ]
 
@@ -100,12 +100,12 @@ class TestCursorAgentCliDispatch:
         ``--approve-mcps`` is required so MCP servers (e.g. dingtalk-doc)
         actually load in headless mode; ``--force`` is required so the
         agent doesn't block on tool-call approval prompts during the
-        speckit workflow.  Together with ``-p`` and ``--trust`` they
+        specdat workflow.  Together with ``-p`` and ``--trust`` they
         bring cursor-agent's headless behaviour in line with
         ``claude -p`` / ``codex --exec`` from spec-kit's perspective.
         """
         i = get_integration("cursor-agent")
-        args = i.build_exec_args("/speckit-implement", output_json=False)
+        args = i.build_exec_args("/specdat-implement", output_json=False)
         for flag in ("-p", "--trust", "--approve-mcps", "--force"):
             assert flag in args, f"missing mandatory headless flag: {flag}"
 
@@ -114,19 +114,19 @@ class TestCursorAgentCliDispatch:
         is ``False``.
 
         ``CursorAgentIntegration`` opts out of the ``requires_cli`` hard
-        precheck (so ``specify init`` doesn't fail when the CLI isn't on
+        precheck (so ``specdat init`` doesn't fail when the CLI isn't on
         PATH) but still supports workflow dispatch.  The presence of a
         non-``None`` argv from ``build_exec_args()`` is what the engine
         keys off — pin that invariant.
         """
         i = get_integration("cursor-agent")
         assert i.config.get("requires_cli") is False
-        argv = i.build_exec_args("/speckit-plan", output_json=False)
+        argv = i.build_exec_args("/specdat-plan", output_json=False)
         assert argv is not None
         assert argv[0] == "cursor-agent"
 
     def test_build_exec_args_honors_executable_override(self, monkeypatch):
-        """``SPECKIT_INTEGRATION_CURSOR_AGENT_EXECUTABLE`` overrides argv[0].
+        """``SPECDAT_INTEGRATION_CURSOR_AGENT_EXECUTABLE`` overrides argv[0].
 
         Every other CLI-dispatch integration (codex, devin, ...) routes
         argv[0] through ``_resolve_executable()`` so operators can pin a
@@ -134,33 +134,33 @@ class TestCursorAgentCliDispatch:
         silently ignored the documented override.
         """
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_CURSOR_AGENT_EXECUTABLE", "/custom/cursor"
+            "SPECDAT_INTEGRATION_CURSOR_AGENT_EXECUTABLE", "/custom/cursor"
         )
         i = get_integration("cursor-agent")
-        args = i.build_exec_args("/speckit-plan", output_json=False)
+        args = i.build_exec_args("/specdat-plan", output_json=False)
         assert args[0] == "/custom/cursor"
         # The mandatory headless flags must still be present.
         for flag in ("-p", "--trust", "--approve-mcps", "--force"):
             assert flag in args
 
     def test_build_exec_args_honors_extra_args_override(self, monkeypatch):
-        """``SPECKIT_INTEGRATION_CURSOR_AGENT_EXTRA_ARGS`` flags are injected
-        *before* Spec Kit's canonical ``--model`` / ``--output-format`` flags.
+        """``SPECDAT_INTEGRATION_CURSOR_AGENT_EXTRA_ARGS`` flags are injected
+        *before* SpecDat's canonical ``--model`` / ``--output-format`` flags.
 
         The ``_apply_extra_args_env_var()`` hook (issue #2595) was never
         invoked by cursor-agent, so operator-supplied flags were dropped.
         Insertion order is the real contract: extra args must land after the
         mandatory headless flags but before ``--model`` / ``--output-format``,
-        so they cannot clobber, displace, or reorder Spec Kit's canonical
+        so they cannot clobber, displace, or reorder SpecDat's canonical
         trailing flags. Exercise with both a model and JSON output so both
         canonical flags are present to pin against.
         """
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_CURSOR_AGENT_EXTRA_ARGS", "--foo bar"
+            "SPECDAT_INTEGRATION_CURSOR_AGENT_EXTRA_ARGS", "--foo bar"
         )
         i = get_integration("cursor-agent")
         args = i.build_exec_args(
-            "/speckit-plan", model="sonnet-4-thinking", output_json=True
+            "/specdat-plan", model="sonnet-4-thinking", output_json=True
         )
         assert "--foo" in args
         assert "bar" in args
@@ -175,10 +175,10 @@ class TestCursorAgentCliDispatch:
         assert args[args.index("--output-format") + 1] == "json"
 
     def test_build_command_invocation_uses_hyphenated_skill_name(self):
-        """SkillsIntegration: /speckit-plan (not /speckit.plan)."""
+        """SkillsIntegration: /specdat-plan (not /specdat.plan)."""
         i = get_integration("cursor-agent")
-        assert i.build_command_invocation("speckit.plan", "feature-x") == "/speckit-plan feature-x"
-        assert i.build_command_invocation("plan") == "/speckit-plan"
+        assert i.build_command_invocation("specdat.plan", "feature-x") == "/specdat-plan feature-x"
+        assert i.build_command_invocation("plan") == "/specdat-plan"
 
     def test_dispatch_command_resolves_cmd_shim_for_subprocess(self):
         """``.cmd`` shims must be resolved to their full path before ``subprocess.run``.
@@ -205,13 +205,13 @@ class TestCursorAgentCliDispatch:
             "specify_cli.integrations.base.shutil.which", return_value=fake_path
         ), patch("subprocess.run", return_value=mock_result) as mock_run:
             result = i.dispatch_command(
-                "speckit.plan", args="feature-x", stream=False, timeout=5
+                "specdat.plan", args="feature-x", stream=False, timeout=5
             )
 
         assert result["exit_code"] == 0
         argv = mock_run.call_args[0][0]
         assert argv[0] == fake_path, f"expected resolved .CMD path, got: {argv[0]!r}"
-        assert argv[1:6] == ["-p", "--trust", "--approve-mcps", "--force", "/speckit-plan feature-x"]
+        assert argv[1:6] == ["-p", "--trust", "--approve-mcps", "--force", "/specdat-plan feature-x"]
 
     def test_dispatch_command_passthrough_when_shutil_which_finds_nothing(self):
         """If ``shutil.which`` returns ``None``, leave argv unchanged so the
@@ -227,7 +227,7 @@ class TestCursorAgentCliDispatch:
         with patch(
             "specify_cli.integrations.base.shutil.which", return_value=None
         ), patch("subprocess.run", return_value=mock_result) as mock_run:
-            i.dispatch_command("speckit.plan", stream=False, timeout=5)
+            i.dispatch_command("specdat.plan", stream=False, timeout=5)
 
         argv = mock_run.call_args[0][0]
         assert argv[0] == "cursor-agent"

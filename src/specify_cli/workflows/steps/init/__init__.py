@@ -1,6 +1,6 @@
-"""Init step — bootstrap a Spec Kit project from within a workflow.
+"""Init step — bootstrap a SpecDat project from within a workflow.
 
-Runs the same scaffolding as ``specify init`` so a workflow can create
+Runs the same scaffolding as ``specdat init`` so a workflow can create
 (or merge into) a project before driving the rest of the spec-driven
 process.  The step invokes the ``init`` command in-process and captures
 its exit code and output.
@@ -29,9 +29,9 @@ _ENGINE_OWNED_DIRS = {".specify"}
 
 
 class InitStep(StepBase):
-    """Bootstrap a project, equivalent to running ``specify init``.
+    """Bootstrap a project, equivalent to running ``specdat init``.
 
-    The step runs the bundled ``specify init`` command non-interactively,
+    The step runs the bundled ``specdat init`` command non-interactively,
     scaffolding templates, scripts, shared infrastructure, and the
     selected coding agent integration into the target directory.
 
@@ -58,7 +58,7 @@ class InitStep(StepBase):
     ``integration``
         Integration key (e.g. ``copilot``).  Defaults to the workflow's
         default integration, then to the resolved default init integration
-        (``SPECKIT_INTEGRATION_DEFAULT`` env var, else ``copilot``).
+        (``SPECDAT_INTEGRATION_DEFAULT`` env var, else ``copilot``).
     ``integration_options``
         Extra options for the integration (e.g. ``"--skills"`` or
         ``"--commands-dir .myagent/cmds"``).
@@ -82,7 +82,7 @@ class InitStep(StepBase):
         integration = self._resolve(config.get("integration"), context)
         if not integration:
             integration = self._resolve(context.default_integration, context)
-        # Apply the same default that specify init uses in non-interactive mode
+        # Apply the same default that specdat init uses in non-interactive mode
         # so that output.integration reflects the actual integration used.
         if not integration:
             integration = resolve_default_init_integration()
@@ -130,7 +130,7 @@ class InitStep(StepBase):
             argv.append("--ignore-agent-tools")
 
         # When the target is the current directory and ``force`` is not set,
-        # ``specify init`` prompts for confirmation if the directory is not
+        # ``specdat init`` prompts for confirmation if the directory is not
         # empty.  Workflows run unattended (no stdin), so the prompt would
         # abort with a confusing error.  Fail fast with an actionable message.
         # Exception: if the only pre-existing content is engine-owned (e.g.
@@ -233,7 +233,7 @@ class InitStep(StepBase):
                 error=(
                     stderr.strip()
                     or stdout.strip()
-                    or f"specify init exited with code {exit_code}."
+                    or f"specdat init exited with code {exit_code}."
                 ),
             )
         return StepResult(status=StepStatus.COMPLETED, output=output)
@@ -257,7 +257,7 @@ class InitStep(StepBase):
     def _run_init(
         argv: list[str], context: StepContext
     ) -> tuple[int, str, str]:
-        """Invoke ``specify init`` in-process and capture exit code/output.
+        """Invoke ``specdat init`` in-process and capture exit code/output.
 
         Runs with the working directory set to ``context.project_root`` so
         that ``--here`` and relative project paths target the right place.

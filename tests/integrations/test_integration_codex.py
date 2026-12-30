@@ -25,7 +25,7 @@ class TestCodexInitFlow:
         result = runner.invoke(app, ["init", str(target), "--integration", "codex", "--ignore-agent-tools", "--script", "sh"])
 
         assert result.exit_code == 0, f"init --integration codex failed: {result.output}"
-        assert (target / ".agents" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (target / ".agents" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
     def test_plan_skill_has_no_context_placeholder(self, tmp_path):
         """The core plan skill must not carry a context-file placeholder —
@@ -37,7 +37,7 @@ class TestCodexInitFlow:
         manifest = IntegrationManifest("codex", target)
         integration.setup(target, manifest, script_type="sh")
 
-        plan_skill = target / ".agents" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_skill = target / ".agents" / "skills" / "specdat-plan" / "SKILL.md"
         content = plan_skill.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content
 
@@ -70,7 +70,7 @@ class TestCodexInitFlow:
         manifest = IntegrationManifest("codex", target)
         integration.setup(target, manifest, script_type="sh")
 
-        plan_skill = target / ".agents" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_skill = target / ".agents" / "skills" / "specdat-plan" / "SKILL.md"
         content = plan_skill.read_text(encoding="utf-8")
         assert "FROM_CONFIG.md" not in content
         assert "ALSO_CONFIG.md" not in content
@@ -81,9 +81,9 @@ class TestCodexHookCommandNote:
     """Verify dot-to-hyphen normalization note is injected in hook sections.
 
     Hook commands in ``extensions.yml`` use dotted ids like
-    ``speckit.git.commit`` but Codex skills are named with hyphens
-    (``speckit-git-commit``). Without this note, Codex emits
-    ``/speckit.git.commit``, which does not resolve.
+    ``specdat.git.commit`` but Codex skills are named with hyphens
+    (``specdat-git-commit``). Without this note, Codex emits
+    ``/specdat.git.commit``, which does not resolve.
     """
 
     def test_hook_note_injected_in_skills_with_hooks(self, tmp_path):
@@ -97,7 +97,7 @@ class TestCodexHookCommandNote:
         i = get_integration("codex")
         m = IntegrationManifest("codex", tmp_path)
         i.setup(tmp_path, m, script_type="sh")
-        specify_skill = tmp_path / ".agents/skills/speckit-specify/SKILL.md"
+        specify_skill = tmp_path / ".agents/skills/specdat-specify/SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         assert content.count("replace dots") == content.count(

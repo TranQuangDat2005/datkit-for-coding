@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Create Spec Kit feature files from the CURRENT Git branch.
+"""Create SpecDat feature files from the CURRENT Git branch.
 
 IMPORTANT:
 - This script DOES NOT create, switch, rename, merge, or delete Git branches.
 - Git branch management is external to this script.
-- The current Git branch name becomes the Spec Kit feature name.
+- The current Git branch name becomes the SpecDat feature name.
 
 Example:
   Current Git branch: 003-user-auth
@@ -56,7 +56,7 @@ def _json_line(payload: object) -> str:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-# Spec Kit feature branches must carry their feature identifier.
+# SpecDat feature branches must carry their feature identifier.
 #
 # Supported:
 #   sequential: NNN-short-name
@@ -85,7 +85,7 @@ def _help_text(argv0: str) -> str:
     return f"""{_usage(argv0)}
 
 Purpose:
-  Read the current Git branch name and create the matching Spec Kit feature directory.
+  Read the current Git branch name and create the matching SpecDat feature directory.
 
 This script DOES NOT manage Git.
 It never creates, switches, renames, merges, or deletes branches.
@@ -285,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _is_inside_git_work_tree(git_working_dir):
         if args.json_mode:
             print(
-                "Spec Kit could not read a Git repository for specs_directory "
+                "SpecDat could not read a Git repository for specs_directory "
                 f"'{specs_rel}'. Set a valid path in .specify/init-options.json.",
                 file=sys.stderr,
             )
@@ -334,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
             numbering_mode = "sequential"
         else:
             print(
-                f"Feature name '{explicit_name}' is not a valid Spec Kit "
+                f"Feature name '{explicit_name}' is not a valid SpecDat "
                 "feature name. Expected '003-user-auth', "
                 "'YYYYMMDD-HHMMSS-user-auth', or a bare kebab name such as "
                 "'user-auth'.",
@@ -346,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if not current_branch:
             return _ask_user_for_feature_name(
-                "Spec Kit could not determine the current Git branch. "
+                "SpecDat could not determine the current Git branch. "
                 "Checkout a feature branch first, or re-run with "
                 "--feature-name <name>.",
                 "",
@@ -358,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         if "/" in current_branch or "\\" in current_branch:
             return _ask_user_for_feature_name(
                 f"Current Git branch '{current_branch}' contains a path "
-                "separator. Spec Kit requires a single feature name such as "
+                "separator. SpecDat requires a single feature name such as "
                 "'003-user-auth' so the branch name and feature directory "
                 "basename remain identical. Re-run with --feature-name <name> "
                 "to set the feature name explicitly.",
@@ -380,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
             feature_num = sequential_match.group(1)
         else:
             return _ask_user_for_feature_name(
-                f"Current Git branch '{current_branch}' is not a Spec Kit "
+                f"Current Git branch '{current_branch}' is not a SpecDat "
                 "feature branch. Expected '003-user-auth' or "
                 "'YYYYMMDD-HHMMSS-user-auth'. Re-run with --feature-name "
                 "<name> to set the feature name explicitly.",
@@ -432,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 spec_file.touch()
 
-        # Downstream Spec Kit commands resolve the active feature from feature.json.
+        # Downstream SpecDat commands resolve the active feature from feature.json.
         persist_feature_json(repo_root, f"{specs_rel}/{feature_name}")
 
         # Convenience values for commands executed in this Python process.

@@ -26,7 +26,7 @@ ARGUMENT_HINTS: dict[str, str] = {
 #
 # This is intentionally empty. ``analyze`` was previously forked (added in
 # #2511) on the assumption that its heavy reads collapse to a short summary,
-# but in practice ``/speckit-analyze`` returns a 300-500 line report that is
+# but in practice ``/specdat-analyze`` returns a 300-500 line report that is
 # injected back into the main conversation. In long sessions each subsequent
 # fork inherits that growing context, compounding overhead until the chat
 # freezes (#3185). Until a command genuinely returns a compact result, no
@@ -139,10 +139,10 @@ class ClaudeIntegration(SkillsIntegration):
 
     def _render_skill(self, template_name: str, frontmatter: dict[str, Any], body: str) -> str:
         """Render a processed command template as a Claude skill."""
-        skill_name = f"speckit-{template_name.replace('.', '-')}"
+        skill_name = f"specdat-{template_name.replace('.', '-')}"
         description = frontmatter.get(
             "description",
-            f"Spec-kit workflow command: {template_name}",
+            f"SpecDat workflow command: {template_name}",
         )
         skill_frontmatter = self._build_skill_fm(
             skill_name, description, f"templates/commands/{template_name}.md"
@@ -198,7 +198,7 @@ class ClaudeIntegration(SkillsIntegration):
         """Derive the command stem (e.g. ``analyze``) from a skill's frontmatter.
 
         Reads the ``name:`` field of the first frontmatter block and strips
-        the ``speckit-`` prefix. Returns ``None`` when no name is present.
+        the ``specdat-`` prefix. Returns ``None`` when no name is present.
         """
         dash_count = 0
         for line in content.splitlines():
@@ -210,8 +210,8 @@ class ClaudeIntegration(SkillsIntegration):
                 continue
             if dash_count == 1 and stripped.startswith("name:"):
                 name = stripped[len("name:"):].strip().strip('"').strip("'")
-                if name.startswith("speckit-"):
-                    return name[len("speckit-"):]
+                if name.startswith("specdat-"):
+                    return name[len("specdat-"):]
                 return name or None
         return None
 

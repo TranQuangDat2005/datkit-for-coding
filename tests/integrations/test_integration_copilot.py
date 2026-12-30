@@ -22,7 +22,7 @@ class TestCopilotCommandsMode:
 
     def test_command_filename_agent_md(self):
         copilot = get_integration("copilot")
-        assert copilot.command_filename("plan") == "speckit.plan.agent.md"
+        assert copilot.command_filename("plan") == "specdat.plan.agent.md"
 
     def test_setup_creates_agent_md_files(self, tmp_path):
         from specify_cli.integrations.copilot import CopilotIntegration
@@ -46,7 +46,7 @@ class TestCopilotCommandsMode:
         for f in prompt_files:
             assert f.name.endswith(".prompt.md")
             content = f.read_text(encoding="utf-8")
-            assert content.startswith("---\nagent: speckit.")
+            assert content.startswith("---\nagent: specdat.")
 
     def test_agent_and_prompt_counts_match(self, tmp_path):
         from specify_cli.integrations.copilot import CopilotIntegration
@@ -144,13 +144,13 @@ class TestCopilotCommandsMode:
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
         agents_dir = tmp_path / ".github" / "agents"
         assert agents_dir.is_dir()
-        agent_files = sorted(agents_dir.glob("speckit.*.agent.md"))
+        agent_files = sorted(agents_dir.glob("specdat.*.agent.md"))
         assert len(agent_files) == 10
         expected_commands = {
             "analyze", "clarify", "constitution", "converge", "implement",
             "plan", "checklist", "specify", "tasks", "taskstoissues",
         }
-        actual_commands = {f.name.removeprefix("speckit.").removesuffix(".agent.md") for f in agent_files}
+        actual_commands = {f.name.removeprefix("specdat.").removesuffix(".agent.md") for f in agent_files}
         assert actual_commands == expected_commands
 
     def test_templates_are_processed(self, tmp_path):
@@ -159,12 +159,12 @@ class TestCopilotCommandsMode:
         m = IntegrationManifest("copilot", tmp_path)
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
         agents_dir = tmp_path / ".github" / "agents"
-        for agent_file in agents_dir.glob("speckit.*.agent.md"):
+        for agent_file in agents_dir.glob("specdat.*.agent.md"):
             content = agent_file.read_text(encoding="utf-8")
             assert "{SCRIPT}" not in content, f"{agent_file.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{agent_file.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{agent_file.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{agent_file.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{agent_file.name} has unprocessed __SPECDAT_COMMAND_*__"
             assert "\nscripts:\n" not in content
 
     def test_specify_agent_resolves_active_spec_template(self, tmp_path):
@@ -174,7 +174,7 @@ class TestCopilotCommandsMode:
         m = IntegrationManifest("copilot", tmp_path)
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
 
-        specify_file = tmp_path / ".github" / "agents" / "speckit.specify.agent.md"
+        specify_file = tmp_path / ".github" / "agents" / "specdat.specify.agent.md"
         content = specify_file.read_text(encoding="utf-8")
 
         # The customized specify command resolves the active template through
@@ -192,7 +192,7 @@ class TestCopilotCommandsMode:
 
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
 
-        specify_file = tmp_path / ".github" / "agents" / "speckit.specify.agent.md"
+        specify_file = tmp_path / ".github" / "agents" / "specdat.specify.agent.md"
         content = specify_file.read_text(encoding="utf-8")
         assert "Follow this execution flow:" in content
         assert "preset override content" not in content
@@ -205,7 +205,7 @@ class TestCopilotCommandsMode:
 
         preset_dir = tmp_path / ".specify" / "presets" / "demo"
         (preset_dir / "commands").mkdir(parents=True, exist_ok=True)
-        (preset_dir / "commands" / "speckit.specify.md").write_text(
+        (preset_dir / "commands" / "specdat.specify.md").write_text(
             "preset override content\n",
             encoding="utf-8",
         )
@@ -216,7 +216,7 @@ class TestCopilotCommandsMode:
 
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
 
-        specify_file = tmp_path / ".github" / "agents" / "speckit.specify.agent.md"
+        specify_file = tmp_path / ".github" / "agents" / "specdat.specify.agent.md"
         content = specify_file.read_text(encoding="utf-8")
         assert "preset override content" in content
         assert "Follow this execution flow:" not in content
@@ -228,7 +228,7 @@ class TestCopilotCommandsMode:
         copilot = CopilotIntegration()
         m = IntegrationManifest("copilot", tmp_path)
         copilot.setup(tmp_path, m, parsed_options={"commands": True})
-        plan_file = tmp_path / ".github" / "agents" / "speckit.plan.agent.md"
+        plan_file = tmp_path / ".github" / "agents" / "specdat.plan.agent.md"
         assert plan_file.exists()
         content = plan_file.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content
@@ -251,31 +251,31 @@ class TestCopilotCommandsMode:
         assert result.exit_code == 0
         actual = sorted(p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file() and ".git" not in p.parts)
         expected = sorted([
-            ".github/agents/speckit.analyze.agent.md",
-            ".github/agents/speckit.checklist.agent.md",
-            ".github/agents/speckit.clarify.agent.md",
-            ".github/agents/speckit.constitution.agent.md",
-            ".github/agents/speckit.converge.agent.md",
-            ".github/agents/speckit.implement.agent.md",
-            ".github/agents/speckit.plan.agent.md",
-            ".github/agents/speckit.specify.agent.md",
-            ".github/agents/speckit.tasks.agent.md",
-            ".github/agents/speckit.taskstoissues.agent.md",
-            ".github/prompts/speckit.analyze.prompt.md",
-            ".github/prompts/speckit.checklist.prompt.md",
-            ".github/prompts/speckit.clarify.prompt.md",
-            ".github/prompts/speckit.constitution.prompt.md",
-            ".github/prompts/speckit.converge.prompt.md",
-            ".github/prompts/speckit.implement.prompt.md",
-            ".github/prompts/speckit.plan.prompt.md",
-            ".github/prompts/speckit.specify.prompt.md",
-            ".github/prompts/speckit.tasks.prompt.md",
-            ".github/prompts/speckit.taskstoissues.prompt.md",
+            ".github/agents/specdat.analyze.agent.md",
+            ".github/agents/specdat.checklist.agent.md",
+            ".github/agents/specdat.clarify.agent.md",
+            ".github/agents/specdat.constitution.agent.md",
+            ".github/agents/specdat.converge.agent.md",
+            ".github/agents/specdat.implement.agent.md",
+            ".github/agents/specdat.plan.agent.md",
+            ".github/agents/specdat.specify.agent.md",
+            ".github/agents/specdat.tasks.agent.md",
+            ".github/agents/specdat.taskstoissues.agent.md",
+            ".github/prompts/specdat.analyze.prompt.md",
+            ".github/prompts/specdat.checklist.prompt.md",
+            ".github/prompts/specdat.clarify.prompt.md",
+            ".github/prompts/specdat.constitution.prompt.md",
+            ".github/prompts/specdat.converge.prompt.md",
+            ".github/prompts/specdat.implement.prompt.md",
+            ".github/prompts/specdat.plan.prompt.md",
+            ".github/prompts/specdat.specify.prompt.md",
+            ".github/prompts/specdat.tasks.prompt.md",
+            ".github/prompts/specdat.taskstoissues.prompt.md",
             ".vscode/settings.json",
             ".specify/integration.json",
             ".specify/init-options.json",
             ".specify/integrations/copilot.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             ".specify/scripts/bash/check-prerequisites.sh",
             ".specify/scripts/bash/common.sh",
@@ -290,7 +290,7 @@ class TestCopilotCommandsMode:
             ".specify/templates/tasks-template.md",
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ])
         assert actual == expected, (
@@ -316,31 +316,31 @@ class TestCopilotCommandsMode:
         assert result.exit_code == 0
         actual = sorted(p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file() and ".git" not in p.parts)
         expected = sorted([
-            ".github/agents/speckit.analyze.agent.md",
-            ".github/agents/speckit.checklist.agent.md",
-            ".github/agents/speckit.clarify.agent.md",
-            ".github/agents/speckit.constitution.agent.md",
-            ".github/agents/speckit.converge.agent.md",
-            ".github/agents/speckit.implement.agent.md",
-            ".github/agents/speckit.plan.agent.md",
-            ".github/agents/speckit.specify.agent.md",
-            ".github/agents/speckit.tasks.agent.md",
-            ".github/agents/speckit.taskstoissues.agent.md",
-            ".github/prompts/speckit.analyze.prompt.md",
-            ".github/prompts/speckit.checklist.prompt.md",
-            ".github/prompts/speckit.clarify.prompt.md",
-            ".github/prompts/speckit.constitution.prompt.md",
-            ".github/prompts/speckit.converge.prompt.md",
-            ".github/prompts/speckit.implement.prompt.md",
-            ".github/prompts/speckit.plan.prompt.md",
-            ".github/prompts/speckit.specify.prompt.md",
-            ".github/prompts/speckit.tasks.prompt.md",
-            ".github/prompts/speckit.taskstoissues.prompt.md",
+            ".github/agents/specdat.analyze.agent.md",
+            ".github/agents/specdat.checklist.agent.md",
+            ".github/agents/specdat.clarify.agent.md",
+            ".github/agents/specdat.constitution.agent.md",
+            ".github/agents/specdat.converge.agent.md",
+            ".github/agents/specdat.implement.agent.md",
+            ".github/agents/specdat.plan.agent.md",
+            ".github/agents/specdat.specify.agent.md",
+            ".github/agents/specdat.tasks.agent.md",
+            ".github/agents/specdat.taskstoissues.agent.md",
+            ".github/prompts/specdat.analyze.prompt.md",
+            ".github/prompts/specdat.checklist.prompt.md",
+            ".github/prompts/specdat.clarify.prompt.md",
+            ".github/prompts/specdat.constitution.prompt.md",
+            ".github/prompts/specdat.converge.prompt.md",
+            ".github/prompts/specdat.implement.prompt.md",
+            ".github/prompts/specdat.plan.prompt.md",
+            ".github/prompts/specdat.specify.prompt.md",
+            ".github/prompts/specdat.tasks.prompt.md",
+            ".github/prompts/specdat.taskstoissues.prompt.md",
             ".vscode/settings.json",
             ".specify/integration.json",
             ".specify/init-options.json",
             ".specify/integrations/copilot.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             ".specify/scripts/powershell/check-prerequisites.ps1",
             ".specify/scripts/powershell/common.ps1",
@@ -355,7 +355,7 @@ class TestCopilotCommandsMode:
             ".specify/templates/tasks-template.md",
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ])
         assert actual == expected, (
@@ -410,7 +410,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         agents_dir = tmp_path / ".github" / "agents"
         agents_dir.mkdir(parents=True)
-        (agents_dir / "speckit.plan.agent.md").write_text(
+        (agents_dir / "specdat.plan.agent.md").write_text(
             "# plan\n", encoding="utf-8"
         )
         assert copilot.is_skills_mode(project_root=tmp_path) is False
@@ -421,7 +421,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         agents_dir = tmp_path / ".github" / "agents"
         agents_dir.mkdir(parents=True)
-        (agents_dir / "speckit.plan.agent.md").write_text(
+        (agents_dir / "specdat.plan.agent.md").write_text(
             "# old plan\n", encoding="utf-8"
         )
         manifest = IntegrationManifest("copilot", tmp_path)
@@ -434,7 +434,7 @@ class TestCopilotSkillsMode:
 
     def test_existing_skills_layout_stays_in_skills_mode(self, tmp_path):
         copilot = self._make_copilot()
-        (tmp_path / ".github" / "skills" / "speckit-plan").mkdir(parents=True)
+        (tmp_path / ".github" / "skills" / "specdat-plan").mkdir(parents=True)
         assert copilot.is_skills_mode(project_root=tmp_path) is True
 
     def test_commands_manifest_wins_over_untracked_skill(self, tmp_path):
@@ -448,7 +448,7 @@ class TestCopilotSkillsMode:
             tmp_path
             / ".github"
             / "skills"
-            / "speckit-plan"
+            / "specdat-plan"
             / "SKILL.md"
         )
         stale_skill.parent.mkdir(parents=True)
@@ -465,7 +465,7 @@ class TestCopilotSkillsMode:
             tmp_path
             / ".github"
             / "agents"
-            / "speckit.plan.agent.md"
+            / "specdat.plan.agent.md"
         )
         stale_agent.parent.mkdir(parents=True)
         stale_agent.write_text("# stale command\n", encoding="utf-8")
@@ -476,7 +476,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         agents_dir = tmp_path / ".github" / "agents"
         agents_dir.mkdir(parents=True)
-        (agents_dir / "speckit.plan.agent.md").write_text(
+        (agents_dir / "specdat.plan.agent.md").write_text(
             "# plan\n", encoding="utf-8"
         )
         assert (
@@ -531,7 +531,7 @@ class TestCopilotSkillsMode:
         assert len(skill_files) > 0
         for f in skill_files:
             assert f.exists()
-            assert f.parent.name.startswith("speckit-")
+            assert f.parent.name.startswith("specdat-")
 
     def test_skills_directory_under_github_skills(self, tmp_path):
         copilot = self._make_copilot()
@@ -545,7 +545,7 @@ class TestCopilotSkillsMode:
             )
 
     def test_skills_directory_structure(self, tmp_path):
-        """Each command produces speckit-<name>/SKILL.md."""
+        """Each command produces specdat-<name>/SKILL.md."""
         copilot = self._make_copilot()
         created, _ = self._setup_skills(copilot, tmp_path)
         skill_files = [f for f in created if f.name == "SKILL.md"]
@@ -553,8 +553,8 @@ class TestCopilotSkillsMode:
         actual_commands = set()
         for f in skill_files:
             skill_dir_name = f.parent.name
-            assert skill_dir_name.startswith("speckit-")
-            actual_commands.add(skill_dir_name.removeprefix("speckit-"))
+            assert skill_dir_name.startswith("specdat-")
+            actual_commands.add(skill_dir_name.removeprefix("specdat-"))
         assert actual_commands == expected_commands
 
     # -- No companion files in skills mode --------------------------------
@@ -599,7 +599,7 @@ class TestCopilotSkillsMode:
             assert "description" in fm, f"{f} frontmatter missing 'description'"
             assert "compatibility" in fm, f"{f} frontmatter missing 'compatibility'"
             assert "metadata" in fm, f"{f} frontmatter missing 'metadata'"
-            assert fm["metadata"]["author"] == "github-spec-kit"
+            assert fm["metadata"]["author"] == "specdat"
 
     # -- Copilot-specific post-processing ---------------------------------
 
@@ -608,7 +608,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         content = (
             "---\n"
-            'name: "speckit-plan"\n'
+            'name: "specdat-plan"\n'
             'description: "Plan workflow"\n'
             "---\n"
             "\nBody content\n"
@@ -621,7 +621,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         content = (
             "---\n"
-            'name: "speckit-specify"\n'
+            'name: "specdat-specify"\n'
             'description: "Specify workflow"\n'
             "---\n"
             "\n- For each executable hook, output the following\n"
@@ -635,7 +635,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         content = (
             "---\n"
-            'name: "speckit-plan"\n'
+            'name: "specdat-plan"\n'
             'description: "Plan workflow"\n'
             "---\n"
             "\nBody content\n"
@@ -665,7 +665,7 @@ class TestCopilotSkillsMode:
         """
         copilot = self._make_copilot()
         self._setup_skills(copilot, tmp_path)
-        specify_skill = tmp_path / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+        specify_skill = tmp_path / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         content = specify_skill.read_text(encoding="utf-8")
         assert content.count("replace dots") == content.count(
             "- For each executable hook, output the following"
@@ -684,19 +684,19 @@ class TestCopilotSkillsMode:
             assert "{SCRIPT}" not in content, f"{f.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{f.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{f.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECDAT_COMMAND_*__"
 
     def test_skills_command_refs_use_hyphen(self, tmp_path):
-        """Copilot skills mode must use /speckit-<name> not /speckit.<name>."""
+        """Copilot skills mode must use /specdat-<name> not /specdat.<name>."""
         copilot = self._make_copilot()
         created, _ = self._setup_skills(copilot, tmp_path)
         skill_files = [f for f in created if f.name == "SKILL.md"]
         assert len(skill_files) > 0
         for f in skill_files:
             content = f.read_text(encoding="utf-8")
-            assert "/speckit." not in content, (
-                f"{f.name} contains dot-notation /speckit. reference; "
-                f"skills mode must use /speckit-<name>"
+            assert "/specdat." not in content, (
+                f"{f.name} contains dot-notation /specdat. reference; "
+                f"skills mode must use /specdat-<name>"
             )
 
     def test_skills_mode_invoke_separator(self):
@@ -709,9 +709,9 @@ class TestCopilotSkillsMode:
     def test_invoke_separator_for_mode_tracks_persisted_state(self):
         """Regression (review #3415): registration paths (preset/extension
         command refs) must resolve the separator from the persisted ai_skills
-        state. A Copilot skills project renders ``/speckit-<cmd>`` (hyphen),
+        state. A Copilot skills project renders ``/specdat-<cmd>`` (hyphen),
         matching ``build_command_invocation``; commands mode renders
-        ``/speckit.<cmd>`` (dot).
+        ``/specdat.<cmd>`` (dot).
         """
         copilot = self._make_copilot()
         assert copilot.invoke_separator_for_mode(True) == "-"
@@ -733,7 +733,7 @@ class TestCopilotSkillsMode:
         agent context files are owned by the opt-in agent-context extension."""
         copilot = self._make_copilot()
         self._setup_skills(copilot, tmp_path)
-        plan_file = tmp_path / ".github" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_file = tmp_path / ".github" / "skills" / "specdat-plan" / "SKILL.md"
         assert plan_file.exists()
         content = plan_file.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content
@@ -777,20 +777,20 @@ class TestCopilotSkillsMode:
     def test_build_command_invocation_skills_mode(self):
         copilot = self._make_copilot()
         copilot._skills_mode = True
-        assert copilot.build_command_invocation("speckit.plan") == "/speckit-plan"
-        assert copilot.build_command_invocation("plan") == "/speckit-plan"
-        assert copilot.build_command_invocation("plan", "my args") == "/speckit-plan my args"
+        assert copilot.build_command_invocation("specdat.plan") == "/specdat-plan"
+        assert copilot.build_command_invocation("plan") == "/specdat-plan"
+        assert copilot.build_command_invocation("plan", "my args") == "/specdat-plan my args"
 
     def test_build_command_invocation_skills_extension_command(self):
         copilot = self._make_copilot()
         copilot._skills_mode = True
-        assert copilot.build_command_invocation("speckit.git.commit") == "/speckit-git-commit"
-        assert copilot.build_command_invocation("git.commit") == "/speckit-git-commit"
+        assert copilot.build_command_invocation("specdat.git.commit") == "/specdat-git-commit"
+        assert copilot.build_command_invocation("git.commit") == "/specdat-git-commit"
 
     def test_build_command_invocation_default_mode(self):
         copilot = self._make_copilot()
-        assert copilot.build_command_invocation("plan", "my args") == "/speckit-plan my args"
-        assert copilot.build_command_invocation("plan") == "/speckit-plan"
+        assert copilot.build_command_invocation("plan", "my args") == "/specdat-plan my args"
+        assert copilot.build_command_invocation("plan") == "/specdat-plan"
 
     def test_build_command_invocation_commands_mode(self):
         copilot = self._make_copilot()
@@ -806,12 +806,12 @@ class TestCopilotSkillsMode:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text
+                assert "<!-- SPECDAT START -->" not in text
 
     # -- CLI integration test ---------------------------------------------
 
     def test_init_defaults_to_skills(self, tmp_path):
-        """specify init --integration copilot scaffolds skills by default."""
+        """specdat init --integration copilot scaffolds skills by default."""
         from typer.testing import CliRunner
         from specify_cli import app
         project = tmp_path / "copilot-skills"
@@ -828,8 +828,8 @@ class TestCopilotSkillsMode:
         assert result.exit_code == 0, f"init failed: {result.output}"
         skills_dir = project / ".github" / "skills"
         assert skills_dir.is_dir(), "Skills directory was not created"
-        plan_skill = skills_dir / "speckit-plan" / "SKILL.md"
-        assert plan_skill.exists(), "speckit-plan/SKILL.md not found"
+        plan_skill = skills_dir / "specdat-plan" / "SKILL.md"
+        assert plan_skill.exists(), "specdat-plan/SKILL.md not found"
         # Verify no default-mode artifacts
         assert not (project / ".github" / "agents").exists()
         assert not (project / ".github" / "prompts").exists()
@@ -854,12 +854,12 @@ class TestCopilotSkillsMode:
         actual = sorted(p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file() and ".git" not in p.parts)
         expected = sorted([
             # Skill files (core commands)
-            *[f".github/skills/speckit-{cmd}/SKILL.md" for cmd in self._SKILL_COMMANDS],
+            *[f".github/skills/specdat-{cmd}/SKILL.md" for cmd in self._SKILL_COMMANDS],
             # Integration metadata
             ".specify/init-options.json",
             ".specify/integration.json",
             ".specify/integrations/copilot.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             # Scripts (sh)
             ".specify/scripts/bash/check-prerequisites.sh",
@@ -877,7 +877,7 @@ class TestCopilotSkillsMode:
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
             # Bundled workflow
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ])
         assert actual == expected, (
@@ -911,7 +911,7 @@ class TestCopilotSkillsMode:
         m3 = IntegrationManifest("copilot", tmp_path / "proj3")
         copilot.setup(tmp_path / "proj3", m3)
         assert copilot._skills_mode is True
-        assert copilot.build_command_invocation("plan") == "/speckit-plan"
+        assert copilot.build_command_invocation("plan") == "/specdat-plan"
 
     # -- Auto-detection must preserve managed commands --------------------
 
@@ -920,7 +920,7 @@ class TestCopilotSkillsMode:
         copilot = self._make_copilot()
         agents_dir = tmp_path / ".github" / "agents"
         agents_dir.mkdir(parents=True)
-        (agents_dir / "speckit.plan.agent.md").write_text(
+        (agents_dir / "specdat.plan.agent.md").write_text(
             "# plan\n", encoding="utf-8"
         )
         unrelated = tmp_path / ".github" / "skills" / "introduction-to-github"
@@ -935,14 +935,14 @@ class TestCopilotSkillsMode:
             assert "--agent" in call_args, (
                 f"Expected --agent in cli_args but got: {call_args}"
             )
-            assert "speckit.plan" in call_args
+            assert "specdat.plan" in call_args
 
-    def test_dispatch_detects_speckit_skills_layout(self, tmp_path):
-        """dispatch_command() detects speckit-*/SKILL.md as skills mode."""
+    def test_dispatch_detects_specdat_skills_layout(self, tmp_path):
+        """dispatch_command() detects specdat-*/SKILL.md as skills mode."""
         copilot = self._make_copilot()
-        skill_dir = tmp_path / ".github" / "skills" / "speckit-plan"
+        skill_dir = tmp_path / ".github" / "skills" / "specdat-plan"
         skill_dir.mkdir(parents=True)
-        (skill_dir / "SKILL.md").write_text("---\nname: speckit-plan\n---\n")
+        (skill_dir / "SKILL.md").write_text("---\nname: specdat-plan\n---\n")
 
         import unittest.mock as mock
         with mock.patch("subprocess.run") as mock_run:
@@ -953,8 +953,8 @@ class TestCopilotSkillsMode:
                 f"Skills mode should not use --agent, got: {call_args}"
             )
             prompt = call_args[call_args.index("-p") + 1]
-            assert "/speckit-plan" in prompt, (
-                f"Skills mode prompt should invoke /speckit-plan, got: {prompt}"
+            assert "/specdat-plan" in prompt, (
+                f"Skills mode prompt should invoke /specdat-plan, got: {prompt}"
             )
             assert "my args" in prompt, (
                 f"Skills mode prompt should preserve user args, got: {prompt}"
@@ -963,7 +963,7 @@ class TestCopilotSkillsMode:
     # -- Next-steps display for Copilot skills mode -----------------------
 
     def test_init_skills_next_steps_show_skill_syntax(self, tmp_path):
-        """Default Copilot init shows /speckit-plan, not /speckit.plan."""
+        """Default Copilot init shows /specdat-plan, not /specdat.plan."""
         from typer.testing import CliRunner
         from specify_cli import app
         project = tmp_path / "copilot-nextsteps"
@@ -977,11 +977,11 @@ class TestCopilotSkillsMode:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code == 0, f"init failed: {result.output}"
-        # Skills mode should show /speckit-plan (hyphenated)
-        assert "/speckit-plan" in result.output, (
-            f"Expected /speckit-plan in next steps but got:\n{result.output}"
+        # Skills mode should show /specdat-plan (hyphenated)
+        assert "/specdat-plan" in result.output, (
+            f"Expected /specdat-plan in next steps but got:\n{result.output}"
         )
-        # Must NOT show the dotted /speckit.plan form
-        assert "/speckit.plan" not in result.output, (
-            f"Should not show /speckit.plan in skills mode:\n{result.output}"
+        # Must NOT show the dotted /specdat.plan form
+        assert "/specdat.plan" not in result.output, (
+            f"Should not show /specdat.plan in skills mode:\n{result.output}"
         )

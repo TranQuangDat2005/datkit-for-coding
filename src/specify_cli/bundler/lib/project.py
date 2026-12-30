@@ -1,4 +1,4 @@
-"""Spec Kit project detection and active-integration resolution."""
+"""SpecDat project detection and active-integration resolution."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -31,7 +31,7 @@ def find_project_root(start: Path | None = None) -> Path | None:
             # bundle install treats None as "init the current directory".
             if (override / ".specify").is_symlink():
                 raise BundlerError(
-                    "SPECIFY_INIT_DIR is not a safe Spec Kit project "
+                    "SPECIFY_INIT_DIR is not a safe SpecDat project "
                     f"(symlinked .specify/ directory is not allowed): {override}"
                 )
             return override
@@ -45,7 +45,7 @@ def find_project_root(start: Path | None = None) -> Path | None:
 
 
 def require_project_root(start: Path | None = None) -> Path:
-    """Return the Spec Kit project root or raise an actionable error.
+    """Return the SpecDat project root or raise an actionable error.
 
     Inherits :func:`find_project_root`'s override behavior: when *start* is
     ``None``, a set-but-invalid ``SPECIFY_INIT_DIR`` raises ``typer.Exit`` and a
@@ -55,8 +55,8 @@ def require_project_root(start: Path | None = None) -> Path:
     root = find_project_root(start)
     if root is None:
         raise BundlerError(
-            "Not a Spec Kit project (no .specify/ directory). "
-            "Run 'specify bundle init' or 'specify init' first."
+            "Not a SpecDat project (no .specify/ directory). "
+            "Run 'specdat bundle init' or 'specdat init' first."
         )
     return root
 
@@ -64,7 +64,7 @@ def require_project_root(start: Path | None = None) -> Path:
 def active_integration(project_root: Path) -> str | None:
     """Return the project's active integration id, if recorded.
 
-    Spec Kit records the chosen integration in ``.specify/integration.json``
+    SpecDat records the chosen integration in ``.specify/integration.json``
     during init. Returns None when it cannot be determined (e.g. agnostic).
     """
     marker = Path(project_root) / ".specify" / "integration.json"

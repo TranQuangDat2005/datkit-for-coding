@@ -274,18 +274,18 @@ class WorkflowCatalog:
     """Manages workflow catalog fetching, caching, and searching.
 
     Resolution order for catalog sources:
-    1. ``SPECKIT_WORKFLOW_CATALOG_URL`` env var (overrides all)
+    1. ``SPECDAT_WORKFLOW_CATALOG_URL`` env var (overrides all)
     2. Project-level ``.specify/workflow-catalogs.yml``
     3. User-level ``~/.specify/workflow-catalogs.yml``
     4. Built-in defaults (official + community)
     """
 
     DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/"
         "workflows/catalog.json"
     )
     COMMUNITY_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/"
         "workflows/catalog.community.json"
     )
     CACHE_DURATION = 3600  # 1 hour
@@ -434,7 +434,7 @@ class WorkflowCatalog:
     def get_active_catalogs(self) -> list[WorkflowCatalogEntry]:
         """Get the ordered list of active catalogs."""
         # 1. Environment variable override
-        env_url = os.environ.get("SPECKIT_WORKFLOW_CATALOG_URL", "").strip()
+        env_url = os.environ.get("SPECDAT_WORKFLOW_CATALOG_URL", "").strip()
         if env_url:
             self._validate_catalog_url(env_url)
             return [
@@ -443,7 +443,7 @@ class WorkflowCatalog:
                     name="env-override",
                     priority=1,
                     install_allowed=True,
-                    description="From SPECKIT_WORKFLOW_CATALOG_URL",
+                    description="From SPECDAT_WORKFLOW_CATALOG_URL",
                 )
             ]
 
@@ -973,18 +973,18 @@ class StepCatalog:
     """Manages step catalog fetching, caching, and searching.
 
     Resolution order for catalog sources:
-    1. ``SPECKIT_STEP_CATALOG_URL`` env var (overrides all)
+    1. ``SPECDAT_STEP_CATALOG_URL`` env var (overrides all)
     2. Project-level ``.specify/step-catalogs.yml``
     3. User-level ``~/.specify/step-catalogs.yml``
     4. Built-in defaults (official + community)
     """
 
     DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/"
         "workflows/step-catalog.json"
     )
     COMMUNITY_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/"
         "workflows/step-catalog.community.json"
     )
     CACHE_DURATION = 3600  # 1 hour
@@ -1129,7 +1129,7 @@ class StepCatalog:
     def get_active_catalogs(self) -> list[StepCatalogEntry]:
         """Get the ordered list of active step catalogs."""
         # 1. Environment variable override
-        env_url = os.environ.get("SPECKIT_STEP_CATALOG_URL", "").strip()
+        env_url = os.environ.get("SPECDAT_STEP_CATALOG_URL", "").strip()
         if env_url:
             self._validate_catalog_url(env_url)
             return [
@@ -1138,7 +1138,7 @@ class StepCatalog:
                     name="env-override",
                     priority=1,
                     install_allowed=True,
-                    description="From SPECKIT_STEP_CATALOG_URL",
+                    description="From SPECDAT_STEP_CATALOG_URL",
                 )
             ]
 

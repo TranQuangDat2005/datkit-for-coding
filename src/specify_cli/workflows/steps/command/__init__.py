@@ -1,4 +1,4 @@
-"""Command step — dispatches a Spec Kit command to an integration CLI."""
+"""Command step — dispatches a SpecDat command to an integration CLI."""
 
 from __future__ import annotations
 
@@ -11,12 +11,12 @@ from specify_cli.workflows.expressions import evaluate_expression
 
 
 class CommandStep(StepBase):
-    """Default step type — invokes a Spec Kit command via the integration CLI.
+    """Default step type — invokes a SpecDat command via the integration CLI.
 
     The command files (skills, markdown, TOML) are already installed in
     the integration's directory on disk.  This step tells the CLI to
-    execute the command by name (e.g. ``/speckit.specify`` or
-    ``/speckit-specify``) rather than reading the file contents.
+    execute the command by name (e.g. ``/specdat.specify`` or
+    ``/specdat-specify``) rather than reading the file contents.
 
     .. note::
 
@@ -166,7 +166,7 @@ class CommandStep(StepBase):
                 error=(
                     f"Cannot dispatch command {command!r}: "
                     f"integration {integration!r} CLI not found or not installed. "
-                    f"Install the CLI tool or check 'specify integration list'."
+                    f"Install the CLI tool or check 'specdat integration list'."
                 ),
             )
 
@@ -181,8 +181,8 @@ class CommandStep(StepBase):
         """Invoke *command* by name through the integration CLI.
 
         The integration's ``dispatch_command`` builds the native
-        slash-command invocation (e.g. ``/speckit.specify`` for
-        markdown agents, ``/speckit-specify`` for skills agents),
+        slash-command invocation (e.g. ``/specdat.specify`` for
+        markdown agents, ``/specdat-specify`` for skills agents),
         then executes the CLI non-interactively.
 
         Returns the dispatch result dict, or ``None`` if dispatch is

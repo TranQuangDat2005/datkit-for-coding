@@ -154,8 +154,8 @@ def test_metadata():
 '''
 
 
-def _is_spec_kit_repo_root(project_root: Path) -> bool:
-    """Return True when `project_root` looks like the Spec Kit repository root."""
+def _is_specdat_repo_root(project_root: Path) -> bool:
+    """Return True when `project_root` looks like the SpecDat repository root."""
     return all(
         (
             (project_root / "pyproject.toml").is_file(),
@@ -216,8 +216,8 @@ def scaffold_integration(
 
     integrations_root = project_root / "src" / "specify_cli" / "integrations"
     tests_root = project_root / "tests" / "integrations"
-    if not _is_spec_kit_repo_root(project_root):
-        raise ValueError("Run this command from the Spec Kit repository root.")
+    if not _is_specdat_repo_root(project_root):
+        raise ValueError("Run this command from the SpecDat repository root.")
 
     package_name = _package_name(clean_key)
     class_name = _class_name(clean_key)

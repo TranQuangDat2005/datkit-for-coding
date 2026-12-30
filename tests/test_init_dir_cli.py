@@ -27,7 +27,7 @@ runner = CliRunner()
 
 
 def _make_project(root, name):
-    """Create <root>/<name>/.specify (the minimal Spec Kit project marker)."""
+    """Create <root>/<name>/.specify (the minimal SpecDat project marker)."""
     proj = root / name
     (proj / ".specify").mkdir(parents=True)
     return proj
@@ -58,7 +58,7 @@ def _workflow_yaml(wf_id):
 
 def test_override_redirects_to_sibling_from_nonproject_cwd(tmp_path, monkeypatch):
     """A valid SPECIFY_INIT_DIR resolves the target even when cwd is not itself a
-    project — without the override this would error 'Not a Spec Kit project'."""
+    project — without the override this would error 'Not a SpecDat project'."""
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     web = _make_project(tmp_path, "web")
@@ -194,7 +194,7 @@ def test_override_without_specify_errors_no_fallback(tmp_path, monkeypatch):
 
     result = runner.invoke(app, ["workflow", "list"])
     assert result.exit_code != 0
-    assert "not a Spec Kit project" in result.output
+    assert "not a SpecDat project" in result.output
     assert "No workflows installed" not in result.output
 
 

@@ -1,4 +1,4 @@
-"""Tests for ``specify integration`` subcommand (list, install, uninstall, switch)."""
+"""Tests for ``specdat integration`` subcommand (list, install, uninstall, switch)."""
 
 import json
 import os
@@ -32,7 +32,7 @@ def test_script_help_includes_python_variant(args):
 
 
 def _init_project(tmp_path, integration="copilot", integration_options=None):
-    """Helper: init a spec-kit project with the given integration."""
+    """Helper: init a SpecDat project with the given integration."""
     project = tmp_path / "proj"
     project.mkdir()
     args = [
@@ -125,7 +125,7 @@ def _integration_list_row_cells(output: str, key: str) -> list[str]:
 
 
 class TestIntegrationList:
-    def test_list_requires_speckit_project(self, tmp_path):
+    def test_list_requires_specdat_project(self, tmp_path):
         old_cwd = os.getcwd()
         try:
             os.chdir(tmp_path)
@@ -133,7 +133,7 @@ class TestIntegrationList:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_list_shows_installed(self, tmp_path):
         project = _init_project(tmp_path, "copilot")
@@ -199,11 +199,11 @@ class TestIntegrationList:
 
 
 class TestIntegrationStatus:
-    def test_status_requires_speckit_project(self, tmp_path, monkeypatch):
+    def test_status_requires_specdat_project(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         result = runner.invoke(app, ["integration", "status"])
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_status_reports_healthy_project(self, copilot_project):
         result = _run_in_project(copilot_project, ["integration", "status"])
@@ -225,7 +225,7 @@ class TestIntegrationStatus:
         assert payload["default_integration"] == "copilot"
         assert payload["installed_integrations"] == ["copilot"]
         assert payload["recorded_installed_integrations"] == ["copilot"]
-        assert payload["manifest_checked_integrations"] == ["copilot", "speckit"]
+        assert payload["manifest_checked_integrations"] == ["copilot", "specdat"]
         assert payload["multi_install_safe"] is True
         assert payload["shared_templates_target_alignment"] == "copilot"
         assert "shared_templates_aligned_to" not in payload
@@ -316,10 +316,10 @@ class TestIntegrationStatus:
         assert payload["status"] == "warning"
         assert payload["installed_integrations"] == []
         assert payload["multi_install_safe"] is None
-        assert payload["manifest_checked_integrations"] == ["speckit"]
+        assert payload["manifest_checked_integrations"] == ["specdat"]
         assert payload["findings"][0]["code"] == "no-installed-integrations"
-        assert "speckit" in payload["manifests"]
-        assert payload["manifests"]["speckit"]["readable"] is True
+        assert "specdat" in payload["manifests"]
+        assert payload["manifests"]["specdat"]["readable"] is True
 
     def test_status_checks_shared_manifest_when_no_integrations_installed(self, copilot_project):
         state_path = copilot_project / ".specify" / "integration.json"
@@ -331,7 +331,7 @@ class TestIntegrationStatus:
             }),
             encoding="utf-8",
         )
-        (copilot_project / ".specify" / "integrations" / "speckit.manifest.json").unlink()
+        (copilot_project / ".specify" / "integrations" / "specdat.manifest.json").unlink()
 
         result = _run_in_project(copilot_project, ["integration", "status", "--json"])
 
@@ -339,7 +339,7 @@ class TestIntegrationStatus:
         payload = json.loads(result.output)
         assert payload["status"] == "error"
         assert payload["installed_integrations"] == []
-        assert payload["manifest_checked_integrations"] == ["speckit"]
+        assert payload["manifest_checked_integrations"] == ["specdat"]
         assert payload["unchecked_manifests"] == 1
         assert any(
             item["code"] == "no-installed-integrations"
@@ -347,7 +347,7 @@ class TestIntegrationStatus:
         )
         assert any(
             item["code"] == "manifest-missing"
-            and item["integration"] == "speckit"
+            and item["integration"] == "specdat"
             for item in payload["findings"]
         )
 
@@ -385,7 +385,7 @@ class TestIntegrationStatus:
         assert payload["status"] == "warning"
         assert payload["installed_integrations"] == []
         assert payload["recorded_installed_integrations"] == []
-        assert payload["manifest_checked_integrations"] == ["speckit"]
+        assert payload["manifest_checked_integrations"] == ["specdat"]
         assert payload["multi_install_safe"] is None
         assert [item["code"] for item in payload["findings"]] == [
             "installed-integrations-invalid",
@@ -407,7 +407,7 @@ class TestIntegrationStatus:
         assert payload["status"] == "warning"
         assert payload["installed_integrations"] == ["copilot"]
         assert payload["recorded_installed_integrations"] == []
-        assert payload["manifest_checked_integrations"] == ["copilot", "speckit"]
+        assert payload["manifest_checked_integrations"] == ["copilot", "specdat"]
         assert payload["multi_install_safe"] is None
         assert [item["code"] for item in payload["findings"]] == [
             "installed-integrations-invalid",
@@ -428,7 +428,7 @@ class TestIntegrationStatus:
         assert payload["default_integration"] == "codex"
         assert payload["installed_integrations"] == ["codex", "claude"]
         assert payload["recorded_installed_integrations"] == ["claude"]
-        assert payload["manifest_checked_integrations"] == ["claude", "speckit"]
+        assert payload["manifest_checked_integrations"] == ["claude", "specdat"]
         assert any(
             item["code"] == "default-integration-not-installed"
             and "Default integration 'codex' is not listed" in item["message"]
@@ -452,7 +452,7 @@ class TestIntegrationStatus:
         payload = json.loads(result.output)
         assert payload["installed_integrations"] == ["claude"]
         assert payload["recorded_installed_integrations"] == []
-        assert payload["manifest_checked_integrations"] == ["claude", "speckit"]
+        assert payload["manifest_checked_integrations"] == ["claude", "specdat"]
         assert payload["multi_install_safe"] is None
         assert payload["manifests"]["claude"]["readable"] is True
         assert any(
@@ -515,7 +515,7 @@ class TestIntegrationStatus:
 
         assert result.exit_code != 0
         assert "managed-files-missing" in result.output
-        assert "shared Spec Kit infrastructure" in result.output
+        assert "shared SpecDat infrastructure" in result.output
         assert "Missing managed files: 1" in result.output
 
     def test_status_does_not_use_exists_precheck_for_managed_files(self, tmp_path, monkeypatch):
@@ -596,7 +596,7 @@ class TestIntegrationStatus:
         payload = json.loads(result.output)
         assert payload["status"] == "warning"
         assert payload["manifests"]["copilot"]["readable"] is True
-        assert payload["manifests"]["speckit"]["readable"] is True
+        assert payload["manifests"]["specdat"]["readable"] is True
         assert any(item["code"] == "project-root-unresolved" for item in payload["findings"])
 
     def test_status_uses_lexical_manifest_paths_when_project_root_resolution_falls_back(self, tmp_path):
@@ -836,7 +836,7 @@ class TestIntegrationStatus:
         assert result.exit_code != 0
         assert "unsafe-multi-install" in result.output
         assert "Multi-install safe: no" in result.output
-        assert "specify integration switch <key>" in result.output
+        assert "specdat integration switch <key>" in result.output
 
     def test_status_treats_unknown_multi_install_as_unsafe(self, claude_project):
         from specify_cli.integrations.manifest import IntegrationManifest
@@ -898,7 +898,7 @@ class TestIntegrationStatus:
         assert result.exit_code != 0
         payload = json.loads(result.output)
         assert unsafe_key not in payload["manifests"]
-        assert payload["manifest_checked_integrations"] == ["speckit"]
+        assert payload["manifest_checked_integrations"] == ["specdat"]
         assert any(
             item["code"] == "integration-key-invalid"
             and item["integration"] == unsafe_key
@@ -1016,7 +1016,7 @@ class TestIntegrationStatus:
 
 
 class TestIntegrationInstall:
-    def test_install_requires_speckit_project(self, tmp_path):
+    def test_install_requires_specdat_project(self, tmp_path):
         old_cwd = os.getcwd()
         try:
             os.chdir(tmp_path)
@@ -1024,7 +1024,7 @@ class TestIntegrationInstall:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_install_unknown_integration(self, tmp_path):
         project = _init_project(tmp_path)
@@ -1049,10 +1049,10 @@ class TestIntegrationInstall:
         plain = strip_ansi(result.output)
         assert "already installed" in plain
         normalized = " ".join(plain.split())
-        assert "specify integration upgrade copilot" in normalized
+        assert "specdat integration upgrade copilot" in normalized
         assert "already the default integration" in normalized
         assert "No files were changed" in normalized
-        assert "specify integration uninstall copilot" not in normalized
+        assert "specdat integration uninstall copilot" not in normalized
 
     def test_install_already_installed_non_default_guides_use(self, tmp_path):
         project = _init_project(tmp_path, "claude")
@@ -1072,9 +1072,9 @@ class TestIntegrationInstall:
         output = strip_ansi(result.output)
         normalized = " ".join(output.split())
         assert "already installed" in normalized
-        assert "specify integration use codex" in normalized
-        assert "specify integration upgrade codex" in normalized
-        assert "specify integration uninstall codex" not in normalized
+        assert "specdat integration use codex" in normalized
+        assert "specdat integration upgrade codex" in normalized
+        assert "specdat integration uninstall codex" not in normalized
 
     def test_install_different_when_one_exists(self, tmp_path):
         project = _init_project(tmp_path, "copilot")
@@ -1090,7 +1090,7 @@ class TestIntegrationInstall:
         assert "Default integration: copilot" in plain
         normalized = " ".join(plain.split())
         assert "To replace the default integration" in normalized
-        assert "specify integration switch claude" in normalized
+        assert "specdat integration switch claude" in normalized
         assert "To install 'claude' alongside" in normalized
         assert "retry the same install command with --force" in normalized
 
@@ -1116,19 +1116,19 @@ class TestIntegrationInstall:
         assert data["integration_settings"]["claude"]["invoke_separator"] == "-"
         assert data["integration_settings"]["codex"]["invoke_separator"] == "-"
 
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
-        assert (project / ".agents" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
+        assert (project / ".agents" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
     def test_install_non_default_refreshes_init_options_version_only(self, tmp_path, monkeypatch):
         project = _init_project(tmp_path, "claude")
         init_options = project / ".specify" / "init-options.json"
         opts = json.loads(init_options.read_text(encoding="utf-8"))
-        opts["speckit_version"] = "0.6.1"
+        opts["specdat_version"] = "0.6.1"
         init_options.write_text(json.dumps(opts), encoding="utf-8")
 
         import specify_cli.integrations._commands as _int_cmds
 
-        monkeypatch.setattr(_int_cmds, "get_speckit_version", lambda: "0.8.11")
+        monkeypatch.setattr(_int_cmds, "get_specdat_version", lambda: "0.8.11")
 
         result = _run_in_project(project, [
             "integration", "install", "codex",
@@ -1137,14 +1137,14 @@ class TestIntegrationInstall:
 
         assert result.exit_code == 0, result.output
         updated = json.loads(init_options.read_text(encoding="utf-8"))
-        assert updated["speckit_version"] == "0.8.11"
+        assert updated["specdat_version"] == "0.8.11"
         assert updated["integration"] == "claude"
         assert updated["ai"] == "claude"
         assert "context_file" not in updated
 
     def test_install_additional_preserves_shared_manifest(self, tmp_path):
         project = _init_project(tmp_path, "claude")
-        shared_manifest = project / ".specify" / "integrations" / "speckit.manifest.json"
+        shared_manifest = project / ".specify" / "integrations" / "specdat.manifest.json"
         before = set(json.loads(shared_manifest.read_text(encoding="utf-8"))["files"])
         assert before
 
@@ -1203,7 +1203,7 @@ class TestIntegrationInstall:
         assert "multi-install safe" in plain
         normalized = " ".join(plain.split())
         assert "To replace the default integration" in normalized
-        assert "specify integration switch claude" in normalized
+        assert "specdat integration switch claude" in normalized
         assert "To install 'claude' alongside" in normalized
         assert "retry the same install command with --force" in normalized
 
@@ -1250,7 +1250,7 @@ class TestIntegrationInstall:
         assert (project / ".specify" / "integrations" / "claude.manifest.json").exists()
 
         # Claude uses skills directory (not commands)
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
     def test_install_bare_project_gets_shared_infra(self, tmp_path):
         """Installing into a bare project should create shared scripts and templates."""
@@ -1273,8 +1273,8 @@ class TestIntegrationInstall:
         assert (project / ".specify" / "templates").is_dir()
         script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
         script_content = script.read_text(encoding="utf-8")
-        assert "/speckit-specify" in script_content
-        assert "/speckit.specify" not in script_content
+        assert "/specdat-specify" in script_content
+        assert "/specdat.specify" not in script_content
 
     def test_install_dollar_skill_into_bare_project_gets_native_shared_refs(
         self, tmp_path
@@ -1291,8 +1291,8 @@ class TestIntegrationInstall:
         assert result.exit_code == 0, result.output
         plan = project / ".specify" / "templates" / "plan-template.md"
         plan_content = plan.read_text(encoding="utf-8")
-        assert "$speckit-plan" in plan_content
-        assert "/speckit-plan" not in plan_content
+        assert "$specdat-plan" in plan_content
+        assert "/specdat-plan" not in plan_content
 
     def test_install_defers_extension_commands_until_use(self, tmp_path):
         """Installing a second integration does not register enabled extensions.
@@ -1328,7 +1328,7 @@ class TestIntegrationInstall:
         assert "claude" in registered, "existing agent registration preserved"
         assert "codex" not in registered
         assert not (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
         result = _run_in_project(project, ["integration", "use", "codex"])
@@ -1339,7 +1339,7 @@ class TestIntegrationInstall:
         ]["git"]["registered_commands"]
         assert "codex" in registered, "use should register extension commands (#2886)"
         assert (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_install_does_not_register_disabled_extensions(self, tmp_path):
@@ -1364,7 +1364,7 @@ class TestIntegrationInstall:
         assert git_meta["enabled"] is False
         assert "codex" not in git_meta["registered_commands"]
         assert not (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_install_skills_mode_secondary_agent_defers_extension_artifacts(self, tmp_path):
@@ -1392,7 +1392,7 @@ class TestIntegrationInstall:
         # Precondition that makes --skills load-bearing: copilot IS in skills
         # mode, so its own core commands are scaffolded as skills.
         assert (
-            project / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         ).exists(), "precondition: copilot installed in skills mode"
 
         # The git extension is not registered for the non-active copilot agent
@@ -1402,10 +1402,10 @@ class TestIntegrationInstall:
         )["extensions"]["git"]
         assert "copilot" not in git_meta["registered_commands"]
         assert not (
-            project / ".github" / "agents" / "speckit.git.feature.agent.md"
+            project / ".github" / "agents" / "specdat.git.feature.agent.md"
         ).exists()
         assert not (
-            project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
         result = _run_in_project(project, ["integration", "use", "copilot"])
@@ -1417,12 +1417,12 @@ class TestIntegrationInstall:
         # `use` makes copilot active, so extension artifacts follow copilot's
         # skills-mode layout.
         assert "copilot" not in git_meta["registered_commands"]
-        assert "speckit-git-feature" in git_meta["registered_skills"]
+        assert "specdat-git-feature" in git_meta["registered_skills"]
         assert not (
-            project / ".github" / "agents" / "speckit.git.feature.agent.md"
+            project / ".github" / "agents" / "specdat.git.feature.agent.md"
         ).exists()
         assert (
-            project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_extension_add_registers_active_integration_only(self, tmp_path):
@@ -1454,10 +1454,10 @@ class TestIntegrationInstall:
             "non-active integration must not be registered on add (#2948)"
         )
         assert (
-            project / ".claude" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".claude" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
         assert not (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
         # Selecting the other integration rescaffolds it with the extension.
@@ -1469,7 +1469,7 @@ class TestIntegrationInstall:
         ]["git"]["registered_commands"]
         assert "codex" in registered, "use registers extensions for the new active agent"
         assert (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_extension_add_generic_active_does_not_backfill_other_agents(self, tmp_path):
@@ -1619,7 +1619,7 @@ class TestIntegrationInstall:
 
 
 class TestIntegrationUninstall:
-    def test_uninstall_requires_speckit_project(self, tmp_path):
+    def test_uninstall_requires_specdat_project(self, tmp_path):
         old_cwd = os.getcwd()
         try:
             os.chdir(tmp_path)
@@ -1627,7 +1627,7 @@ class TestIntegrationUninstall:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_uninstall_no_integration(self, tmp_path):
         project = tmp_path / "proj"
@@ -1645,7 +1645,7 @@ class TestIntegrationUninstall:
     def test_uninstall_removes_files(self, tmp_path):
         project = _init_project(tmp_path, "claude")
         # Claude uses skills directory
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
         assert (project / ".specify" / "integrations" / "claude.manifest.json").exists()
 
         old_cwd = os.getcwd()
@@ -1658,7 +1658,7 @@ class TestIntegrationUninstall:
         assert "uninstalled" in result.output
 
         # Command files removed
-        assert not (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert not (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
         # Manifest removed
         assert not (project / ".specify" / "integrations" / "claude.manifest.json").exists()
@@ -1669,7 +1669,7 @@ class TestIntegrationUninstall:
     def test_uninstall_preserves_modified_files(self, tmp_path):
         """Full lifecycle: install → modify → uninstall → modified file kept."""
         project = _init_project(tmp_path, "claude")
-        plan_file = project / ".claude" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_file = project / ".claude" / "skills" / "specdat-plan" / "SKILL.md"
         assert plan_file.exists()
 
         # Modify a file
@@ -1683,7 +1683,7 @@ class TestIntegrationUninstall:
             os.chdir(old_cwd)
         assert result.exit_code == 0
         assert "preserved" in result.output
-        assert ".claude/skills/speckit-plan/SKILL.md" in result.output
+        assert ".claude/skills/specdat-plan/SKILL.md" in result.output
 
         # Modified file kept
         assert plan_file.exists()
@@ -1731,8 +1731,8 @@ class TestIntegrationUninstall:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code == 0, result.output
-        assert not (project / ".agents" / "skills" / "speckit-plan" / "SKILL.md").exists()
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert not (project / ".agents" / "skills" / "specdat-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
         data = json.loads((project / ".specify" / "integration.json").read_text(encoding="utf-8"))
         assert data["integration"] == "claude"
@@ -1742,8 +1742,8 @@ class TestIntegrationUninstall:
         project = _init_project(tmp_path, "gemini")
         template = project / ".specify" / "templates" / "plan-template.md"
         script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
-        assert "/speckit.plan" in template.read_text(encoding="utf-8")
-        assert "/speckit.plan" in script.read_text(encoding="utf-8")
+        assert "/specdat.plan" in template.read_text(encoding="utf-8")
+        assert "/specdat.plan" in script.read_text(encoding="utf-8")
 
         old_cwd = os.getcwd()
         try:
@@ -1761,8 +1761,8 @@ class TestIntegrationUninstall:
 
         data = json.loads((project / ".specify" / "integration.json").read_text(encoding="utf-8"))
         assert data["integration"] == "claude"
-        assert "/speckit-plan" in template.read_text(encoding="utf-8")
-        assert "/speckit-plan" in script.read_text(encoding="utf-8")
+        assert "/specdat-plan" in template.read_text(encoding="utf-8")
+        assert "/specdat-plan" in script.read_text(encoding="utf-8")
 
     def test_uninstall_preserves_shared_infra(self, tmp_path):
         """Shared scripts and templates are not removed by integration uninstall."""
@@ -1840,10 +1840,10 @@ class TestIntegrationUse:
 
         # No legacy command-layout files should be regenerated for the
         # skills-mode agent.
-        assert not (project / ".github" / "agents" / "speckit.git.feature.agent.md").exists()
-        assert not (project / ".github" / "prompts" / "speckit.git.feature.prompt.md").exists()
+        assert not (project / ".github" / "agents" / "specdat.git.feature.agent.md").exists()
+        assert not (project / ".github" / "prompts" / "specdat.git.feature.prompt.md").exists()
         assert (
-            project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_use_requires_installed_integration(self, tmp_path):
@@ -1875,7 +1875,7 @@ class TestIntegrationUse:
 
         preset_src = tmp_path / "cmd-preset"
         (preset_src / "commands").mkdir(parents=True)
-        (preset_src / "commands" / "speckit.specify.md").write_text(
+        (preset_src / "commands" / "specdat.specify.md").write_text(
             "---\ndescription: Overridden specify\n---\nOverridden content\n",
             encoding="utf-8",
         )
@@ -1887,13 +1887,13 @@ class TestIntegrationUse:
                 "version": "1.0.0",
                 "description": "Test preset with a command override",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.specify",
-                        "file": "commands/speckit.specify.md",
+                        "name": "specdat.specify",
+                        "file": "commands/specdat.specify.md",
                     }
                 ]
             },
@@ -1947,7 +1947,7 @@ class TestIntegrationUse:
         def _make_preset(pack_id: str, content: str) -> Path:
             src = tmp_path / pack_id
             (src / "commands").mkdir(parents=True)
-            (src / "commands" / "speckit.specify.md").write_text(
+            (src / "commands" / "specdat.specify.md").write_text(
                 f"---\ndescription: {pack_id}\n---\n{content}\n",
                 encoding="utf-8",
             )
@@ -1959,13 +1959,13 @@ class TestIntegrationUse:
                     "version": "1.0.0",
                     "description": f"Test preset {pack_id}",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {
                     "templates": [
                         {
                             "type": "command",
-                            "name": "speckit.specify",
-                            "file": "commands/speckit.specify.md",
+                            "name": "specdat.specify",
+                            "file": "commands/specdat.specify.md",
                         }
                     ]
                 },
@@ -1989,7 +1989,7 @@ class TestIntegrationUse:
 
         # Sanity: the priority stack already picks the high-precedence
         # preset's content for the active (claude) integration.
-        claude_skill = project / ".claude" / "skills" / "speckit-specify" / "SKILL.md"
+        claude_skill = project / ".claude" / "skills" / "specdat-specify" / "SKILL.md"
         assert "HIGH PRECEDENCE CONTENT" in claude_skill.read_text(encoding="utf-8")
         assert "LOW PRECEDENCE CONTENT" not in claude_skill.read_text(encoding="utf-8")
 
@@ -1999,7 +1999,7 @@ class TestIntegrationUse:
         # After rescaffolding for the newly active codex integration, the
         # high-precedence preset must still win -- not whichever preset
         # register_enabled_presets_for_agent happened to write last.
-        codex_skill = project / ".agents" / "skills" / "speckit-specify" / "SKILL.md"
+        codex_skill = project / ".agents" / "skills" / "specdat-specify" / "SKILL.md"
         content = codex_skill.read_text(encoding="utf-8")
         assert "HIGH PRECEDENCE CONTENT" in content, (
             "highest-precedence preset must win after `use` rescaffolds "
@@ -2011,8 +2011,8 @@ class TestIntegrationUse:
         project = _init_project(tmp_path, "claude")
         template = project / ".specify" / "templates" / "plan-template.md"
         script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
-        assert "/speckit-plan" in template.read_text(encoding="utf-8")
-        assert "/speckit-plan" in script.read_text(encoding="utf-8")
+        assert "/specdat-plan" in template.read_text(encoding="utf-8")
+        assert "/specdat-plan" in script.read_text(encoding="utf-8")
 
         old_cwd = os.getcwd()
         try:
@@ -2025,22 +2025,22 @@ class TestIntegrationUse:
 
             use_gemini = runner.invoke(app, ["integration", "use", "gemini"], catch_exceptions=False)
             assert use_gemini.exit_code == 0, use_gemini.output
-            assert "/speckit.plan" in template.read_text(encoding="utf-8")
-            assert "/speckit.plan" in script.read_text(encoding="utf-8")
-            assert "/speckit-plan" not in script.read_text(encoding="utf-8")
+            assert "/specdat.plan" in template.read_text(encoding="utf-8")
+            assert "/specdat.plan" in script.read_text(encoding="utf-8")
+            assert "/specdat-plan" not in script.read_text(encoding="utf-8")
 
             use_claude = runner.invoke(app, ["integration", "use", "claude"], catch_exceptions=False)
             assert use_claude.exit_code == 0, use_claude.output
-            assert "/speckit-plan" in template.read_text(encoding="utf-8")
-            assert "/speckit-plan" in script.read_text(encoding="utf-8")
-            assert "/speckit.plan" not in script.read_text(encoding="utf-8")
+            assert "/specdat-plan" in template.read_text(encoding="utf-8")
+            assert "/specdat-plan" in script.read_text(encoding="utf-8")
+            assert "/specdat.plan" not in script.read_text(encoding="utf-8")
         finally:
             os.chdir(old_cwd)
 
     def test_use_preserves_modified_templates_unless_forced(self, tmp_path):
         project = _init_project(tmp_path, "claude")
         template = project / ".specify" / "templates" / "plan-template.md"
-        template.write_text("custom template with /speckit-plan\n", encoding="utf-8")
+        template.write_text("custom template with /specdat-plan\n", encoding="utf-8")
 
         old_cwd = os.getcwd()
         try:
@@ -2054,8 +2054,8 @@ class TestIntegrationUse:
             use_gemini = runner.invoke(app, ["integration", "use", "gemini"], catch_exceptions=False)
             assert use_gemini.exit_code == 0, use_gemini.output
             normalized = " ".join(use_gemini.output.split())
-            assert "specify integration use gemini --force" in normalized
-            assert template.read_text(encoding="utf-8") == "custom template with /speckit-plan\n"
+            assert "specdat integration use gemini --force" in normalized
+            assert template.read_text(encoding="utf-8") == "custom template with /specdat-plan\n"
 
             force_use = runner.invoke(app, [
                 "integration", "use", "gemini",
@@ -2066,7 +2066,7 @@ class TestIntegrationUse:
             os.chdir(old_cwd)
 
         updated = template.read_text(encoding="utf-8")
-        assert "/speckit.plan" in updated
+        assert "/specdat.plan" in updated
         assert "custom template" not in updated
 
     def test_use_does_not_persist_default_when_shared_infra_refresh_fails(self, tmp_path, monkeypatch):
@@ -2109,7 +2109,7 @@ class TestIntegrationUse:
 
 
 class TestIntegrationSwitch:
-    def test_switch_requires_speckit_project(self, tmp_path):
+    def test_switch_requires_specdat_project(self, tmp_path):
         old_cwd = os.getcwd()
         try:
             os.chdir(tmp_path)
@@ -2117,7 +2117,7 @@ class TestIntegrationSwitch:
         finally:
             os.chdir(old_cwd)
         assert result.exit_code != 0
-        assert "Not a Spec Kit project" in result.output
+        assert "Not a SpecDat project" in result.output
 
     def test_switch_unknown_target(self, tmp_path):
         project = _init_project(tmp_path)
@@ -2176,8 +2176,8 @@ class TestIntegrationSwitch:
         assert result.exit_code == 0, result.output
         assert "shared infrastructure refreshed" in result.output
         assert "managed shared infrastructure refreshed" not in result.output
-        assert "/speckit-plan" in template.read_text(encoding="utf-8")
-        assert "/speckit-plan" in script.read_text(encoding="utf-8")
+        assert "/specdat-plan" in template.read_text(encoding="utf-8")
+        assert "/specdat-plan" in script.read_text(encoding="utf-8")
 
     def test_switch_installed_target_rejects_integration_options(self, tmp_path):
         project = _init_project(tmp_path, "claude")
@@ -2205,9 +2205,9 @@ class TestIntegrationSwitch:
     def test_switch_between_integrations(self, tmp_path):
         project = _init_project(tmp_path, "claude")
         # Verify claude files exist (claude uses skills)
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
         shared_script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
-        assert "/speckit-specify" in shared_script.read_text(encoding="utf-8")
+        assert "/specdat-specify" in shared_script.read_text(encoding="utf-8")
 
         old_cwd = os.getcwd()
         try:
@@ -2222,14 +2222,14 @@ class TestIntegrationSwitch:
         assert "Switched to" in result.output
 
         # Old claude files removed
-        assert not (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert not (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
         # New default Copilot skills created
         assert (
-            project / ".github" / "skills" / "speckit-plan" / "SKILL.md"
+            project / ".github" / "skills" / "specdat-plan" / "SKILL.md"
         ).exists()
-        assert "/speckit-specify" in shared_script.read_text(encoding="utf-8")
-        assert "/speckit.specify" not in shared_script.read_text(encoding="utf-8")
+        assert "/specdat-specify" in shared_script.read_text(encoding="utf-8")
+        assert "/specdat.specify" not in shared_script.read_text(encoding="utf-8")
 
         # integration.json updated
         data = json.loads((project / ".specify" / "integration.json").read_text(encoding="utf-8"))
@@ -2240,7 +2240,7 @@ class TestIntegrationSwitch:
     ):
         project = _init_project(tmp_path, "claude")
         claude_skill = (
-            project / ".claude" / "skills" / "speckit-plan" / "SKILL.md"
+            project / ".claude" / "skills" / "specdat-plan" / "SKILL.md"
         )
         before_state = json.loads(
             (project / ".specify" / "integration.json").read_text(
@@ -2305,7 +2305,7 @@ class TestIntegrationSwitch:
 
         assert result.exit_code == 0, result.output
         assert (
-            project / ".github" / "agents" / "speckit.plan.agent.md"
+            project / ".github" / "agents" / "specdat.plan.agent.md"
         ).exists()
         assert not (project / ".github" / "skills").exists()
         state = json.loads(
@@ -2326,7 +2326,7 @@ class TestIntegrationSwitch:
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
         # Verify git extension skills exist for kimi
-        kimi_git_feature = project / ".kimi-code" / "skills" / "speckit-git-feature" / "SKILL.md"
+        kimi_git_feature = project / ".kimi-code" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert kimi_git_feature.exists(), "Git extension skill should exist for kimi"
 
         result = _run_in_project(project, [
@@ -2336,7 +2336,7 @@ class TestIntegrationSwitch:
         assert result.exit_code == 0, result.output
 
         # Git extension commands should exist for opencode
-        opencode_git_feature = project / ".opencode" / "commands" / "speckit.git.feature.md"
+        opencode_git_feature = project / ".opencode" / "commands" / "specdat.git.feature.md"
         assert opencode_git_feature.exists(), "Git extension command should exist for opencode"
 
         # Old kimi extension skills should be removed
@@ -2358,7 +2358,7 @@ class TestIntegrationSwitch:
         assert result.exit_code == 0, result.output
 
         # Git extension skills should exist for claude
-        claude_git_feature = project / ".claude" / "skills" / "speckit-git-feature" / "SKILL.md"
+        claude_git_feature = project / ".claude" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert claude_git_feature.exists(), "Git extension skill should exist for claude"
 
         # Old opencode extension commands should be removed
@@ -2393,7 +2393,7 @@ class TestIntegrationSwitch:
         assert result.exit_code == 0, result.output
 
         codex_git_feature = (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         )
         assert not codex_git_feature.exists()
 
@@ -2420,8 +2420,8 @@ class TestIntegrationSwitch:
         ])
         assert result.exit_code == 0, result.output
 
-        copilot_git_feature = project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
-        copilot_agent_file = project / ".github" / "agents" / "speckit.git.feature.agent.md"
+        copilot_git_feature = project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
+        copilot_agent_file = project / ".github" / "agents" / "specdat.git.feature.agent.md"
         assert copilot_git_feature.exists(), "Git extension skill should exist for Copilot skills mode"
         assert not copilot_agent_file.exists(), "Copilot skills mode should not create extension .agent.md files"
 
@@ -2435,7 +2435,7 @@ class TestIntegrationSwitch:
             (project / ".specify" / "extensions" / ".registry").read_text(encoding="utf-8")
         )
         git_meta = registry["extensions"]["git"]
-        assert "speckit-git-feature" in git_meta["registered_skills"]
+        assert "specdat-git-feature" in git_meta["registered_skills"]
         assert "copilot" not in git_meta["registered_commands"]
 
         result = _run_in_project(project, [
@@ -2444,7 +2444,7 @@ class TestIntegrationSwitch:
         ])
         assert result.exit_code == 0, result.output
 
-        opencode_git_feature = project / ".opencode" / "commands" / "speckit.git.feature.md"
+        opencode_git_feature = project / ".opencode" / "commands" / "specdat.git.feature.md"
         assert opencode_git_feature.exists(), "Git extension command should exist for opencode"
         assert not copilot_git_feature.exists(), "Old Copilot extension skill should be removed"
 
@@ -2470,7 +2470,7 @@ class TestIntegrationSwitch:
 
         preset_src = tmp_path / "switch-cleanup-preset"
         (preset_src / "commands").mkdir(parents=True)
-        (preset_src / "commands" / "speckit.specify.md").write_text(
+        (preset_src / "commands" / "specdat.specify.md").write_text(
             "---\ndescription: Custom preset command\n---\nOverridden content\n",
             encoding="utf-8",
         )
@@ -2482,13 +2482,13 @@ class TestIntegrationSwitch:
                 "version": "1.0.0",
                 "description": "Test preset with a custom command override",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.specify",
-                        "file": "commands/speckit.specify.md",
+                        "name": "specdat.specify",
+                        "file": "commands/specdat.specify.md",
                     }
                 ]
             },
@@ -2500,7 +2500,7 @@ class TestIntegrationSwitch:
         result = _run_in_project(project, ["preset", "add", "--dev", str(preset_src)])
         assert result.exit_code == 0, f"preset add failed: {result.output}"
 
-        auggie_cmd = project / ".augment" / "commands" / "speckit.specify.md"
+        auggie_cmd = project / ".augment" / "commands" / "specdat.specify.md"
         assert auggie_cmd.exists(), "sanity: preset command registered for auggie"
 
         registry_path = project / ".specify" / "presets" / ".registry"
@@ -2522,7 +2522,7 @@ class TestIntegrationSwitch:
             "extension cleanup on this same code path (#2948)"
         )
 
-        opencode_cmd = project / ".opencode" / "commands" / "speckit.specify.md"
+        opencode_cmd = project / ".opencode" / "commands" / "specdat.specify.md"
         assert opencode_cmd.exists(), "preset command should be registered for the new agent"
 
         registered = json.loads(registry_path.read_text(encoding="utf-8"))[
@@ -2542,7 +2542,7 @@ class TestIntegrationSwitch:
         result = _run_in_project(project, ["extension", "disable", "git"])
         assert result.exit_code == 0, result.output
 
-        opencode_git_feature = project / ".opencode" / "commands" / "speckit.git.feature.md"
+        opencode_git_feature = project / ".opencode" / "commands" / "specdat.git.feature.md"
         assert opencode_git_feature.exists(), "Disabled extension command remains until integration switch"
 
         result = _run_in_project(project, [
@@ -2551,7 +2551,7 @@ class TestIntegrationSwitch:
         ])
         assert result.exit_code == 0, result.output
 
-        claude_git_feature = project / ".claude" / "skills" / "speckit-git-feature" / "SKILL.md"
+        claude_git_feature = project / ".claude" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert not claude_git_feature.exists(), "Disabled extension should not be registered for new agent"
         assert not opencode_git_feature.exists(), "Old disabled extension command should be removed on switch"
 
@@ -2569,7 +2569,7 @@ class TestIntegrationSwitch:
         shared_script = project / ".specify" / "scripts" / "bash" / "setup-tasks.sh"
         assert shared_script.exists()
         shared_content = shared_script.read_text(encoding="utf-8")
-        assert "/speckit-plan" in shared_content
+        assert "/specdat-plan" in shared_content
 
         old_cwd = os.getcwd()
         try:
@@ -2585,8 +2585,8 @@ class TestIntegrationSwitch:
 
         assert shared_script.exists()
         updated = shared_script.read_text(encoding="utf-8")
-        assert "/speckit.plan" in updated
-        assert "/speckit-plan" not in updated
+        assert "/specdat.plan" in updated
+        assert "/specdat-plan" not in updated
 
     def test_switch_refreshes_stale_managed_shared_infra(self, tmp_path):
         """Regression for #2293: stale managed shared scripts get refreshed on switch."""
@@ -2594,16 +2594,16 @@ class TestIntegrationSwitch:
 
         project = _init_project(tmp_path, "claude")
         shared_script = project / ".specify" / "scripts" / "bash" / "setup-tasks.sh"
-        assert "/speckit-plan" in shared_script.read_text(encoding="utf-8")
+        assert "/specdat-plan" in shared_script.read_text(encoding="utf-8")
 
         # Simulate a stale vendored script: write truncated content as bytes
         # (write_text would translate \n→\r\n on Windows and break the hash)
-        # and update the speckit manifest hash so the stale copy is treated
-        # as "managed" (installed by spec-kit, not a user customization).
+        # and update the specdat manifest hash so the stale copy is treated
+        # as "managed" (installed by SpecDat, not a user customization).
         stale_bytes = b"#!/usr/bin/env bash\n# stale vendored copy\n"
         shared_script.write_bytes(stale_bytes)
 
-        manifest_path = project / ".specify" / "integrations" / "speckit.manifest.json"
+        manifest_path = project / ".specify" / "integrations" / "specdat.manifest.json"
         manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest_data["files"][".specify/scripts/bash/setup-tasks.sh"] = (
             hashlib.sha256(stale_bytes).hexdigest()
@@ -2625,8 +2625,8 @@ class TestIntegrationSwitch:
         # Stale managed file should be replaced by the target integration's rendered version.
         updated = shared_script.read_text(encoding="utf-8")
         assert "# stale vendored copy" not in updated
-        assert "/speckit.plan" in updated
-        assert "/speckit-plan" not in updated
+        assert "/specdat.plan" in updated
+        assert "/specdat-plan" not in updated
 
     def test_switch_preserves_user_customized_shared_infra(self, tmp_path):
         """User customizations (hash divergence from manifest) survive switch without --refresh-shared-infra."""
@@ -2657,7 +2657,7 @@ class TestIntegrationSwitch:
         """--refresh-shared-infra explicitly overwrites user customizations on switch."""
         project = _init_project(tmp_path, "claude")
         shared_script = project / ".specify" / "scripts" / "bash" / "setup-tasks.sh"
-        assert "/speckit-plan" in shared_script.read_text(encoding="utf-8")
+        assert "/specdat-plan" in shared_script.read_text(encoding="utf-8")
         rendered_bytes = shared_script.read_bytes()
 
         # User customization (hash diverges from manifest)
@@ -2679,8 +2679,8 @@ class TestIntegrationSwitch:
         # Customization is overwritten with the target integration's rendered version.
         updated = shared_script.read_text(encoding="utf-8")
         assert "# user customization" not in updated
-        assert "/speckit.plan" in updated
-        assert "/speckit-plan" not in updated
+        assert "/specdat.plan" in updated
+        assert "/specdat-plan" not in updated
 
     def test_switch_preserves_recovered_files(self, tmp_path):
         """Regression for #2918: files marked recovered in the manifest are not overwritten.
@@ -2701,7 +2701,7 @@ class TestIntegrationSwitch:
         custom_bytes = b"#!/usr/bin/env bash\n# team custom workflow\nexit 0\n"
         shared_script.write_bytes(custom_bytes)
 
-        manifest_path = project / ".specify" / "integrations" / "speckit.manifest.json"
+        manifest_path = project / ".specify" / "integrations" / "specdat.manifest.json"
         manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
         rel = ".specify/scripts/bash/setup-tasks.sh"
         manifest_data["files"][rel] = hashlib.sha256(custom_bytes).hexdigest()
@@ -2831,7 +2831,7 @@ class TestIntegrationSwitch:
         assert opts["ai"] == "codex"
 
         template = project / ".specify" / "templates" / "plan-template.md"
-        assert "$speckit-plan" in template.read_text(encoding="utf-8")
+        assert "$specdat-plan" in template.read_text(encoding="utf-8")
 
     def test_failed_switch_rescaffolds_fallback_extensions(self, tmp_path):
         """Regression (review 3624184343).
@@ -2878,7 +2878,7 @@ class TestIntegrationSwitch:
             "rollback must rescaffold extensions for the restored default"
         )
         assert (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
 
@@ -2897,16 +2897,16 @@ class TestIntegrationUpgrade:
         assert "manifest" in result.output
         assert "unreadable" in result.output
 
-    def test_upgrade_refreshes_init_options_speckit_version(self, tmp_path, monkeypatch):
+    def test_upgrade_refreshes_init_options_specdat_version(self, tmp_path, monkeypatch):
         project = _init_project(tmp_path, "claude")
         init_options = project / ".specify" / "init-options.json"
         opts = json.loads(init_options.read_text(encoding="utf-8"))
-        opts["speckit_version"] = "0.6.1"
+        opts["specdat_version"] = "0.6.1"
         init_options.write_text(json.dumps(opts), encoding="utf-8")
 
         import specify_cli.integrations._commands as _int_cmds
 
-        monkeypatch.setattr(_int_cmds, "get_speckit_version", lambda: "0.8.11")
+        monkeypatch.setattr(_int_cmds, "get_specdat_version", lambda: "0.8.11")
 
         result = _run_in_project(project, [
             "integration", "upgrade", "claude",
@@ -2915,7 +2915,7 @@ class TestIntegrationUpgrade:
 
         assert result.exit_code == 0, result.output
         updated = json.loads(init_options.read_text(encoding="utf-8"))
-        assert updated["speckit_version"] == "0.8.11"
+        assert updated["specdat_version"] == "0.8.11"
 
     def test_upgrade_non_default_refreshes_init_options_version_only(self, tmp_path, monkeypatch):
         project = _init_project(tmp_path, "gemini")
@@ -2927,12 +2927,12 @@ class TestIntegrationUpgrade:
 
         init_options = project / ".specify" / "init-options.json"
         opts = json.loads(init_options.read_text(encoding="utf-8"))
-        opts["speckit_version"] = "0.6.1"
+        opts["specdat_version"] = "0.6.1"
         init_options.write_text(json.dumps(opts), encoding="utf-8")
 
         import specify_cli.integrations._commands as _int_cmds
 
-        monkeypatch.setattr(_int_cmds, "get_speckit_version", lambda: "0.8.11")
+        monkeypatch.setattr(_int_cmds, "get_specdat_version", lambda: "0.8.11")
 
         result = _run_in_project(project, [
             "integration", "upgrade", "claude",
@@ -2942,7 +2942,7 @@ class TestIntegrationUpgrade:
 
         assert result.exit_code == 0, result.output
         updated = json.loads(init_options.read_text(encoding="utf-8"))
-        assert updated["speckit_version"] == "0.8.11"
+        assert updated["specdat_version"] == "0.8.11"
         assert updated["integration"] == "gemini"
         assert updated["ai"] == "gemini"
         assert "context_file" not in updated
@@ -2989,8 +2989,8 @@ class TestIntegrationUpgrade:
         managed_script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
         customized_script = project / ".specify" / "scripts" / "bash" / "setup-tasks.sh"
 
-        assert "/speckit.plan" in template.read_text(encoding="utf-8")
-        assert "/speckit.specify" in managed_script.read_text(encoding="utf-8")
+        assert "/specdat.plan" in template.read_text(encoding="utf-8")
+        assert "/specdat.specify" in managed_script.read_text(encoding="utf-8")
         customized_before = customized_script.read_text(encoding="utf-8") + "\n# user customization\n"
         customized_script.write_text(customized_before, encoding="utf-8")
 
@@ -3000,10 +3000,10 @@ class TestIntegrationUpgrade:
         ])
 
         assert result.exit_code == 0, result.output
-        assert "/speckit-plan" in template.read_text(encoding="utf-8")
+        assert "/specdat-plan" in template.read_text(encoding="utf-8")
         managed_content = managed_script.read_text(encoding="utf-8")
-        assert "/speckit-specify" in managed_content
-        assert "/speckit.specify" not in managed_content
+        assert "/specdat-specify" in managed_content
+        assert "/specdat.specify" not in managed_content
         assert customized_script.read_text(encoding="utf-8") == customized_before
 
     def test_upgrade_preserves_historical_copilot_commands_without_options(
@@ -3021,11 +3021,11 @@ class TestIntegrationUpgrade:
         state_path.write_text(json.dumps(state), encoding="utf-8")
 
         for path in (project / ".github" / "agents").glob(
-            "speckit.*.agent.md"
+            "specdat.*.agent.md"
         ):
             path.unlink()
         for path in (project / ".github" / "prompts").glob(
-            "speckit.*.prompt.md"
+            "specdat.*.prompt.md"
         ):
             path.unlink()
 
@@ -3036,7 +3036,7 @@ class TestIntegrationUpgrade:
 
         assert result.exit_code == 0, result.output
         assert (
-            project / ".github" / "agents" / "speckit.plan.agent.md"
+            project / ".github" / "agents" / "specdat.plan.agent.md"
         ).exists()
         assert not (project / ".github" / "skills").exists()
         init_options = json.loads(
@@ -3050,8 +3050,8 @@ class TestIntegrationUpgrade:
         project = _init_project(tmp_path, "gemini")
         template = project / ".specify" / "templates" / "plan-template.md"
         script = project / ".specify" / "scripts" / "bash" / "check-prerequisites.sh"
-        assert "/speckit.plan" in template.read_text(encoding="utf-8")
-        assert "/speckit.plan" in script.read_text(encoding="utf-8")
+        assert "/specdat.plan" in template.read_text(encoding="utf-8")
+        assert "/specdat.plan" in script.read_text(encoding="utf-8")
 
         old_cwd = os.getcwd()
         try:
@@ -3073,9 +3073,9 @@ class TestIntegrationUpgrade:
 
         data = json.loads((project / ".specify" / "integration.json").read_text(encoding="utf-8"))
         assert data["integration"] == "gemini"
-        assert "/speckit.plan" in template.read_text(encoding="utf-8")
-        assert "/speckit.plan" in script.read_text(encoding="utf-8")
-        assert "/speckit-plan" not in script.read_text(encoding="utf-8")
+        assert "/specdat.plan" in template.read_text(encoding="utf-8")
+        assert "/specdat.plan" in script.read_text(encoding="utf-8")
+        assert "/specdat-plan" not in script.read_text(encoding="utf-8")
 
     def test_upgrade_migrates_opencode_legacy_dir(self, tmp_path):
         """Upgrade moves OpenCode commands from .opencode/command/ to .opencode/commands/."""
@@ -3098,8 +3098,8 @@ class TestIntegrationUpgrade:
         manifest_data["files"] = patched_files
         manifest_path.write_text(json.dumps(manifest_data), encoding="utf-8")
 
-        old_commands = sorted(legacy.glob("speckit.*.md"))
-        assert len(old_commands) > 0, "Legacy dir should have speckit command files"
+        old_commands = sorted(legacy.glob("specdat.*.md"))
+        assert len(old_commands) > 0, "Legacy dir should have specdat command files"
 
         result = _run_in_project(project, [
             "integration", "upgrade", "opencode",
@@ -3110,18 +3110,18 @@ class TestIntegrationUpgrade:
 
         # New commands in canonical dir
         assert canonical.is_dir(), ".opencode/commands/ should exist after upgrade"
-        new_commands = sorted(canonical.glob("speckit.*.md"))
+        new_commands = sorted(canonical.glob("specdat.*.md"))
         assert len(new_commands) > 0, "Commands should exist in .opencode/commands/"
 
         # Stale files removed from legacy dir (extension-installed commands
         # like agent-context.update may still appear — only check the original
         # core command stems that should have been migrated).
         core_remaining = [
-            f for f in legacy.glob("speckit.*.md")
+            f for f in legacy.glob("specdat.*.md")
             if "agent-context" not in f.name
         ]
         assert len(core_remaining) == 0, (
-            f"Legacy .opencode/command/ should have no core speckit files after upgrade, "
+            f"Legacy .opencode/command/ should have no core specdat files after upgrade, "
             f"found: {[f.name for f in core_remaining]}"
         )
 
@@ -3130,8 +3130,8 @@ class TestIntegrationUpgrade:
         project = _init_project(tmp_path, "kilocode")
         canonical, legacy = _move_kilocode_install_to_legacy_layout(project)
 
-        old_commands = sorted(legacy.glob("speckit.*.md"))
-        assert old_commands, "Legacy dir should have speckit command files"
+        old_commands = sorted(legacy.glob("specdat.*.md"))
+        assert old_commands, "Legacy dir should have specdat command files"
 
         result = _run_in_project(project, [
             "integration", "upgrade", "kilocode",
@@ -3141,15 +3141,15 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, f"upgrade failed: {result.output}"
 
         assert canonical.is_dir(), ".kilo/commands/ should exist after upgrade"
-        new_commands = sorted(canonical.glob("speckit.*.md"))
+        new_commands = sorted(canonical.glob("specdat.*.md"))
         assert new_commands, "Commands should exist in .kilo/commands/"
 
         core_remaining = [
-            f for f in legacy.glob("speckit.*.md")
+            f for f in legacy.glob("specdat.*.md")
             if "agent-context" not in f.name
         ]
         assert core_remaining == [], (
-            "Legacy .kilocode/workflows/ should have no core speckit files "
+            "Legacy .kilocode/workflows/ should have no core specdat files "
             f"after upgrade, found: {[f.name for f in core_remaining]}"
         )
 
@@ -3170,7 +3170,7 @@ class TestIntegrationUpgrade:
         legacy_manifest_files = {}
         for path, info in manifest_data["files"].items():
             skill_path = project / path
-            command_name = skill_path.parent.name.replace("speckit-", "speckit.", 1)
+            command_name = skill_path.parent.name.replace("specdat-", "specdat.", 1)
             legacy_path = commands / f"{command_name}.md"
             legacy_path.write_bytes(skill_path.read_bytes())
             legacy_manifest_files[
@@ -3184,16 +3184,16 @@ class TestIntegrationUpgrade:
         git_metadata = registry["extensions"]["git"]
         registered_commands = git_metadata["registered_commands"]["qodercli"]
         for command_name in registered_commands:
-            skill_name = command_name.replace("speckit.", "speckit-", 1).replace(
+            skill_name = command_name.replace("specdat.", "specdat-", 1).replace(
                 ".", "-"
             )
             old_command = commands / f"{command_name}.md"
             old_command.write_bytes(
                 (skills / skill_name / "SKILL.md").read_bytes()
             )
-        missing_replacement = commands / "speckit.git.missing.md"
+        missing_replacement = commands / "specdat.git.missing.md"
         missing_replacement.write_text("# preserve until replaced\n", encoding="utf-8")
-        registered_commands.append("speckit.git.missing")
+        registered_commands.append("specdat.git.missing")
         git_metadata["registered_skills"] = []
         registry_path.write_text(json.dumps(registry), encoding="utf-8")
 
@@ -3204,7 +3204,7 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, f"upgrade failed: {result.output}"
 
         for command_name in registered_commands[:-1]:
-            skill_name = command_name.replace("speckit.", "speckit-", 1).replace(
+            skill_name = command_name.replace("specdat.", "specdat-", 1).replace(
                 ".", "-"
             )
             assert (skills / skill_name / "SKILL.md").is_file()
@@ -3220,7 +3220,7 @@ class TestIntegrationUpgrade:
         project = _init_project(tmp_path, "kilocode")
         canonical, legacy = _move_kilocode_install_to_legacy_layout(project)
 
-        preset_file = legacy / "speckit.plan.md"
+        preset_file = legacy / "specdat.plan.md"
         preset_file.write_text("# preset plan override\n", encoding="utf-8")
 
         presets_dir = project / ".specify" / "presets"
@@ -3231,7 +3231,7 @@ class TestIntegrationUpgrade:
                     "my-preset": {
                         "version": "1.0.0",
                         "enabled": True,
-                        "registered_commands": {"kilocode": ["speckit.plan"]},
+                        "registered_commands": {"kilocode": ["specdat.plan"]},
                         "registered_skills": [],
                     }
                 }
@@ -3263,7 +3263,7 @@ class TestIntegrationUpgrade:
 
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
-        assert sorted(legacy.glob("speckit.git.*.md")), (
+        assert sorted(legacy.glob("specdat.git.*.md")), (
             "legacy Kilo should render the git extension under .kilocode/workflows"
         )
         assert not canonical.exists()
@@ -3275,10 +3275,10 @@ class TestIntegrationUpgrade:
         ])
         assert result.exit_code == 0, f"upgrade failed: {result.output}"
 
-        assert sorted(canonical.glob("speckit.git.*.md")), (
+        assert sorted(canonical.glob("specdat.git.*.md")), (
             "enabled git extension commands should be recreated in .kilo/commands"
         )
-        assert not sorted(legacy.glob("speckit.git.*.md")), (
+        assert not sorted(legacy.glob("specdat.git.*.md")), (
             "legacy git extension commands should be removed after Kilo upgrade"
         )
 
@@ -3300,10 +3300,10 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "disable", "git"])
         assert result.exit_code == 0, f"extension disable failed: {result.output}"
 
-        disabled_extension_files = sorted(legacy.glob("speckit.git.*.md"))
+        disabled_extension_files = sorted(legacy.glob("specdat.git.*.md"))
         assert disabled_extension_files, "disabled extension artifact should remain pre-upgrade"
 
-        user_file = legacy / "speckit.user-owned.md"
+        user_file = legacy / "specdat.user-owned.md"
         user_file.write_text("# user-owned legacy command", encoding="utf-8")
 
         result = _run_in_project(project, [
@@ -3320,7 +3320,7 @@ class TestIntegrationUpgrade:
                 "disabled extension artifacts should be preserved during "
                 "legacy command-root reconciliation"
             )
-        assert not sorted(canonical.glob("speckit.git.*.md")), (
+        assert not sorted(canonical.glob("specdat.git.*.md")), (
             "disabled extensions must not be re-registered in the canonical dir"
         )
 
@@ -3332,7 +3332,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
-        skill = project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+        skill = project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert skill.exists(), "precondition: active copilot has the git extension skill"
 
         registry_path = project / ".specify" / "extensions" / ".registry"
@@ -3351,12 +3351,12 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, result.output
 
         canonical, legacy = _move_kilocode_install_to_legacy_layout(project)
-        legacy_git_command = legacy / "speckit.git.feature.md"
+        legacy_git_command = legacy / "specdat.git.feature.md"
         legacy_git_command.write_text("# legacy Kilo git command\n", encoding="utf-8")
         registry = json.loads(registry_path.read_text(encoding="utf-8"))
         registry["extensions"]["git"].setdefault("registered_commands", {})[
             "kilocode"
-        ] = ["speckit.git.feature"]
+        ] = ["specdat.git.feature"]
         registry_path.write_text(json.dumps(registry), encoding="utf-8")
         assert legacy_git_command.exists(), (
             "precondition: secondary Kilo has a legacy extension command file"
@@ -3370,7 +3370,7 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, result.output
 
         assert canonical.is_dir(), ".kilo/commands/ should exist after upgrade"
-        assert not sorted(canonical.glob("speckit.git.*.md")), (
+        assert not sorted(canonical.glob("specdat.git.*.md")), (
             "inactive Kilo must wait for use/switch before extension rescaffolding"
         )
         assert not legacy_git_command.exists(), (
@@ -3395,7 +3395,7 @@ class TestIntegrationUpgrade:
 
         ``integration upgrade bob --integration-options="--skills"`` migrates a
         legacy Bob 1.x install (``.bob/commands/*.md``) to the skills layout
-        (``.bob/skills/speckit-*/SKILL.md``) and stale-removes the old command
+        (``.bob/skills/specdat-*/SKILL.md``) and stale-removes the old command
         files.  Because that stale-file pass shrinks the tracked set, the
         upgrade's Phase 2 must NOT delete the freshly-saved ``bob.manifest.json``
         — otherwise the migrated project is left untracked and un-upgradeable.
@@ -3409,7 +3409,7 @@ class TestIntegrationUpgrade:
         manifest_path = (
             project / ".specify" / "integrations" / "bob.manifest.json"
         )
-        assert commands.is_dir() and sorted(commands.glob("speckit.*.md"))
+        assert commands.is_dir() and sorted(commands.glob("specdat.*.md"))
         assert not skills.exists()
         assert manifest_path.is_file()
 
@@ -3422,9 +3422,9 @@ class TestIntegrationUpgrade:
 
         # Skills layout scaffolded; legacy core command files removed.
         assert skills.is_dir(), ".bob/skills/ must exist after --skills migration"
-        assert sorted(skills.glob("speckit-*")), "expected migrated skill dirs"
+        assert sorted(skills.glob("specdat-*")), "expected migrated skill dirs"
         core_commands = [
-            f for f in commands.glob("speckit.*.md")
+            f for f in commands.glob("specdat.*.md")
             if "agent-context" not in f.name
         ] if commands.exists() else []
         assert core_commands == [], (
@@ -3473,10 +3473,10 @@ class TestIntegrationUpgrade:
             )
 
         # Legacy precondition: git renders as command files under .bob/commands.
-        assert sorted(commands.glob("speckit.git.*.md")), (
+        assert sorted(commands.glob("specdat.git.*.md")), (
             "legacy Bob should render the git extension as command files"
         )
-        assert not list(skills.glob("speckit-git-*")) if skills.exists() else True
+        assert not list(skills.glob("specdat-git-*")) if skills.exists() else True
         cmds_agents, skill_names = _git_registry()
         assert "bob" in cmds_agents and not skill_names
 
@@ -3489,10 +3489,10 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, f"--skills migration failed: {result.output}"
 
         # Old-layout git command files removed; skills recreated.
-        assert not sorted(commands.glob("speckit.git.*.md")), (
+        assert not sorted(commands.glob("specdat.git.*.md")), (
             "git extension command files must be removed after --skills migration"
         )
-        assert sorted(skills.glob("speckit-git-*")), (
+        assert sorted(skills.glob("specdat-git-*")), (
             "git extension must be recreated as skills after --skills migration"
         )
         cmds_agents, skill_names = _git_registry()
@@ -3510,10 +3510,10 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, (
             f"--legacy-commands migration failed: {result.output}"
         )
-        assert not sorted(skills.glob("speckit-git-*")), (
+        assert not sorted(skills.glob("specdat-git-*")), (
             "git extension skills must be removed after --legacy-commands migration"
         )
-        assert sorted(commands.glob("speckit.git.*.md")), (
+        assert sorted(commands.glob("specdat.git.*.md")), (
             "git extension command files must be recreated in legacy layout"
         )
         cmds_agents, skill_names = _git_registry()
@@ -3541,7 +3541,7 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
         commands = project / ".bob" / "commands"
-        assert sorted(commands.glob("speckit.git.*.md")), (
+        assert sorted(commands.glob("specdat.git.*.md")), (
             "precondition: git extension renders as legacy command files"
         )
 
@@ -3560,7 +3560,7 @@ class TestIntegrationUpgrade:
             f"upgrade is best-effort about extensions: {result.output}"
         )
 
-        assert sorted(commands.glob("speckit.git.*.md")), (
+        assert sorted(commands.glob("specdat.git.*.md")), (
             "old-layout extension artifacts must survive when their "
             "replacement could not be registered"
         )
@@ -3588,7 +3588,7 @@ class TestIntegrationUpgrade:
 
         preset_src = tmp_path / "cmd-preset"
         (preset_src / "commands").mkdir(parents=True)
-        (preset_src / "commands" / "speckit.plan.md").write_text(
+        (preset_src / "commands" / "specdat.plan.md").write_text(
             "---\ndescription: Overridden plan\n---\nOverridden plan content\n",
             encoding="utf-8",
         )
@@ -3600,13 +3600,13 @@ class TestIntegrationUpgrade:
                 "version": "1.0.0",
                 "description": "Test preset with a command override",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.plan",
-                        "file": "commands/speckit.plan.md",
+                        "name": "specdat.plan",
+                        "file": "commands/specdat.plan.md",
                     }
                 ]
             },
@@ -3619,7 +3619,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["preset", "add", "--dev", str(preset_src)])
         assert result.exit_code == 0, f"preset add failed: {result.output}"
 
-        cmd_file = commands / "speckit.plan.md"
+        cmd_file = commands / "specdat.plan.md"
         assert "Overridden plan content" in cmd_file.read_text(encoding="utf-8")
 
         installed_source = (
@@ -3628,7 +3628,7 @@ class TestIntegrationUpgrade:
             / "presets"
             / "cmd-preset"
             / "commands"
-            / "speckit.plan.md"
+            / "specdat.plan.md"
         )
         assert installed_source.exists(), "precondition: preset source was installed"
         installed_source.unlink()
@@ -3668,7 +3668,7 @@ class TestIntegrationUpgrade:
 
         preset_src = tmp_path / "cmd-preset"
         (preset_src / "commands").mkdir(parents=True)
-        (preset_src / "commands" / "speckit.plan.md").write_text(
+        (preset_src / "commands" / "specdat.plan.md").write_text(
             "---\ndescription: Overridden plan\n---\nOverridden plan content\n",
             encoding="utf-8",
         )
@@ -3680,13 +3680,13 @@ class TestIntegrationUpgrade:
                 "version": "1.0.0",
                 "description": "Test preset with a command override",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.plan",
-                        "file": "commands/speckit.plan.md",
+                        "name": "specdat.plan",
+                        "file": "commands/specdat.plan.md",
                     }
                 ]
             },
@@ -3701,7 +3701,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["preset", "disable", "cmd-preset"])
         assert result.exit_code == 0, f"preset disable failed: {result.output}"
 
-        cmd_file = commands / "speckit.plan.md"
+        cmd_file = commands / "specdat.plan.md"
         assert "Overridden plan content" in cmd_file.read_text(encoding="utf-8")
 
         result = _run_in_project(project, [
@@ -3751,7 +3751,7 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, result.output
         commands = project / ".bob" / "commands"
         skills = project / ".bob" / "skills"
-        assert sorted(commands.glob("speckit.*.md"))
+        assert sorted(commands.glob("specdat.*.md"))
 
         # Simulate a historical preset registration for the non-active bob.
         presets_dir = project / ".specify" / "presets"
@@ -3762,7 +3762,7 @@ class TestIntegrationUpgrade:
                     "my-preset": {
                         "version": "1.0.0",
                         "enabled": True,
-                        "registered_commands": {"bob": ["speckit.plan"]},
+                        "registered_commands": {"bob": ["specdat.plan"]},
                         "registered_skills": {},
                     }
                 }
@@ -3782,7 +3782,7 @@ class TestIntegrationUpgrade:
         assert "preset" in result.output.lower()
         assert "my-preset" in result.output
         assert not skills.exists(), "no skills layout must be scaffolded on rejection"
-        assert sorted(commands.glob("speckit.*.md")), (
+        assert sorted(commands.glob("specdat.*.md")), (
             "legacy command files must be left untouched on rejection"
         )
 
@@ -3811,7 +3811,7 @@ class TestIntegrationUpgrade:
         )
         commands = project / ".bob" / "commands"
         skills = project / ".bob" / "skills"
-        assert sorted(commands.glob("speckit.*.md"))
+        assert sorted(commands.glob("specdat.*.md"))
 
         # Corrupted (unparseable) registry: exists but cannot be read as JSON.
         presets_dir = project / ".specify" / "presets"
@@ -3828,7 +3828,7 @@ class TestIntegrationUpgrade:
         )
         assert "preset registry" in result.output.lower()
         assert not skills.exists(), "no skills layout may be scaffolded on rejection"
-        assert sorted(commands.glob("speckit.*.md")), (
+        assert sorted(commands.glob("specdat.*.md")), (
             "legacy command files must be untouched when failing closed"
         )
 
@@ -3865,7 +3865,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
-        skill = project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+        skill = project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert skill.exists(), "precondition: active copilot has the git extension skill"
 
         registry_path = project / ".specify" / "extensions" / ".registry"
@@ -3994,7 +3994,7 @@ class TestIntegrationUpgrade:
             "upgrade must not back-fill non-active integrations (#2948)"
         )
         assert not (
-            project / ".agents" / "skills" / "speckit-git-feature" / "SKILL.md"
+            project / ".agents" / "skills" / "specdat-git-feature" / "SKILL.md"
         ).exists()
 
     def test_upgrade_active_integration_reregisters_extensions(self, tmp_path):
@@ -4009,7 +4009,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
-        cmd_file = project / ".claude" / "skills" / "speckit-git-feature" / "SKILL.md"
+        cmd_file = project / ".claude" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert cmd_file.exists(), "precondition: extension command registered"
         cmd_file.unlink()
 
@@ -4040,7 +4040,7 @@ class TestIntegrationUpgrade:
         The fix threads ``force=True`` from ``integration_upgrade()`` down to
         ``_register_extension_skills`` so the guard is bypassed and the extension
         content is re-composed on top of the just-regenerated directory. This test
-        exercises the full ``specify integration upgrade`` command path and fails
+        exercises the full ``specdat integration upgrade`` command path and fails
         without the fix (the skill is never recreated).
         """
         project = _init_project(
@@ -4050,7 +4050,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
-        skill_dir = project / ".github" / "skills" / "speckit-git-feature"
+        skill_dir = project / ".github" / "skills" / "specdat-git-feature"
         skill_file = skill_dir / "SKILL.md"
         assert skill_file.exists(), (
             "precondition: git extension renders as a Copilot skill"
@@ -4092,7 +4092,7 @@ class TestIntegrationUpgrade:
         project = _init_project(tmp_path, "claude")
         preset_src = tmp_path / "upgrade-preset"
         (preset_src / "commands").mkdir(parents=True)
-        (preset_src / "commands" / "speckit.upgrade-check.md").write_text(
+        (preset_src / "commands" / "specdat.upgrade-check.md").write_text(
             "---\ndescription: Upgrade check\n---\nPreset upgrade body\n",
             encoding="utf-8",
         )
@@ -4104,13 +4104,13 @@ class TestIntegrationUpgrade:
                 "version": "1.0.0",
                 "description": "Upgrade preset test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.upgrade-check",
-                        "file": "commands/speckit.upgrade-check.md",
+                        "name": "specdat.upgrade-check",
+                        "file": "commands/specdat.upgrade-check.md",
                     }
                 ]
             },
@@ -4125,7 +4125,7 @@ class TestIntegrationUpgrade:
         assert result.exit_code == 0, result.output
 
         skill_dir = (
-            project / ".claude" / "skills" / "speckit-upgrade-check"
+            project / ".claude" / "skills" / "specdat-upgrade-check"
         )
         skill_file = skill_dir / "SKILL.md"
         assert "Preset upgrade body" in skill_file.read_text(encoding="utf-8")
@@ -4154,7 +4154,7 @@ class TestIntegrationUpgrade:
         result = _run_in_project(project, ["extension", "add", "git"])
         assert result.exit_code == 0, f"extension add failed: {result.output}"
 
-        skill = project / ".github" / "skills" / "speckit-git-feature" / "SKILL.md"
+        skill = project / ".github" / "skills" / "specdat-git-feature" / "SKILL.md"
         assert skill.exists(), "precondition: active copilot has the git extension skill"
 
         # Add a secondary (non-active) agent; copilot is not multi_install_safe.
@@ -4265,15 +4265,15 @@ class TestIntegrationUpgrade:
         registry.write_text(
             json.dumps({
                 "presets": {
-                    "p1": {"registered_commands": {"bob": ["speckit.plan"]}},
-                    "p2": {"registered_commands": {"codex": ["speckit.plan"]}},
-                    "p3": {"registered_skills": ["speckit-x"]},
-                    "p4": {"registered_skills": {"bob": ["speckit-y"]}},
-                    "p5": {"registered_skills": {"codex": ["speckit-z"]}},
+                    "p1": {"registered_commands": {"bob": ["specdat.plan"]}},
+                    "p2": {"registered_commands": {"codex": ["specdat.plan"]}},
+                    "p3": {"registered_skills": ["specdat-x"]},
+                    "p4": {"registered_skills": {"bob": ["specdat-y"]}},
+                    "p5": {"registered_skills": {"codex": ["specdat-z"]}},
                     "p6": {"registered_skills": {"bob": []}},
                     "p7": {
                         "enabled": False,
-                        "registered_commands": {"bob": ["speckit.tasks"]},
+                        "registered_commands": {"bob": ["specdat.tasks"]},
                     },
                 }
             }),
@@ -4314,7 +4314,7 @@ class TestIntegrationLifecycle:
             assert "installed successfully" in result.output
 
             # Claude uses skills directory
-            plan_file = project / ".claude" / "skills" / "speckit-plan" / "SKILL.md"
+            plan_file = project / ".claude" / "skills" / "specdat-plan" / "SKILL.md"
             assert plan_file.exists()
 
             # Modify one file

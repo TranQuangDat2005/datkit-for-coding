@@ -1,6 +1,6 @@
 """Tests for the managed ``.specify/.gitignore`` written by shared-infra install.
 
-The Specify CLI scaffolds a ``.specify/.gitignore`` so machine-local Spec Kit
+The SpecDat CLI scaffolds a ``.specify/.gitignore`` so machine-local SpecDat
 state (the ``feature.json`` current-feature pointer and per-machine extension
 ``local-config.yml`` overrides) stays out of version control while everything
 else under ``.specify/`` remains shareable. These tests pin that behaviour:
@@ -39,7 +39,7 @@ def test_gitignore_is_written_and_tracked(tmp_path: Path) -> None:
     assert "extensions/*/local-config.yml" in content
 
     manifest = json.loads(
-        (project / ".specify" / "integrations" / "speckit.manifest.json").read_text(
+        (project / ".specify" / "integrations" / "specdat.manifest.json").read_text(
             encoding="utf-8"
         )
     )

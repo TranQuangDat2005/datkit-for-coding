@@ -1,12 +1,12 @@
 """Kimi Code integration — skills-based agent (Moonshot AI).
 
-Kimi uses the ``.kimi-code/skills/speckit-<name>/SKILL.md`` layout with
-``/skill:speckit-<name>`` invocation syntax.
+Kimi uses the ``.kimi-code/skills/specdat-<name>/SKILL.md`` layout with
+``/skill:specdat-<name>`` invocation syntax.
 
 Legacy migration covers projects created before Kimi Code CLI moved to
 this layout and handles two distinct changes: the directory move from
 ``.kimi/`` to ``.kimi-code/``, and the dotted-to-hyphenated skill naming
-(``speckit.xxx`` → ``speckit-xxx``).
+(``specdat.xxx`` → ``specdat-xxx``).
 """
 
 from __future__ import annotations
@@ -39,20 +39,20 @@ class KimiIntegration(SkillsIntegration):
     multi_install_safe = False
 
     def build_command_invocation(self, command_name: str, args: str = "") -> str:
-        """Build Kimi's native skill invocation: ``/skill:speckit-<stem>``.
+        """Build Kimi's native skill invocation: ``/skill:specdat-<stem>``.
 
         Kimi Code CLI invokes installed skills with a ``/skill:<name>``
-        slash command (e.g. ``/skill:speckit-plan``), not the bare
-        ``/speckit-<name>`` form produced by the generic skills base
+        slash command (e.g. ``/skill:specdat-plan``), not the bare
+        ``/specdat-<name>`` form produced by the generic skills base
         class. Overriding here keeps ``dispatch_command()`` and workflow
         command steps aligned with the ``/skill:`` guidance shown at init
         time and in rendered hook invocations.
         """
         stem = command_name
-        if stem.startswith("speckit."):
-            stem = stem[len("speckit.") :]
+        if stem.startswith("specdat."):
+            stem = stem[len("specdat.") :]
 
-        invocation = "/skill:speckit-" + stem.replace(".", "-")
+        invocation = "/skill:specdat-" + stem.replace(".", "-")
         if args:
             invocation = f"{invocation} {args}"
         return invocation
@@ -76,7 +76,7 @@ class KimiIntegration(SkillsIntegration):
                 default=False,
                 help=(
                     "Migrate legacy Kimi installations: "
-                    ".kimi/skills/ → .kimi-code/skills/ and speckit.xxx → speckit-xxx"
+                    ".kimi/skills/ → .kimi-code/skills/ and specdat.xxx → specdat-xxx"
                 ),
             ),
         ]
@@ -105,7 +105,7 @@ class KimiIntegration(SkillsIntegration):
                 f"path component; refusing to install into it."
             )
 
-        # Run base setup first so new-path targets (speckit-*) exist,
+        # Run base setup first so new-path targets (specdat-*) exist,
         # then migrate/clean legacy dirs without risking user content loss.
         created = super().setup(
             project_root, manifest, parsed_options=parsed_options, **opts
@@ -139,12 +139,12 @@ class KimiIntegration(SkillsIntegration):
         old_skills_dir = project_root / ".kimi" / "skills"
         if _is_safe_legacy_dir(old_skills_dir, project_root):
             legacy_dirs = sorted(
-                [*old_skills_dir.glob("speckit-*"), *old_skills_dir.glob("speckit.*")]
+                [*old_skills_dir.glob("specdat-*"), *old_skills_dir.glob("specdat.*")]
             )
             for legacy_dir in legacy_dirs:
                 if legacy_dir.is_symlink() or not legacy_dir.is_dir():
                     continue
-                if _is_speckit_generated_skill(legacy_dir):
+                if _is_specdat_generated_skill(legacy_dir):
                     try:
                         shutil.rmtree(legacy_dir)
                         removed.append(legacy_dir)
@@ -219,7 +219,7 @@ def _migrate_legacy_kimi_skills_dir(
 ) -> tuple[int, int]:
     """Migrate skills from the legacy ``.kimi/skills/`` directory to ``.kimi-code/skills/``.
 
-    Handles both hyphenated (``speckit-xxx``) and dotted (``speckit.xxx``)
+    Handles both hyphenated (``specdat-xxx``) and dotted (``specdat.xxx``)
     legacy directory names. If a target already exists, the legacy dir is
     only removed when its ``SKILL.md`` is byte-identical and no extra user
     files are present.
@@ -233,8 +233,8 @@ def _migrate_legacy_kimi_skills_dir(
     removed_count = 0
 
     # Process hyphenated dirs first, then dotted dirs.
-    legacy_dirs = sorted(old_skills_dir.glob("speckit-*")) + sorted(
-        old_skills_dir.glob("speckit.*")
+    legacy_dirs = sorted(old_skills_dir.glob("specdat-*")) + sorted(
+        old_skills_dir.glob("specdat.*")
     )
 
     for legacy_dir in legacy_dirs:
@@ -294,23 +294,23 @@ def _migrate_legacy_kimi_skills_dir(
 
 def _legacy_to_target_name(legacy_name: str) -> str:
     """Convert a legacy skill directory name to the modern hyphenated form."""
-    if legacy_name.startswith("speckit-"):
+    if legacy_name.startswith("specdat-"):
         return legacy_name
-    if legacy_name.startswith("speckit."):
-        suffix = legacy_name[len("speckit.") :]
+    if legacy_name.startswith("specdat."):
+        suffix = legacy_name[len("specdat.") :]
         if suffix:
-            return f"speckit-{suffix.replace('.', '-')}"
+            return f"specdat-{suffix.replace('.', '-')}"
     return ""
 
 
-def _is_speckit_generated_skill(skill_dir: Path) -> bool:
-    """Return True when *skill_dir* contains a Speckit-generated SKILL.md.
+def _is_specdat_generated_skill(skill_dir: Path) -> bool:
+    """Return True when *skill_dir* contains a SpecDat-generated SKILL.md.
 
     Uses the ``metadata.author`` and ``metadata.source`` fields written by
     ``SkillsIntegration.setup()`` to avoid deleting user-authored skills.
     """
     skill_file = skill_dir / "SKILL.md"
-    # A symlinked SKILL.md is never treated as Speckit-generated, so teardown
+    # A symlinked SKILL.md is never treated as SpecDat-generated, so teardown
     # cleanup never follows it to read frontmatter from outside the project.
     if skill_file.is_symlink() or not skill_file.is_file():
         return False
@@ -328,7 +328,7 @@ def _is_speckit_generated_skill(skill_dir: Path) -> bool:
     # ``---`` *anywhere*, including one inside a value such as
     # ``description: Separate sections with ---``, which truncates the parsed
     # frontmatter and can drop the metadata block this check relies on (so a
-    # Speckit-generated skill would not be recognized on teardown).
+    # SpecDat-generated skill would not be recognized on teardown).
     lines = content.splitlines(keepends=True)
     close_idx = next(
         (i for i in range(1, len(lines)) if lines[i].rstrip() == "---"),
@@ -354,7 +354,7 @@ def _is_speckit_generated_skill(skill_dir: Path) -> bool:
     author = metadata.get("author", "")
     source = metadata.get("source", "")
     return (
-        author == "github-spec-kit"
+        author == "specdat"
         and isinstance(source, str)
         and source.startswith("templates/commands/")
     )
@@ -368,11 +368,11 @@ def _migrate_legacy_kimi_dotted_skills(skills_dir: Path) -> tuple[int, int]:
         ``_migrate_legacy_kimi_skills_dir`` directly.
 
     Delegates to ``_migrate_legacy_kimi_skills_dir`` with *skills_dir* as both
-    source and destination, so it processes every ``speckit-*`` and
-    ``speckit.*`` entry under *skills_dir*. Because the two paths are
+    source and destination, so it processes every ``specdat-*`` and
+    ``specdat.*`` entry under *skills_dir*. Because the two paths are
     identical, the same-path short-circuit there skips any directory whose
     target resolves to itself; in practice this renames dotted
-    ``speckit.xxx`` dirs to hyphenated ``speckit-xxx`` in place and never
+    ``specdat.xxx`` dirs to hyphenated ``specdat-xxx`` in place and never
     moves content outside *skills_dir*.
 
     Returns ``(migrated_count, removed_count)``.

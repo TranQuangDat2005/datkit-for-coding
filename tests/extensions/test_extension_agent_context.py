@@ -47,8 +47,8 @@ def _write_ext_config(project_root: Path, **overrides: object) -> None:
         "context_markers": overrides.get(
             "context_markers",
             {
-                "start": "<!-- SPECKIT START -->",
-                "end": "<!-- SPECKIT END -->",
+                "start": "<!-- SPECDAT START -->",
+                "end": "<!-- SPECDAT END -->",
             },
         ),
     }
@@ -82,7 +82,7 @@ class TestExtensionLayout:
         assert manifest["extension"]["author"] == "spec-kit-core"
         # Provides at least the manual update command
         commands = {c["name"] for c in manifest["provides"]["commands"]}
-        assert "speckit.agent-context.update" in commands
+        assert "specdat.agent-context.update" in commands
 
     def test_readme_exists(self):
         readme = EXT_DIR / "README.md"
@@ -98,13 +98,13 @@ class TestExtensionLayout:
         assert "context_markers" in parsed
 
     def test_command_file_exists(self):
-        cmd = EXT_DIR / "commands" / "speckit.agent-context.update.md"
+        cmd = EXT_DIR / "commands" / "specdat.agent-context.update.md"
         assert cmd.is_file()
         assert "agent-context-config.yml" in cmd.read_text(encoding="utf-8")
 
     def test_command_file_documents_context_file_constraints(self):
         text = (
-            EXT_DIR / "commands" / "speckit.agent-context.update.md"
+            EXT_DIR / "commands" / "specdat.agent-context.update.md"
         ).read_text(encoding="utf-8")
         assert "context file(s)" in text
         assert "Windows drive paths" in text
@@ -231,14 +231,14 @@ def _bundled_script_env(
     project_root: Path,
     *,
     for_bash: bool = False,
-    speckit_python: str | None = None,
+    specdat_python: str | None = None,
 ) -> dict[str, str]:
     env = os.environ.copy()
     shim_dir = _ensure_test_python_on_path(project_root)
     env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
-    env["SPECKIT_PYTHON"] = (
-        speckit_python
-        if speckit_python is not None
+    env["SPECDAT_PYTHON"] = (
+        specdat_python
+        if specdat_python is not None
         else (_bash_posix_path(Path(sys.executable)) if for_bash else sys.executable)
     )
     pythonpath = _current_pythonpath()
@@ -250,13 +250,13 @@ def _bundled_script_env(
 def _run_bash_agent_context_script(
     project_root: Path,
     *,
-    speckit_python: str | None = None,
+    specdat_python: str | None = None,
 ) -> subprocess.CompletedProcess:
     script = EXT_DIR / "scripts" / "bash" / "update-agent-context.sh"
     env = _bundled_script_env(
         project_root,
         for_bash=True,
-        speckit_python=speckit_python,
+        specdat_python=specdat_python,
     )
     if os.name == "nt":
         root = _bash_posix_path(project_root)
@@ -312,10 +312,10 @@ def _run_powershell_agent_context_script(
 def _run_powershell_agent_context_script_with_env(
     project_root: Path,
     *,
-    speckit_python: str,
+    specdat_python: str,
 ) -> subprocess.CompletedProcess:
     script = EXT_DIR / "scripts" / "powershell" / "update-agent-context.ps1"
-    env = _bundled_script_env(project_root, speckit_python=speckit_python)
+    env = _bundled_script_env(project_root, specdat_python=specdat_python)
     return subprocess.run(
         [
             POWERSHELL,
@@ -338,7 +338,7 @@ class TestBundledUpdaterPathValidation:
         env = _bundled_script_env(tmp_path)
 
         result = subprocess.run(
-            [env["SPECKIT_PYTHON"], "-c", "import yaml"],
+            [env["SPECDAT_PYTHON"], "-c", "import yaml"],
             env=env,
             capture_output=True,
             text=True,
@@ -446,7 +446,7 @@ class TestBundledUpdaterPathValidation:
         assert "specs/scope/001-feature/plan.md" in text.replace("\\", "/")
 
     @requires_bash
-    def test_bash_script_falls_back_from_invalid_speckit_python(self, tmp_path):
+    def test_bash_script_falls_back_from_invalid_specdat_python(self, tmp_path):
         project = tmp_path / "project"
         project.mkdir()
         _install_agent_context_config(
@@ -457,7 +457,7 @@ class TestBundledUpdaterPathValidation:
 
         result = _run_bash_agent_context_script(
             project,
-            speckit_python="/definitely/missing/python",
+            specdat_python="/definitely/missing/python",
         )
 
         assert result.returncode == 0, result.stderr + result.stdout
@@ -545,7 +545,7 @@ class TestBundledUpdaterPathValidation:
         assert "at specs/scope/001-feature/plan.md" in text
 
     @pytest.mark.skipif(POWERSHELL is None, reason="PowerShell not available")
-    def test_powershell_script_falls_back_from_invalid_speckit_python(self, tmp_path):
+    def test_powershell_script_falls_back_from_invalid_specdat_python(self, tmp_path):
         project = tmp_path / "project"
         project.mkdir()
         _install_agent_context_config(
@@ -556,7 +556,7 @@ class TestBundledUpdaterPathValidation:
 
         result = _run_powershell_agent_context_script_with_env(
             project,
-            speckit_python=str(project / "missing-python"),
+            specdat_python=str(project / "missing-python"),
         )
 
         assert result.returncode == 0, result.stderr + result.stdout
@@ -713,7 +713,7 @@ class TestCliDoesNotManageExtensionConfig:
 class TestExtensionSelfSeed:
     """When its own config declares no target, the bundled extension derives
     the context file from the active integration using its OWN bundled
-    agent->context-file defaults map (no Specify CLI dependency)."""
+    agent->context-file defaults map (no SpecDat CLI dependency)."""
 
     @requires_bash
     def test_bash_script_self_seeds_from_active_integration(self, tmp_path):
@@ -729,7 +729,7 @@ class TestExtensionSelfSeed:
         assert result.returncode == 0, result.stderr + result.stdout
         assert "agent-context: updated AGENTS.md" in (result.stderr + result.stdout)
         assert (project / "AGENTS.md").exists()
-        assert "<!-- SPECKIT START -->" in (
+        assert "<!-- SPECDAT START -->" in (
             project / "AGENTS.md"
         ).read_text(encoding="utf-8")
 
@@ -819,7 +819,7 @@ class TestMdcFrontmatter:
         assert result.returncode == 0, result.stderr + result.stdout
         text = (project / _MDC_CONTEXT_FILE).read_text(encoding="utf-8")
         assert text.startswith("---\nalwaysApply: true\n---\n")
-        assert "<!-- SPECKIT START -->" in text
+        assert "<!-- SPECDAT START -->" in text
 
     @requires_bash
     def test_bash_script_mdc_frontmatter_is_idempotent(self, tmp_path):
@@ -866,7 +866,7 @@ class TestMdcFrontmatter:
         assert result.returncode == 0, result.stderr + result.stdout
         text = (project / "AGENTS.md").read_text(encoding="utf-8")
         assert "alwaysApply" not in text
-        assert text.startswith("<!-- SPECKIT START -->")
+        assert text.startswith("<!-- SPECDAT START -->")
 
     @pytest.mark.skipif(POWERSHELL is None, reason="PowerShell not available")
     def test_powershell_script_prepends_mdc_frontmatter(self, tmp_path):
@@ -879,7 +879,7 @@ class TestMdcFrontmatter:
         assert result.returncode == 0, result.stderr + result.stdout
         text = (project / _MDC_CONTEXT_FILE).read_text(encoding="utf-8")
         assert text.startswith("---\nalwaysApply: true\n---\n")
-        assert "<!-- SPECKIT START -->" in text
+        assert "<!-- SPECDAT START -->" in text
 
     @pytest.mark.skipif(POWERSHELL is None, reason="PowerShell not available")
     def test_powershell_script_repairs_existing_mdc_frontmatter(self, tmp_path):
@@ -913,15 +913,15 @@ class TestMdcFrontmatter:
         assert result.returncode == 0, result.stderr + result.stdout
         text = (project / "AGENTS.md").read_text(encoding="utf-8")
         assert "alwaysApply" not in text
-        assert text.startswith("<!-- SPECKIT START -->")
+        assert text.startswith("<!-- SPECDAT START -->")
 
 
 _LEGACY_CONTEXT = (
     "# CLAUDE.md\n\n"
     "Some user notes.\n\n"
-    "<!-- SPECKIT START -->\n"
-    "Legacy managed section written by an older Spec Kit version.\n"
-    "<!-- SPECKIT END -->\n\n"
+    "<!-- SPECDAT START -->\n"
+    "Legacy managed section written by an older SpecDat version.\n"
+    "<!-- SPECDAT END -->\n\n"
     "More user notes.\n"
 )
 

@@ -1,6 +1,6 @@
 """Validator: structural + reference validation for a bundle manifest.
 
-``specify bundle validate`` reports whether a manifest is well-formed and all
+``specdat bundle validate`` reports whether a manifest is well-formed and all
 component references are resolvable. Structural checks come from the manifest
 model; reference resolution is optional (requires a resolver callback) so the
 command can run fully offline against pinned/local references.
@@ -40,12 +40,12 @@ def validate_manifest(
 
     report.errors.extend(manifest.structural_errors())
 
-    if manifest.requires.speckit_version:
+    if manifest.requires.specdat_version:
         try:
-            parse_constraint(manifest.requires.speckit_version)
+            parse_constraint(manifest.requires.specdat_version)
         except BundlerError as exc:
             report.errors.append(
-                f"requires.speckit_version '{manifest.requires.speckit_version}' "
+                f"requires.specdat_version '{manifest.requires.specdat_version}' "
                 f"is not a valid constraint: {exc}"
             )
 

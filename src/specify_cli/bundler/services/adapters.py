@@ -6,7 +6,7 @@ These wire the bundler's injectable seams to the real environment:
   built-in catalogs and local/pinned file URLs without network, and falls back
   to a timeout-bounded HTTP GET only for ``http(s)://`` sources.
 * :class:`DefaultPrimitiveInstaller` dispatches component install/remove to the
-  existing Spec Kit primitive machinery in-process.
+  existing SpecDat primitive machinery in-process.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from ..models.catalog import CatalogSource
 from ..models.manifest import ComponentRef
 
 COMMUNITY_CATALOG_URL = (
-    "https://raw.githubusercontent.com/github/spec-kit/main/"
+    "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/"
     "bundles/catalog.community.json"
 )
 

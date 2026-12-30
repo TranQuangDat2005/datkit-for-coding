@@ -23,11 +23,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 EXT_DIR = PROJECT_ROOT / "extensions" / "assess"
 
 EXPECTED_COMMANDS = {
-    "speckit.assess.intake",
-    "speckit.assess.research",
-    "speckit.assess.define",
-    "speckit.assess.shape",
-    "speckit.assess.decide",
+    "specdat.assess.intake",
+    "specdat.assess.research",
+    "specdat.assess.define",
+    "specdat.assess.shape",
+    "specdat.assess.decide",
 }
 
 
@@ -52,7 +52,7 @@ class TestExtensionLayout:
         """assess is a standalone pipeline: it must not register lifecycle
         hooks (e.g. before_specify). Discovery and specification stay
         separate processes; the only coupling is the forward decide ->
-        /speckit.specify handoff described in the commands."""
+        /specdat.specify handoff described in the commands."""
         manifest = yaml.safe_load(
             (EXT_DIR / "extension.yml").read_text(encoding="utf-8")
         )

@@ -6,8 +6,8 @@ AI agent framework by Nous Research.  It stores skills in
 
 Usage::
 
-    specify init my-project --integration hermes
-    specify init --here --integration hermes
+    specdat init my-project --integration hermes
+    specdat init --here --integration hermes
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ class HermesIntegration(SkillsIntegration):
     Hermes discovers them globally.  A project-local marker directory
     (``.hermes/skills/`` empty) is created so extension commands (e.g.
     git) can detect Hermes as an active integration.  Uninstall removes
-    both the marker and all global ``speckit-*`` skills, matching the
+    both the marker and all global ``specdat-*`` skills, matching the
     standard integration teardown behaviour.
     """
 
@@ -83,7 +83,7 @@ class HermesIntegration(SkillsIntegration):
         """Install command templates as global Hermes skills.
 
         Writes each skill directly to
-        ``~/.hermes/skills/speckit-<name>/SKILL.md`` where Hermes
+        ``~/.hermes/skills/specdat-<name>/SKILL.md`` where Hermes
         discovers them at runtime.  No project-local SKILL.md copies are
         created — the global directory is the single source of truth.
         A project-local marker (``.hermes/skills/`` empty) is created
@@ -119,7 +119,7 @@ class HermesIntegration(SkillsIntegration):
 
             # Derive the skill name from the template stem
             command_name = src_file.stem  # e.g. "plan"
-            skill_name = f"speckit-{command_name.replace('.', '-')}"
+            skill_name = f"specdat-{command_name.replace('.', '-')}"
 
             # Parse frontmatter for description. Locate the closing ``---`` on
             # its own line rather than with ``raw.split("---", 2)`` — a bare
@@ -181,7 +181,7 @@ class HermesIntegration(SkillsIntegration):
             # Select description
             description = frontmatter.get("description", "")
             if not description:
-                description = f"Spec Kit: {command_name} workflow"
+                description = f"SpecDat: {command_name} workflow"
 
             # Build SKILL.md with manually formatted frontmatter. yaml_quote
             # escapes newlines and control characters that a plain quoted
@@ -191,9 +191,9 @@ class HermesIntegration(SkillsIntegration):
                 f"name: {yaml_quote(skill_name)}\n"
                 f"description: {yaml_quote(description)}\n"
                 f"compatibility: "
-                f"{yaml_quote('Requires spec-kit project structure with .specify/ directory')}\n"
+                f"{yaml_quote('Requires SpecDat project structure with .specify/ directory')}\n"
                 f"metadata:\n"
-                f"  author: {yaml_quote('github-spec-kit')}\n"
+                f"  author: {yaml_quote('specdat')}\n"
                 f"  source: {yaml_quote('templates/commands/' + src_file.name)}\n"
                 f"---\n"
                 f"{processed_body}"
@@ -201,7 +201,7 @@ class HermesIntegration(SkillsIntegration):
 
             skill_content = self.post_process_skill_content(skill_content)
 
-            # Write directly to global ~/.hermes/skills/speckit-<name>/SKILL.md
+            # Write directly to global ~/.hermes/skills/specdat-<name>/SKILL.md
             skill_dir = global_skills_dir / skill_name
             skill_dir.mkdir(parents=True, exist_ok=True)
             skill_file = skill_dir / "SKILL.md"
@@ -230,11 +230,11 @@ class HermesIntegration(SkillsIntegration):
 
         Removes the project-local marker directory (if empty), delegates to
         ``manifest.uninstall()`` for project-local tracked files, and
-        removes all ``speckit-*`` skills under ``~/.hermes/skills/``.
+        removes all ``specdat-*`` skills under ``~/.hermes/skills/``.
 
         Global skills are always removed on teardown — this matches the
         standard integration behaviour where all files created by the
-        integration are removed on ``specify integration uninstall``.
+        integration are removed on ``specdat integration uninstall``.
         """
 
         # Delegate to manifest for project-local tracked files (scripts,
@@ -249,13 +249,13 @@ class HermesIntegration(SkillsIntegration):
             if hermes_dir.is_dir() and not any(hermes_dir.iterdir()):
                 hermes_dir.rmdir()
 
-        # Remove all global Hermes skills for speckit — these are always
+        # Remove all global Hermes skills for specdat — these are always
         # removed on uninstall regardless of the force flag, matching the
         # standard behaviour where all integration files are cleaned up.
         global_skills_dir = self._hermes_home_skills_dir()
         if global_skills_dir.is_dir():
             for skill_dir in sorted(global_skills_dir.iterdir()):
-                if skill_dir.is_dir() and skill_dir.name.startswith("speckit-"):
+                if skill_dir.is_dir() and skill_dir.name.startswith("specdat-"):
                     try:
                         rmtree(skill_dir)
                         removed.append(skill_dir)
@@ -281,8 +281,8 @@ class HermesIntegration(SkillsIntegration):
         """
         args = [self._resolve_executable(), "chat", "-Q"]
 
-        # Operator-supplied SPECKIT_INTEGRATION_HERMES_EXTRA_ARGS go here —
-        # after the base command but before Spec Kit's canonical -m/--json/-s/-q
+        # Operator-supplied SPECDAT_INTEGRATION_HERMES_EXTRA_ARGS go here —
+        # after the base command but before SpecDat's canonical -m/--json/-s/-q
         # flags — so they can't displace or clobber them (mirrors opencode).
         self._apply_extra_args_env_var(args)
 

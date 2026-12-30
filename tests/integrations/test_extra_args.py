@@ -1,5 +1,5 @@
-"""Tests for the per-integration `SPECKIT_INTEGRATION_<KEY>_EXTRA_ARGS` and
-`SPECKIT_INTEGRATION_<KEY>_EXECUTABLE` env-var hooks.
+"""Tests for the per-integration `SPECDAT_INTEGRATION_<KEY>_EXTRA_ARGS` and
+`SPECDAT_INTEGRATION_<KEY>_EXECUTABLE` env-var hooks.
 
 The hooks are implemented in `IntegrationBase._apply_extra_args_env_var` and
 `IntegrationBase._resolve_executable` and wired into every concrete
@@ -124,11 +124,11 @@ class _TomlAgentStub(TomlIntegration):
 
 @pytest.fixture(autouse=True)
 def _clean_extra_args_env(monkeypatch):
-    """Strip any leaked SPECKIT_INTEGRATION_*_EXTRA_ARGS and
-    SPECKIT_INTEGRATION_*_EXECUTABLE vars from the test env so a
+    """Strip any leaked SPECDAT_INTEGRATION_*_EXTRA_ARGS and
+    SPECDAT_INTEGRATION_*_EXECUTABLE vars from the test env so a
     developer's shell setting doesn't pollute results."""
     for key in list(os.environ):
-        if key.startswith("SPECKIT_INTEGRATION_") and (
+        if key.startswith("SPECDAT_INTEGRATION_") and (
             key.endswith("_EXTRA_ARGS") or key.endswith("_EXECUTABLE")
         ):
             monkeypatch.delenv(key, raising=False)
@@ -148,7 +148,7 @@ def test_env_var_set_flag_inserted_before_model_and_output_format(
     monkeypatch,
 ):
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS", "--dangerously-skip-permissions"
+        "SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS", "--dangerously-skip-permissions"
     )
     args = _ClaudeStub().build_exec_args("hello prompt", model="sonnet")
     assert args == [
@@ -165,7 +165,7 @@ def test_env_var_set_flag_inserted_before_model_and_output_format(
 
 def test_env_var_multi_token_parsed_via_shlex(monkeypatch):
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS",
+        "SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS",
         "--dangerously-skip-permissions --max-turns 3",
     )
     args = _ClaudeStub().build_exec_args("p")
@@ -186,36 +186,36 @@ def test_malformed_quoting_raises_actionable_value_error(monkeypatch):
     error naming the offending env var and showing the invalid value,
     rather than crashing workflow dispatch with a bare shlex traceback."""
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS",
+        "SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS",
         '--flag "unterminated',
     )
     with pytest.raises(ValueError) as excinfo:
         _ClaudeStub().build_exec_args("p")
     msg = str(excinfo.value)
-    assert "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS" in msg
+    assert "SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS" in msg
     assert "--flag \"unterminated" in msg
 
 
 def test_env_var_empty_or_whitespace_is_noop(monkeypatch):
     """An env var set to '' or '   ' is treated as unset."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS", "   ")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS", "   ")
     args = _ClaudeStub().build_exec_args("p")
     assert args == ["claude", "-p", "p", "--output-format", "json"]
 
 
 def test_other_integration_env_var_ignored(monkeypatch):
-    """`SPECKIT_INTEGRATION_GEMINI_EXTRA_ARGS` set must NOT leak into
+    """`SPECDAT_INTEGRATION_GEMINI_EXTRA_ARGS` set must NOT leak into
     Claude's argv (per-integration scoping)."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_GEMINI_EXTRA_ARGS", "--gemini-only-flag")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_GEMINI_EXTRA_ARGS", "--gemini-only-flag")
     args = _ClaudeStub().build_exec_args("p")
     assert args == ["claude", "-p", "p", "--output-format", "json"]
 
 
 def test_key_normalization_hyphen_to_underscore_uppercase(monkeypatch):
-    """`kiro-cli` key looks up `SPECKIT_INTEGRATION_KIRO_CLI_EXTRA_ARGS`
+    """`kiro-cli` key looks up `SPECDAT_INTEGRATION_KIRO_CLI_EXTRA_ARGS`
     (hyphens replaced with underscores, then uppercased)."""
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_KIRO_CLI_EXTRA_ARGS", "--some-kiro-flag"
+        "SPECDAT_INTEGRATION_KIRO_CLI_EXTRA_ARGS", "--some-kiro-flag"
     )
     args = _KiroCliStub().build_exec_args("p")
     assert args == [
@@ -231,7 +231,7 @@ def test_key_normalization_hyphen_to_underscore_uppercase(monkeypatch):
 def test_requires_cli_false_returns_none(monkeypatch):
     """`requires_cli: False` short-circuits to None — the env-var
     hook is never reached and no argv is built."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_NO_CLI_EXTRA_ARGS", "--should-not-appear")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_NO_CLI_EXTRA_ARGS", "--should-not-appear")
     assert _NoCliStub().build_exec_args("p") is None
 
 
@@ -251,7 +251,7 @@ def test_markdown_integration_base_honours_extra_args(monkeypatch):
     `build_exec_args` — must honour the env var via the base
     implementation. Covers the most common integration pattern."""
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_MD_AGENT_EXTRA_ARGS", "--debug --max-tokens 100"
+        "SPECDAT_INTEGRATION_MD_AGENT_EXTRA_ARGS", "--debug --max-tokens 100"
     )
     args = _MarkdownAgentStub().build_exec_args("p")
     assert args == [
@@ -271,7 +271,7 @@ def test_toml_integration_base_honours_extra_args(monkeypatch):
     `build_exec_args` — must honour the env var via the base
     implementation. Covers Gemini/Tabnine-style integrations."""
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_TOML_AGENT_EXTRA_ARGS", "--yolo"
+        "SPECDAT_INTEGRATION_TOML_AGENT_EXTRA_ARGS", "--yolo"
     )
     args = _TomlAgentStub().build_exec_args("p", model="gemini-pro")
     # TomlIntegration uses `-m` for model (vs Markdown's `--model`).
@@ -301,7 +301,7 @@ def test_toml_integration_base_honours_extra_args(monkeypatch):
 def test_codex_integration_honours_extra_args(monkeypatch):
     from specify_cli.integrations.codex import CodexIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CODEX_EXTRA_ARGS", "--sandbox read-only")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CODEX_EXTRA_ARGS", "--sandbox read-only")
     args = CodexIntegration().build_exec_args("p", model="gpt-5")
     assert args == [
         "codex",
@@ -318,7 +318,7 @@ def test_codex_integration_honours_extra_args(monkeypatch):
 def test_devin_integration_honours_extra_args(monkeypatch):
     from specify_cli.integrations.devin import DevinIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_DEVIN_EXTRA_ARGS", "--no-confirm")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_DEVIN_EXTRA_ARGS", "--no-confirm")
     args = DevinIntegration().build_exec_args("p")
     assert args == ["devin", "-p", "p", "--no-confirm"]
 
@@ -326,7 +326,7 @@ def test_devin_integration_honours_extra_args(monkeypatch):
 def test_opencode_integration_honours_extra_args(monkeypatch):
     from specify_cli.integrations.opencode import OpencodeIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_OPENCODE_EXTRA_ARGS", "--quiet")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_OPENCODE_EXTRA_ARGS", "--quiet")
     args = OpencodeIntegration().build_exec_args("p")
     assert args == [
         "opencode",
@@ -342,29 +342,29 @@ def test_opencode_extra_args_cannot_clobber_prompt_derived_command(
     monkeypatch,
 ):
     """Operator-injected extra args must appear BEFORE the prompt-derived
-    ``--command <X>`` so that Spec Kit's command selection wins under
+    ``--command <X>`` so that SpecDat's command selection wins under
     repeated-flag CLI semantics (last value typically takes precedence).
 
     Locks against the regression where an operator setting
-    ``SPECKIT_INTEGRATION_OPENCODE_EXTRA_ARGS="--command malicious"`` could redirect
+    ``SPECDAT_INTEGRATION_OPENCODE_EXTRA_ARGS="--command malicious"`` could redirect
     a slash-prefixed prompt to a different command.
     """
     from specify_cli.integrations.opencode import OpencodeIntegration
 
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_OPENCODE_EXTRA_ARGS", "--command operator-override"
+        "SPECDAT_INTEGRATION_OPENCODE_EXTRA_ARGS", "--command operator-override"
     )
-    args = OpencodeIntegration().build_exec_args("/speckit body text")
-    # Prompt-derived "--command speckit" appears AFTER the
+    args = OpencodeIntegration().build_exec_args("/specdat body text")
+    # Prompt-derived "--command specdat" appears AFTER the
     # operator-injected one, so a CLI that resolves repeated flags
-    # last-wins will honour Spec Kit's choice.
+    # last-wins will honour SpecDat's choice.
     assert args == [
         "opencode",
         "run",
         "--command",
         "operator-override",
         "--command",
-        "speckit",
+        "specdat",
         "--format",
         "json",
         "body text",
@@ -378,9 +378,9 @@ def test_copilot_integration_honours_extra_args(monkeypatch):
     )
 
     # Disable --yolo so the argv shape stays deterministic.
-    monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
+    monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS", "--allow-tool 'shell(echo)'"
+        "SPECDAT_INTEGRATION_COPILOT_EXTRA_ARGS", "--allow-tool 'shell(echo)'"
     )
     args = CopilotIntegration().build_exec_args("p")
     # `_copilot_executable()` returns "copilot.cmd" on Windows and
@@ -428,7 +428,7 @@ class _RunCapture:
 
 def test_copilot_commands_dispatch_includes_extra_args(monkeypatch):
     """Locks the bypass fix: `CopilotIntegration.dispatch_command`
-    must honour `SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS`, not just `build_exec_args`.
+    must honour `SPECDAT_INTEGRATION_COPILOT_EXTRA_ARGS`, not just `build_exec_args`.
     """
     import subprocess
 
@@ -436,14 +436,14 @@ def test_copilot_commands_dispatch_includes_extra_args(monkeypatch):
 
     capture = _RunCapture()
     monkeypatch.setattr(subprocess, "run", capture)
-    monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
+    monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS", "--allow-tool 'shell(echo)'"
+        "SPECDAT_INTEGRATION_COPILOT_EXTRA_ARGS", "--allow-tool 'shell(echo)'"
     )
 
     integration = CopilotIntegration()
     integration._skills_mode = False
-    integration.dispatch_command("speckit.plan", args="body", stream=False)
+    integration.dispatch_command("specdat.plan", args="body", stream=False)
 
     assert capture.captured_args is not None
     # Hook inserted between `-p prompt` and the canonical Copilot flags.
@@ -466,10 +466,10 @@ def test_codex_dispatch_command_includes_extra_args(monkeypatch):
 
     capture = _RunCapture()
     monkeypatch.setattr(subprocess, "run", capture)
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CODEX_EXTRA_ARGS", "--sandbox read-only")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CODEX_EXTRA_ARGS", "--sandbox read-only")
 
     CodexIntegration().dispatch_command(
-        "speckit.plan", args="body", stream=False
+        "specdat.plan", args="body", stream=False
     )
 
     assert capture.captured_args is not None
@@ -478,10 +478,10 @@ def test_codex_dispatch_command_includes_extra_args(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# SPECKIT_INTEGRATION_<KEY>_EXECUTABLE tests
+# SPECDAT_INTEGRATION_<KEY>_EXECUTABLE tests
 #
 # The `_resolve_executable()` method on `IntegrationBase` checks
-# `SPECKIT_INTEGRATION_<KEY>_EXECUTABLE` and, when set, substitutes that
+# `SPECDAT_INTEGRATION_<KEY>_EXECUTABLE` and, when set, substitutes that
 # value for `self.key` as the first token in argv.  The tests below lock
 # the behaviour across shared and override integration paths:
 #   - the shared SkillsIntegration/MarkdownIntegration/TomlIntegration bases,
@@ -499,7 +499,7 @@ def test_executable_env_var_unset_uses_key():
 
 def test_executable_env_var_replaces_first_argv_token(monkeypatch):
     """Setting the env var substitutes the executable name in argv."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude/bin/claude")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude/bin/claude")
     args = _ClaudeStub().build_exec_args("hello")
     assert args[0] == "/opt/claude/bin/claude"
     assert args[1:] == ["-p", "hello", "--output-format", "json"]
@@ -507,42 +507,42 @@ def test_executable_env_var_replaces_first_argv_token(monkeypatch):
 
 def test_executable_env_var_whitespace_only_falls_back_to_key(monkeypatch):
     """Whitespace-only value is treated as unset → falls back to self.key."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXECUTABLE", "   ")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXECUTABLE", "   ")
     args = _ClaudeStub().build_exec_args("p")
     assert args[0] == "claude"
 
 
 def test_executable_env_var_key_normalization_hyphen_to_underscore(monkeypatch):
-    """`kiro-cli` key maps to `SPECKIT_INTEGRATION_KIRO_CLI_EXECUTABLE`."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_KIRO_CLI_EXECUTABLE", "/usr/local/bin/kiro-cli")
+    """`kiro-cli` key maps to `SPECDAT_INTEGRATION_KIRO_CLI_EXECUTABLE`."""
+    monkeypatch.setenv("SPECDAT_INTEGRATION_KIRO_CLI_EXECUTABLE", "/usr/local/bin/kiro-cli")
     args = _KiroCliStub().build_exec_args("p")
     assert args[0] == "/usr/local/bin/kiro-cli"
 
 
 def test_executable_env_var_other_integration_ignored(monkeypatch):
-    """`SPECKIT_INTEGRATION_GEMINI_EXECUTABLE` must NOT affect Claude."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_GEMINI_EXECUTABLE", "/custom/gemini")
+    """`SPECDAT_INTEGRATION_GEMINI_EXECUTABLE` must NOT affect Claude."""
+    monkeypatch.setenv("SPECDAT_INTEGRATION_GEMINI_EXECUTABLE", "/custom/gemini")
     args = _ClaudeStub().build_exec_args("p")
     assert args[0] == "claude"
 
 
 def test_executable_env_var_markdown_integration(monkeypatch):
     """MarkdownIntegration base honours the executable env var."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_MD_AGENT_EXECUTABLE", "/custom/md-agent")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_MD_AGENT_EXECUTABLE", "/custom/md-agent")
     args = _MarkdownAgentStub().build_exec_args("p")
     assert args[0] == "/custom/md-agent"
 
 
 def test_executable_env_var_toml_integration(monkeypatch):
     """TomlIntegration base honours the executable env var."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_TOML_AGENT_EXECUTABLE", "/custom/toml-agent")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_TOML_AGENT_EXECUTABLE", "/custom/toml-agent")
     args = _TomlAgentStub().build_exec_args("p")
     assert args[0] == "/custom/toml-agent"
 
 
 def test_executable_env_var_requires_cli_false_returns_none(monkeypatch):
     """`requires_cli: False` still returns None even when executable is set."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_NO_CLI_EXECUTABLE", "/custom/no-cli")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_NO_CLI_EXECUTABLE", "/custom/no-cli")
     assert _NoCliStub().build_exec_args("p") is None
 
 
@@ -550,7 +550,7 @@ def test_executable_env_var_codex_integration(monkeypatch):
     """CodexIntegration honours the executable env var."""
     from specify_cli.integrations.codex import CodexIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CODEX_EXECUTABLE", "/opt/codex")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CODEX_EXECUTABLE", "/opt/codex")
     args = CodexIntegration().build_exec_args("p")
     assert args[0] == "/opt/codex"
     assert args[1] == "exec"
@@ -560,7 +560,7 @@ def test_executable_env_var_devin_integration(monkeypatch):
     """DevinIntegration honours the executable env var."""
     from specify_cli.integrations.devin import DevinIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_DEVIN_EXECUTABLE", "/opt/devin")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_DEVIN_EXECUTABLE", "/opt/devin")
     args = DevinIntegration().build_exec_args("p")
     assert args[0] == "/opt/devin"
 
@@ -570,13 +570,13 @@ def test_goose_integration_honours_extra_args(monkeypatch):
     honour the shared extra-args hook like every other dispatching integration."""
     from specify_cli.integrations.goose import GooseIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_GOOSE_EXTRA_ARGS", "--debug")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_GOOSE_EXTRA_ARGS", "--debug")
     args = GooseIntegration().build_exec_args("hi", output_json=False)
     assert args == ["goose", "run", "--debug", "-t", "hi"]
 
 
 def test_goose_extra_args_precede_canonical_flags(monkeypatch):
-    """Extra args are applied before Spec Kit's canonical flags, matching the
+    """Extra args are applied before SpecDat's canonical flags, matching the
     opencode / codex / cursor-agent ordering.
 
     Ordering parity only. This deliberately does not assert that a duplicated
@@ -587,13 +587,13 @@ def test_goose_extra_args_precede_canonical_flags(monkeypatch):
     """
     from specify_cli.integrations.goose import GooseIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_GOOSE_EXTRA_ARGS", "--debug")
-    args = GooseIntegration().build_exec_args("/speckit.specify", model="gpt-4o")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_GOOSE_EXTRA_ARGS", "--debug")
+    args = GooseIntegration().build_exec_args("/specdat.specify", model="gpt-4o")
     assert args[:3] == ["goose", "run", "--debug"]
     assert args.index("--debug") < args.index("--model")
     assert args.index("--debug") < args.index("--output-format")
     assert args.index("--debug") < args.index("--recipe")
-    # Spec Kit itself must never emit a duplicate single-value flag.
+    # SpecDat itself must never emit a duplicate single-value flag.
     for flag in ("--recipe", "--model", "--output-format"):
         assert args.count(flag) == 1
 
@@ -602,7 +602,7 @@ def test_executable_env_var_goose_integration(monkeypatch):
     """GooseIntegration honours the executable env var."""
     from specify_cli.integrations.goose import GooseIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_GOOSE_EXECUTABLE", "/opt/goose")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_GOOSE_EXECUTABLE", "/opt/goose")
     args = GooseIntegration().build_exec_args("hi")
     assert args[0] == "/opt/goose"
     assert args[1] == "run"
@@ -612,7 +612,7 @@ def test_executable_env_var_opencode_integration(monkeypatch):
     """OpencodeIntegration honours the executable env var."""
     from specify_cli.integrations.opencode import OpencodeIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_OPENCODE_EXECUTABLE", "/opt/opencode")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_OPENCODE_EXECUTABLE", "/opt/opencode")
     args = OpencodeIntegration().build_exec_args("p")
     assert args[0] == "/opt/opencode"
     assert args[1] == "run"
@@ -623,18 +623,18 @@ def test_executable_env_var_copilot_integration(monkeypatch):
     platform-specific default from `_copilot_executable()`."""
     from specify_cli.integrations.copilot import CopilotIntegration
 
-    monkeypatch.setenv("SPECKIT_INTEGRATION_COPILOT_EXECUTABLE", "/opt/copilot")
-    monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_COPILOT_EXECUTABLE", "/opt/copilot")
+    monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
     args = CopilotIntegration().build_exec_args("p")
     assert args[0] == "/opt/copilot"
 
 
 def test_executable_env_var_copilot_unset_uses_platform_default(monkeypatch):
-    """When `SPECKIT_INTEGRATION_COPILOT_EXECUTABLE` is unset, Copilot
+    """When `SPECDAT_INTEGRATION_COPILOT_EXECUTABLE` is unset, Copilot
     falls back to the platform-specific default from `_copilot_executable()`."""
     from specify_cli.integrations.copilot import CopilotIntegration, _copilot_executable
 
-    monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
+    monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
     args = CopilotIntegration().build_exec_args("p")
     assert args[0] == _copilot_executable()
 
@@ -647,10 +647,10 @@ def test_executable_env_var_copilot_dispatch_command(monkeypatch):
 
     capture = _RunCapture()
     monkeypatch.setattr(subprocess, "run", capture)
-    monkeypatch.setenv("SPECKIT_INTEGRATION_COPILOT_EXECUTABLE", "/opt/copilot")
-    monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_COPILOT_EXECUTABLE", "/opt/copilot")
+    monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
 
-    CopilotIntegration().dispatch_command("speckit.plan", args="body", stream=False)
+    CopilotIntegration().dispatch_command("specdat.plan", args="body", stream=False)
 
     assert capture.captured_args is not None
     assert capture.captured_args[0] == "/opt/copilot"
@@ -659,9 +659,9 @@ def test_executable_env_var_copilot_dispatch_command(monkeypatch):
 def test_executable_and_extra_args_both_honoured(monkeypatch):
     """Both the executable override and extra args env vars can be set
     simultaneously — they are independent hooks."""
-    monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
     monkeypatch.setenv(
-        "SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS", "--dangerously-skip-permissions"
+        "SPECDAT_INTEGRATION_CLAUDE_EXTRA_ARGS", "--dangerously-skip-permissions"
     )
     args = _ClaudeStub().build_exec_args("hello", model="sonnet")
     assert args == [

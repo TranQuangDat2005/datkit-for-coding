@@ -1,12 +1,12 @@
-# Spec Kit Integration Catalog
+# SpecDat Integration Catalog
 
-The integration catalog enables discovery, versioning, and distribution of AI agent integrations for Spec Kit.
+The integration catalog enables discovery, versioning, and distribution of AI agent integrations for SpecDat.
 
 ## Catalog Files
 
 ### Built-In Catalog (`catalog.json`)
 
-Contains integrations that ship with Spec Kit. These are maintained by the core team and always installable.
+Contains integrations that ship with SpecDat. These are maintained by the core team and always installable.
 
 ### Community Catalog (`catalog.community.json`)
 
@@ -16,7 +16,7 @@ Community-contributed integrations. Listed for discovery only — users install 
 
 The catalog stack is resolved in this order (first match wins):
 
-1. **Environment variable** — `SPECKIT_INTEGRATION_CATALOG_URL` overrides all catalogs with a single URL
+1. **Environment variable** — `SPECDAT_INTEGRATION_CATALOG_URL` overrides all catalogs with a single URL
 2. **Project config** — `.specify/integration-catalogs.yml` in the project root
 3. **User config** — `~/.specify/integration-catalogs.yml` in the user home directory
 4. **Built-in defaults** — `catalog.json` + `catalog.community.json`
@@ -35,19 +35,19 @@ catalogs:
 
 ```bash
 # List built-in integrations (default)
-specify integration list
+specdat integration list
 
 # Browse full catalog (built-in + community)
-specify integration list --catalog
+specdat integration list --catalog
 
 # Install an integration
-specify integration install copilot
+specdat integration install copilot
 
 # Upgrade the current integration (diff-aware)
-specify integration upgrade
+specdat integration upgrade
 
 # Upgrade with force (overwrite modified files)
-specify integration upgrade --force
+specdat integration upgrade --force
 ```
 
 ## Integration Descriptor (`integration.yml`)
@@ -65,17 +65,17 @@ integration:
   repository: "https://github.com/my-org/speckit-my-agent"
   license: "MIT"
 requires:
-  speckit_version: ">=0.6.0"
+  specdat_version: ">=0.6.0"
   tools:
     - name: "my-agent"
       version: ">=1.0.0"
       required: true
 provides:
   commands:
-    - name: "speckit.specify"
-      file: "templates/speckit.specify.md"
-    - name: "speckit.plan"
-      file: "templates/speckit.plan.md"
+    - name: "specdat.specify"
+      file: "templates/specdat.specify.md"
+    - name: "specdat.plan"
+      file: "templates/specdat.plan.md"
   scripts:
     - update-context.sh
     - update-context.ps1

@@ -1,6 +1,6 @@
 """Packager: produce a single versioned distributable artifact from a bundle dir.
 
-``specify bundle build`` zips the manifest, README, and any local assets into
+``specdat bundle build`` zips the manifest, README, and any local assets into
 ``<id>-<version>.zip``. Build refuses on an invalid manifest, pointing the
 author to ``validate``. All file reads are confined within the bundle source
 directory (Principle V path confinement).
@@ -52,7 +52,7 @@ def build_bundle(
     report = validate_manifest(manifest)
     if not report.ok:
         raise BundlerError(
-            "Refusing to build an invalid manifest. Run 'specify bundle validate' "
+            "Refusing to build an invalid manifest. Run 'specdat bundle validate' "
             "and fix:\n  - " + "\n  - ".join(report.errors)
         )
 

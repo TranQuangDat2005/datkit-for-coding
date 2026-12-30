@@ -1,6 +1,6 @@
 # Extension Development Guide
 
-A guide for creating Spec Kit extensions.
+A guide for creating SpecDat extensions.
 
 ---
 
@@ -28,20 +28,20 @@ extension:
   license: "MIT"
 
 requires:
-  speckit_version: ">=0.1.0"            # Minimum spec-kit version
+  specdat_version: ">=0.1.0"            # Minimum spec-kit version
   tools:                                # Optional: External tools required
     - name: "my-tool"
       required: true
       version: ">=1.0.0"
   commands:                             # Optional: Core commands needed
-    - "speckit.tasks"
+    - "specdat.tasks"
 
 provides:
   commands:
-    - name: "speckit.my-ext.hello"      # Must follow pattern: speckit.{ext-id}.{cmd}
+    - name: "specdat.my-ext.hello"      # Must follow pattern: specdat.{ext-id}.{cmd}
       file: "commands/hello.md"
       description: "Say hello"
-      aliases: ["speckit.my-ext.hi"]    # Optional aliases, same pattern
+      aliases: ["specdat.my-ext.hi"]    # Optional aliases, same pattern
 
   config:                               # Optional: Config files
     - name: "my-ext-config.yml"
@@ -51,7 +51,7 @@ provides:
 
 hooks:                                  # Optional: Integration hooks
   after_tasks:
-    command: "speckit.my-ext.hello"
+    command: "specdat.my-ext.hello"
     optional: true
     prompt: "Run hello command?"
 
@@ -106,13 +106,13 @@ Load extension config from `.specify/extensions/my-ext/my-ext-config.yml`.
 
 ```bash
 cd /path/to/spec-kit-project
-specify extension add --dev /path/to/my-extension
+specdat extension add --dev /path/to/my-extension
 ```
 
 ### 6. Verify Installation
 
 ```bash
-specify extension list
+specdat extension list
 
 # Should show:
 #  ✓ My Extension (v1.0.0)
@@ -126,10 +126,10 @@ If using Claude:
 
 ```bash
 claude
-> /speckit.my-ext.hello world
+> /specdat.my-ext.hello world
 ```
 
-The command will be available in `.claude/commands/speckit.my-ext.hello.md`.
+The command will be available in `.claude/commands/specdat.my-ext.hello.md`.
 
 ---
 
@@ -165,7 +165,7 @@ Compatibility requirements.
 
 **Required sub-fields**:
 
-- `speckit_version`: Semantic version specifier (e.g., ">=0.1.0,<2.0.0")
+- `specdat_version`: Semantic version specifier (e.g., ">=0.1.0,<2.0.0")
 
 **Optional sub-fields**:
 
@@ -190,10 +190,10 @@ of `provides.commands`, `provides.templates`, `provides.scripts`, `hooks`, or
 
 **Command object**:
 
-- `name`: Command name (must match `speckit.{ext-id}.{command}`)
+- `name`: Command name (must match `specdat.{ext-id}.{command}`)
 - `file`: Path to command file (relative to extension root)
 - `description`: Command description (optional)
-- `aliases`: Alternative command names (optional, array; each must match `speckit.{ext-id}.{command}`)
+- `aliases`: Alternative command names (optional, array; each must match `specdat.{ext-id}.{command}`)
 
 **Template object**:
 
@@ -274,7 +274,7 @@ Use standard Markdown with special placeholders:
 
 - `$ARGUMENTS`: User-provided arguments
 - `{SCRIPT}`: Replaced with script path during registration
-- `__SPECKIT_COMMAND_<NAME>__`: Replaced with the invocation of another command, rendered using the active integration's separator (see [Referencing other commands](#referencing-other-commands))
+- `__SPECDAT_COMMAND_<NAME>__`: Replaced with the invocation of another command, rendered using the active integration's separator (see [Referencing other commands](#referencing-other-commands))
 
 **Example**:
 
@@ -292,34 +292,34 @@ echo "Running with args: $args"
 
 ### Referencing other commands
 
-A command body is a *template* that Spec Kit renders once per agent. Different agents invoke commands with different surface syntax — for example `/speckit.plan` (dot separator) or `/speckit-plan` (hyphen separator). Some agents also use different prefixes in skills mode (e.g. Kimi `/skill:speckit-plan`, Codex/ZCode `$speckit-plan`). So when you reference a sibling command from a body, **do not hard-code a literal invocation** like `/speckit.my-ext.prepare`. A literal is correct for exactly one agent and breaks on the rest.
+A command body is a *template* that SpecDat renders once per agent. Different agents invoke commands with different surface syntax — for example `/specdat.plan` (dot separator) or `/specdat-plan` (hyphen separator). Some agents also use different prefixes in skills mode (e.g. Kimi `/skill:specdat-plan`, Codex/ZCode `$specdat-plan`). So when you reference a sibling command from a body, **do not hard-code a literal invocation** like `/specdat.my-ext.prepare`. A literal is correct for exactly one agent and breaks on the rest.
 
-Instead use the agent-neutral token `__SPECKIT_COMMAND_<NAME>__`. Spec Kit resolves it to a `/speckit<separator>...` invocation using the active integration's `invoke_separator` (and integrations may post-process that further in skills output).
+Instead use the agent-neutral token `__SPECDAT_COMMAND_<NAME>__`. SpecDat resolves it to a `/specdat<separator>...` invocation using the active integration's `invoke_separator` (and integrations may post-process that further in skills output).
 
-Encode the command name in upper case, dropping the `speckit.` prefix and turning each dotted segment separator into an underscore:
+Encode the command name in upper case, dropping the `specdat.` prefix and turning each dotted segment separator into an underscore:
 
 | Command file | Token |
 | --- | --- |
-| `speckit.plan.md` | `__SPECKIT_COMMAND_PLAN__` |
-| `speckit.bug.fix.md` | `__SPECKIT_COMMAND_BUG_FIX__` |
-| `speckit.git.commit.md` | `__SPECKIT_COMMAND_GIT_COMMIT__` |
+| `specdat.plan.md` | `__SPECDAT_COMMAND_PLAN__` |
+| `specdat.bug.fix.md` | `__SPECDAT_COMMAND_BUG_FIX__` |
+| `specdat.git.commit.md` | `__SPECDAT_COMMAND_GIT_COMMIT__` |
 
 The resolver maps each underscore back to the active agent's separator, so use tokens to reference commands whose name segments are single words. (Command names are dotted segments like `git.commit`; the token scheme rebuilds those dots and does not carry hyphens within a segment.)
 
 **Example** — a command body that points the user at the next step:
 
 ```markdown
-Once the assessment exists, the next step is `__SPECKIT_COMMAND_BUG_FIX__ slug=<slug>`.
+Once the assessment exists, the next step is `__SPECDAT_COMMAND_BUG_FIX__ slug=<slug>`.
 ```
 
-This renders as `/speckit.bug.fix slug=<slug>` for a slash-based agent, `/speckit-bug-fix slug=<slug>` for a skills-based agent, and so on — the author writes it once and it stays portable. The first-party `bug` and `git` extensions use this token exclusively; see `extensions/bug/commands/` for working examples.
+This renders as `/specdat.bug.fix slug=<slug>` for a slash-based agent, `/specdat-bug-fix slug=<slug>` for a skills-based agent, and so on — the author writes it once and it stays portable. The first-party `bug` and `git` extensions use this token exclusively; see `extensions/bug/commands/` for working examples.
 
 > **Current limitation — skills mode.** Token resolution runs in the
 > command-rendering path (`CommandRegistrar`), so it applies when an extension
 > installs *command files*. It does **not** yet run when an extension is
 > registered as *skills* for a skills-based agent: `_register_extension_skills`
 > resolves placeholders and post-processes content but never calls
-> `resolve_command_refs`, so a `__SPECKIT_COMMAND_<NAME>__` token reaches
+> `resolve_command_refs`, so a `__SPECDAT_COMMAND_<NAME>__` token reaches
 > agents such as Codex, ZCode, and Kimi verbatim in that mode. Until that
 > rendering step lands, prefer the token for command-file extensions and avoid
 > relying on it inside skill bodies destined for skills-based agents.
@@ -378,7 +378,7 @@ In your command, load config with layered precedence:
 1. Extension defaults (`extension.yml` → `defaults`)
 2. Project config (`.specify/extensions/my-ext/my-ext-config.yml`)
 3. Local overrides (`.specify/extensions/my-ext/my-ext-config.local.yml` - gitignored)
-4. Environment variables (`SPECKIT_MY_EXT_*`)
+4. Environment variables (`SPECDAT_MY_EXT_*`)
 
 **Example loading script**:
 
@@ -390,8 +390,8 @@ EXT_DIR=".specify/extensions/my-ext"
 config=$(yq eval '.' "$EXT_DIR/my-ext-config.yml" -o=json)
 
 # Apply env overrides
-if [ -n "${SPECKIT_MY_EXT_API_KEY:-}" ]; then
-  config=$(echo "$config" | jq ".api.api_key = \"$SPECKIT_MY_EXT_API_KEY\"")
+if [ -n "${SPECDAT_MY_EXT_API_KEY:-}" ]; then
+  config=$(echo "$config" | jq ".api.api_key = \"$SPECDAT_MY_EXT_API_KEY\"")
 fi
 
 echo "$config"
@@ -401,7 +401,7 @@ echo "$config"
 
 ## Excluding Files with `.extensionignore`
 
-Extension authors can create a `.extensionignore` file in the extension root to exclude files and folders from being copied when a user installs the extension with `specify extension add`. This is useful for keeping development-only files (tests, CI configs, docs source, etc.) out of the installed copy.
+Extension authors can create a `.extensionignore` file in the extension root to exclude files and folders from being copied when a user installs the extension with `specdat extension add`. This is useful for keeping development-only files (tests, CI configs, docs source, etc.) out of the installed copy.
 
 ### Format
 
@@ -476,9 +476,9 @@ The following `.gitignore` features are **not applicable** in this context:
 
 ### Command Name
 
-- **Pattern**: `^speckit\.[a-z0-9-]+\.[a-z0-9-]+$`
-- **Valid**: `speckit.my-ext.hello`, `speckit.tool.cmd`
-- **Invalid**: `my-ext.hello` (missing prefix), `speckit.hello` (no extension namespace)
+- **Pattern**: `^specdat\.[a-z0-9-]+\.[a-z0-9-]+$`
+- **Valid**: `specdat.my-ext.hello`, `specdat.tool.cmd`
+- **Invalid**: `my-ext.hello` (missing prefix), `specdat.hello` (no extension namespace)
 
 ### Command File Path
 
@@ -496,26 +496,26 @@ The following `.gitignore` features are **not applicable** in this context:
 2. **Install locally**:
 
    ```bash
-   specify extension add --dev /path/to/extension
+   specdat extension add --dev /path/to/extension
    ```
 
 3. **Verify installation**:
 
    ```bash
-   specify extension list
+   specdat extension list
    ```
 
 4. **Test commands** with your AI agent
 5. **Check command registration**:
 
    ```bash
-   ls .claude/commands/speckit.my-ext.*
+   ls .claude/commands/specdat.my-ext.*
    ```
 
 6. **Remove extension**:
 
    ```bash
-   specify extension remove my-ext
+   specdat extension remove my-ext
    ```
 
 ### Automated Testing
@@ -567,7 +567,7 @@ def test_command_files_exist():
 
    ```bash
    git clone https://github.com/you/spec-kit-my-ext
-   specify extension add --dev spec-kit-my-ext/
+   specdat extension add --dev spec-kit-my-ext/
    ```
 
 ### Option 2: ZIP Archive (Future)
@@ -581,7 +581,7 @@ zip -r spec-kit-my-ext-1.0.0.zip extension.yml commands/ scripts/ docs/
 Users install with:
 
 ```bash
-specify extension add <extension-name> --from https://github.com/.../spec-kit-my-ext-1.0.0.zip
+specdat extension add <extension-name> --from https://github.com/.../spec-kit-my-ext-1.0.0.zip
 ```
 
 ### Option 3: Community Reference Catalog
@@ -593,7 +593,7 @@ Submit to the community catalog for public discovery:
 3. **After review**, a maintainer updates the catalog and your extension becomes available:
    - Users can browse `catalog.community.json` to discover your extension
    - Users copy the entry to their own `catalog.json`
-   - Users install with: `specify extension add my-ext` (from their catalog)
+   - Users install with: `specdat extension add my-ext` (from their catalog)
 
 See the [Extension Publishing Guide](EXTENSION-PUBLISHING-GUIDE.md) for detailed submission instructions.
 
@@ -650,10 +650,10 @@ extension:
   version: "1.0.0"
   description: "Minimal example"
 requires:
-  speckit_version: ">=0.1.0"
+  specdat_version: ">=0.1.0"
 provides:
   commands:
-    - name: "speckit.minimal.hello"
+    - name: "specdat.minimal.hello"
       file: "commands/hello.md"
 ```
 
@@ -710,7 +710,7 @@ Extension that runs automatically:
 # extension.yml
 hooks:
   after_tasks:
-    command: "speckit.auto.analyze"
+    command: "specdat.auto.analyze"
     optional: false  # Always run
     description: "Analyze tasks after generation"
 ```
@@ -721,11 +721,11 @@ Multiple commands on one event, ordered by `priority` (lower runs first):
 # extension.yml
 hooks:
   after_plan:
-    - command: "speckit.my-ext.verify"
+    - command: "specdat.my-ext.verify"
       priority: 5
       optional: false
       description: "Verify the plan"
-    - command: "speckit.my-ext.report"
+    - command: "specdat.my-ext.report"
       priority: 10
       optional: true
       prompt: "Generate the report?"
@@ -744,7 +744,7 @@ hooks:
 
 **Error**: `Extension requires spec-kit >=0.2.0`
 
-- **Fix**: Upgrade Spec Kit using the [Upgrade Guide](../docs/upgrade.md). `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git` remains available as a source-install fallback. If you installed from PyPI and want to stay on that route, follow the [PyPI upgrade guidance](../docs/install/pypi.md#upgrade).
+- **Fix**: Upgrade SpecDat using the [Upgrade Guide](../docs/upgrade.md). `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git` remains available as a source-install fallback. If you installed from PyPI and want to stay on that route, follow the [PyPI upgrade guidance](../docs/install/pypi.md#upgrade).
 
 **Error**: `Command file not found`
 

@@ -1,7 +1,7 @@
 """Bridge from bundler component kinds to existing primitive managers.
 
 The bundler does not own install logic; it routes each component to the
-existing Spec Kit primitive machinery so a bundle install behaves exactly as a
+existing SpecDat primitive machinery so a bundle install behaves exactly as a
 sequence of ``specify <primitive> add`` calls would (Principle I: never
 reimplement or fake primitive behaviour).
 
@@ -9,7 +9,7 @@ Routing strategy per kind:
 
 * **presets** / **extensions** — wired through their reusable managers
   (``install_from_directory`` / ``install_from_zip``). Bundled assets shipped
-  with Spec Kit install fully offline; catalog assets are fetched only when
+  with SpecDat install fully offline; catalog assets are fetched only when
   network access is permitted.
 * **workflows** / **steps** — their install/remove orchestration lives in the
   CLI command layer rather than a reusable service method, so the bundler
@@ -163,10 +163,10 @@ class _PresetKindManager:
         self._do_install(component, force=True)
 
     def _do_install(self, component: ComponentRef, *, force: bool) -> None:
-        from ... import get_speckit_version
+        from ... import get_specdat_version
         from ..._assets import _locate_bundled_preset
 
-        speckit_version = get_speckit_version()
+        specdat_version = get_specdat_version()
         priority = DEFAULT_PRIORITY if component.priority is None else component.priority
 
         bundled = _locate_bundled_preset(component.id)
@@ -181,7 +181,7 @@ class _PresetKindManager:
                 _bundled_manifest_version(bundled / "preset.yml", "preset"),
             )
             self._manager.install_from_directory(
-                bundled, speckit_version, priority, **({"force": True} if force else {})
+                bundled, specdat_version, priority, **({"force": True} if force else {})
             )
             return
 
@@ -189,7 +189,7 @@ class _PresetKindManager:
             raise BundlerError(
                 f"Preset '{component.id}' is not bundled and network access is "
                 f"disabled; re-run without --offline or install it first with "
-                f"'specify preset add {component.id}'."
+                f"'specdat preset add {component.id}'."
             )
 
         from ...presets import PresetCatalog
@@ -209,7 +209,7 @@ class _PresetKindManager:
         zip_path = catalog.download_pack(component.id)
         try:
             self._manager.install_from_zip(
-                zip_path, speckit_version, priority, **({"force": True} if force else {})
+                zip_path, specdat_version, priority, **({"force": True} if force else {})
             )
         finally:
             with contextlib.suppress(Exception):
@@ -246,10 +246,10 @@ class _ExtensionKindManager:
         self._do_install(component, force=True)
 
     def _do_install(self, component: ComponentRef, *, force: bool) -> None:
-        from ... import get_speckit_version
+        from ... import get_specdat_version
         from ..._assets import _locate_bundled_extension
 
-        speckit_version = get_speckit_version()
+        specdat_version = get_specdat_version()
         priority = DEFAULT_PRIORITY if component.priority is None else component.priority
 
         bundled = _locate_bundled_extension(component.id)
@@ -264,7 +264,7 @@ class _ExtensionKindManager:
                 _bundled_manifest_version(bundled / "extension.yml", "extension"),
             )
             self._manager.install_from_directory(
-                bundled, speckit_version, priority=priority, force=force
+                bundled, specdat_version, priority=priority, force=force
             )
             return
 
@@ -272,7 +272,7 @@ class _ExtensionKindManager:
             raise BundlerError(
                 f"Extension '{component.id}' is not bundled and network access is "
                 f"disabled; re-run without --offline or install it first with "
-                f"'specify extension add {component.id}'."
+                f"'specdat extension add {component.id}'."
             )
 
         from ...extensions import ExtensionCatalog
@@ -294,7 +294,7 @@ class _ExtensionKindManager:
         zip_path = catalog.download_extension(component.id)
         try:
             self._manager.install_from_zip(
-                zip_path, speckit_version, priority=priority, force=force
+                zip_path, specdat_version, priority=priority, force=force
             )
         finally:
             with contextlib.suppress(Exception):
@@ -329,7 +329,7 @@ class _WorkflowKindManager:
             raise BundlerError(
                 f"Workflow '{component.id}' installs from a catalog and network "
                 f"access is disabled; re-run without --offline or install it first "
-                f"with 'specify workflow add {component.id}'."
+                f"with 'specdat workflow add {component.id}'."
             )
         self._assert_pinned_version(component)
         from ... import workflow_add
@@ -361,7 +361,7 @@ class _WorkflowKindManager:
 
     @staticmethod
     def _is_bundled(workflow_id: str) -> bool:
-        # A workflow that ships with Spec Kit installs fully offline.
+        # A workflow that ships with SpecDat installs fully offline.
         from ..._assets import _locate_bundled_workflow
 
         return _locate_bundled_workflow(workflow_id) is not None
@@ -395,7 +395,7 @@ class _StepKindManager:
             raise BundlerError(
                 f"Step '{component.id}' installs from a catalog and network access "
                 f"is disabled; re-run without --offline or install it first with "
-                f"'specify workflow step add {component.id}'."
+                f"'specdat workflow step add {component.id}'."
             )
         from ... import workflow_step_add
 
@@ -418,7 +418,7 @@ class _StepKindManager:
 
         step_dir = self._registry.steps_dir / component.id
         metadata = self._registry.get(component.id)
-        backup_dir = Path(tempfile.mkdtemp(prefix="speckit-step-refresh-")) / component.id
+        backup_dir = Path(tempfile.mkdtemp(prefix="specdat-step-refresh-")) / component.id
         try:
             if step_dir.exists():
                 shutil.copytree(step_dir, backup_dir)

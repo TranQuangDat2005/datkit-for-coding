@@ -44,19 +44,19 @@ class TestClaudeIntegration:
         skills_dir = tmp_path / ".claude" / "skills"
         assert skills_dir.is_dir()
 
-        plan_skill = skills_dir / "speckit-plan" / "SKILL.md"
+        plan_skill = skills_dir / "specdat-plan" / "SKILL.md"
         assert plan_skill.exists()
 
         content = plan_skill.read_text(encoding="utf-8")
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert "__AGENT__" not in content
-        assert "__SPECKIT_COMMAND_" not in content, "unprocessed __SPECKIT_COMMAND_*__"
-        assert "/speckit." not in content, "skills agent must use /speckit-<name> not /speckit.<name>"
+        assert "__SPECDAT_COMMAND_" not in content, "unprocessed __SPECDAT_COMMAND_*__"
+        assert "/specdat." not in content, "skills agent must use /specdat-<name> not /specdat.<name>"
 
         parts = content.split("---", 2)
         parsed = yaml.safe_load(parts[1])
-        assert parsed["name"] == "speckit-plan"
+        assert parsed["name"] == "specdat-plan"
         assert parsed["user-invocable"] is True
         assert parsed["disable-model-invocation"] is False
         assert parsed["metadata"]["source"] == "templates/commands/plan.md"
@@ -81,7 +81,7 @@ class TestClaudeIntegration:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text
+                assert "<!-- SPECDAT START -->" not in text
 
     def test_teardown_does_not_touch_existing_context_file(self, tmp_path):
         """A user-authored context file is left intact on teardown."""
@@ -123,7 +123,7 @@ class TestClaudeIntegration:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0, result.output
-        assert (project / ".claude" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-plan" / "SKILL.md").exists()
         assert not (project / ".claude" / "commands").exists()
 
         init_options = json.loads(
@@ -160,7 +160,7 @@ class TestClaudeIntegration:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0, result.output
-        assert (project / ".claude" / "skills" / "speckit-specify" / "SKILL.md").exists()
+        assert (project / ".claude" / "skills" / "specdat-specify" / "SKILL.md").exists()
         assert (project / ".specify" / "integrations" / "claude.manifest.json").exists()
 
     def test_interactive_claude_selection_uses_integration_path(self, tmp_path):
@@ -195,7 +195,7 @@ class TestClaudeIntegration:
         assert (project / ".specify" / "integration.json").exists()
         assert (project / ".specify" / "integrations" / "claude.manifest.json").exists()
 
-        skill_file = project / ".claude" / "skills" / "speckit-plan" / "SKILL.md"
+        skill_file = project / ".claude" / "skills" / "specdat-plan" / "SKILL.md"
         assert skill_file.exists()
         skill_content = skill_file.read_text(encoding="utf-8")
         assert "user-invocable: true" in skill_content
@@ -222,7 +222,7 @@ class TestClaudeIntegration:
         )
 
         assert result.exit_code == 0
-        assert (target / ".claude" / "skills" / "speckit-specify" / "SKILL.md").exists()
+        assert (target / ".claude" / "skills" / "specdat-specify" / "SKILL.md").exists()
 
     def test_claude_hooks_render_skill_invocation(self, tmp_path):
         from specify_cli.extensions import HookExecutor
@@ -239,15 +239,15 @@ class TestClaudeIntegration:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.plan",
+                    "command": "specdat.plan",
                     "optional": False,
                 }
             ],
         )
 
-        assert "Executing: `/speckit-plan`" in message
-        assert "EXECUTE_COMMAND: speckit.plan" in message
-        assert "EXECUTE_COMMAND_INVOCATION: /speckit-plan" in message
+        assert "Executing: `/specdat-plan`" in message
+        assert "EXECUTE_COMMAND: specdat.plan" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /specdat-plan" in message
 
     def test_claude_preset_creates_new_skill_without_commands_dir(self, tmp_path):
         from specify_cli import save_init_options
@@ -263,7 +263,7 @@ class TestClaudeIntegration:
         preset_dir = tmp_path / "claude-skill-command"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.research.md").write_text(
+        (preset_dir / "commands" / "specdat.research.md").write_text(
             "---\n"
             "description: Research workflow\n"
             "---\n\n"
@@ -277,13 +277,13 @@ class TestClaudeIntegration:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.research",
-                        "file": "commands/speckit.research.md",
+                        "name": "specdat.research",
+                        "file": "commands/specdat.research.md",
                     }
                 ]
             },
@@ -294,16 +294,16 @@ class TestClaudeIntegration:
         manager = PresetManager(project)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-research" / "SKILL.md"
+        skill_file = skills_dir / "specdat-research" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
         assert "preset:claude-skill-command" in content
-        assert "name: speckit-research" in content
+        assert "name: specdat-research" in content
         assert "user-invocable: true" in content
         assert "disable-model-invocation: false" in content
 
         metadata = manager.registry.get("claude-skill-command")
-        assert "speckit-research" in metadata.get("registered_skills", {}).get("claude", [])
+        assert "specdat-research" in metadata.get("registered_skills", {}).get("claude", [])
 
 
 class TestClaudeArgumentHints:
@@ -322,8 +322,8 @@ class TestClaudeArgumentHints:
         assert len(skill_files) > 0
         for f in skill_files:
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-"):]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-"):]
             content = f.read_text(encoding="utf-8")
             if stem in ARGUMENT_HINTS:
                 assert "argument-hint:" in content, (
@@ -341,10 +341,10 @@ class TestClaudeArgumentHints:
         created = i.setup(tmp_path, m, script_type="sh")
         skill_files = [f for f in created if f.name == "SKILL.md"]
         for f in skill_files:
-            # Extract stem: speckit-plan -> plan
+            # Extract stem: specdat-plan -> plan
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-"):]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-"):]
             expected_hint = ARGUMENT_HINTS.get(stem)
             content = f.read_text(encoding="utf-8")
             if expected_hint is None:
@@ -369,8 +369,8 @@ class TestClaudeArgumentHints:
             frontmatter = parts[1]
             body = parts[2]
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-"):]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-"):]
             if stem in ARGUMENT_HINTS:
                 assert "argument-hint:" in frontmatter, (
                     f"{f.parent.name}/SKILL.md: argument-hint not in frontmatter section"
@@ -393,8 +393,8 @@ class TestClaudeArgumentHints:
             content = f.read_text(encoding="utf-8")
             lines = content.splitlines()
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-"):]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-"):]
             if stem not in ARGUMENT_HINTS:
                 assert "argument-hint:" not in content, (
                     f"{f.parent.name}/SKILL.md unexpectedly has argument-hint frontmatter"
@@ -461,13 +461,13 @@ class TestClaudeArgumentHints:
         from specify_cli.integrations.claude import ClaudeIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "Create or update the feature specification from a natural "
                 "language feature description. Also accepts an issue URL "
                 "resolved via gh CLI (demo customization)."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -486,13 +486,13 @@ class TestClaudeArgumentHints:
         from specify_cli.integrations.claude import ClaudeIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "Create or update the feature specification from a natural "
                 "language feature description. Also accepts a GitHub "
                 "issue/PR URL or #N reference resolved via gh CLI (demo)."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -516,7 +516,7 @@ class TestClaudeArgumentHints:
         from specify_cli.integrations.claude import ClaudeIntegration
 
         frontmatter = {
-            "name": "speckit-specify",
+            "name": "specdat-specify",
             "description": (
                 "First paragraph of a fairly long description that will "
                 "need to wrap across multiple lines when dumped by PyYAML."
@@ -524,7 +524,7 @@ class TestClaudeArgumentHints:
                 "Second paragraph continues the description after a blank "
                 "line separator to force embedded newlines in the scalar."
             ),
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
         }
         frontmatter_text = yaml.safe_dump(
             frontmatter, sort_keys=False, allow_unicode=True
@@ -575,7 +575,7 @@ class TestClaudeDisableModelInvocation:
         from specify_cli.agents import CommandRegistrar
 
         fm = CommandRegistrar.build_skill_frontmatter(
-            "codex", "speckit-plan", "desc", "templates/commands/plan.md"
+            "codex", "specdat-plan", "desc", "templates/commands/plan.md"
         )
         assert "disable-model-invocation" not in fm
         assert "user-invocable" not in fm
@@ -603,11 +603,11 @@ class TestClaudeForkContext:
         assert FORK_CONTEXT_COMMANDS == {}
 
     def test_analyze_skill_does_not_fork(self, tmp_path):
-        """speckit-analyze must run in the main session, not a forked subagent (#3185)."""
+        """specdat-analyze must run in the main session, not a forked subagent (#3185)."""
         i = get_integration("claude")
         m = IntegrationManifest("claude", tmp_path)
         i.setup(tmp_path, m, script_type="sh")
-        analyze_skill = tmp_path / ".claude/skills/speckit-analyze/SKILL.md"
+        analyze_skill = tmp_path / ".claude/skills/specdat-analyze/SKILL.md"
         assert analyze_skill.exists()
         content = analyze_skill.read_text(encoding="utf-8")
         parts = content.split("---", 2)
@@ -623,8 +623,8 @@ class TestClaudeForkContext:
         skill_files = [f for f in created if f.name == "SKILL.md"]
         for f in skill_files:
             stem = f.parent.name
-            if stem.startswith("speckit-"):
-                stem = stem[len("speckit-"):]
+            if stem.startswith("specdat-"):
+                stem = stem[len("specdat-"):]
             if stem in FORK_CONTEXT_COMMANDS:
                 continue
             content = f.read_text(encoding="utf-8")
@@ -640,7 +640,7 @@ class TestClaudeForkContext:
     def test_post_process_no_fork_for_skills(self):
         """With FORK_CONTEXT_COMMANDS empty, post_process must not add context/agent."""
         i = get_integration("claude")
-        for name in ("speckit-analyze", "speckit-plan"):
+        for name in ("specdat-analyze", "specdat-plan"):
             content = f'---\nname: "{name}"\ndescription: "x"\n---\n\nBody\n'
             result = i.post_process_skill_content(content)
             parsed = yaml.safe_load(result.split("---", 2)[1])
@@ -658,7 +658,7 @@ class TestClaudeForkContext:
             {"context": "fork", "agent": "general-purpose"},
         )
         i = get_integration("claude")
-        content = '---\nname: "speckit-analyze"\ndescription: "x"\n---\n\nBody\n'
+        content = '---\nname: "specdat-analyze"\ndescription: "x"\n---\n\nBody\n'
         result = i.post_process_skill_content(content)
         parts = result.split("---", 2)
         parsed = yaml.safe_load(parts[1])
@@ -682,7 +682,7 @@ class TestClaudeHookCommandNote:
         i = get_integration("claude")
         m = IntegrationManifest("claude", tmp_path)
         i.setup(tmp_path, m, script_type="sh")
-        specify_skill = tmp_path / ".claude/skills/speckit-specify/SKILL.md"
+        specify_skill = tmp_path / ".claude/skills/specdat-specify/SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         # The customized core templates phrase hook instructions without the
@@ -756,11 +756,11 @@ class TestClaudeHookCommandNote:
         assert "replace dots" in result
 
 
-class TestSpeckitManifestRecordsSkippedFiles:
+class TestSpecDatManifestRecordsSkippedFiles:
     """Regression test for issue #2107.
 
     ``install_shared_infra`` must record every shared-infrastructure file
-    under ``.specify/`` in ``speckit.manifest.json``, including files that
+    under ``.specify/`` in ``specdat.manifest.json``, including files that
     were *skipped* because they already existed on disk and ``force=False``.
 
     Before the fix, the skip branches in the scripts and templates loops
@@ -774,17 +774,17 @@ class TestSpeckitManifestRecordsSkippedFiles:
     Reproduction (without the fix) using ``install_shared_infra`` directly:
 
         install_shared_infra(p, "sh", ..., force=False)   # 1st run → 10 files
-        (p / ".specify/integrations/speckit.manifest.json").unlink()
+        (p / ".specify/integrations/specdat.manifest.json").unlink()
         install_shared_infra(p, "sh", ..., force=False)   # 2nd run → 0 files
                                                           # ^^ BUG: empty
     """
 
     def _read_manifest_files(self, project_path: Path) -> dict:
         manifest_path = (
-            project_path / ".specify" / "integrations" / "speckit.manifest.json"
+            project_path / ".specify" / "integrations" / "specdat.manifest.json"
         )
         assert manifest_path.exists(), (
-            f"speckit.manifest.json not written at {manifest_path}"
+            f"specdat.manifest.json not written at {manifest_path}"
         )
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         # ``IntegrationManifest.save`` serialises a ``files`` dict — assert
@@ -833,7 +833,7 @@ class TestSpeckitManifestRecordsSkippedFiles:
         # (e.g. the manifest was deleted, corrupted, or the layout was
         # extracted out-of-band).
         manifest_path = (
-            tmp_path / ".specify" / "integrations" / "speckit.manifest.json"
+            tmp_path / ".specify" / "integrations" / "specdat.manifest.json"
         )
         manifest_path.unlink()
 
@@ -850,7 +850,7 @@ class TestSpeckitManifestRecordsSkippedFiles:
         )
         second_files = self._read_manifest_files(tmp_path)
         assert second_files, (
-            "speckit.manifest.json files dict is empty after install with "
+            "specdat.manifest.json files dict is empty after install with "
             "skipped files (issue #2107) — every file went down the skip "
             "branch but none were recorded"
         )

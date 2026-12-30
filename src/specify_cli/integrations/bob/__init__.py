@@ -1,6 +1,6 @@
 """IBM Bob integration.
 
-Bob 2.0 uses the ``.bob/skills/speckit-<name>/SKILL.md`` layout by default.
+Bob 2.0 uses the ``.bob/skills/specdat-<name>/SKILL.md`` layout by default.
 The legacy ``.bob/commands/*.md`` layout (Bob 1.x) remains available as an
 opt-in via ``--integration-options "--legacy-commands"``.
 
@@ -55,7 +55,7 @@ def _validate_mode_options(parsed_options: dict[str, Any] | None) -> None:
 def _warn_legacy_commands_deprecated() -> None:
     warnings.warn(
         "Bob legacy commands mode (.bob/commands/) is deprecated and will be "
-        "removed in a future Spec Kit release. Omit --legacy-commands to use "
+        "removed in a future SpecDat release. Omit --legacy-commands to use "
         "the default skills layout (.bob/skills/).",
         UserWarning,
         stacklevel=3,
@@ -63,7 +63,7 @@ def _warn_legacy_commands_deprecated() -> None:
 
 
 class _BobSkillsHelper(SkillsIntegration):
-    """Default-mode helper: ``.bob/skills/speckit-<name>/SKILL.md``.
+    """Default-mode helper: ``.bob/skills/specdat-<name>/SKILL.md``.
 
     Not registered in the integration registry — used only as a delegate by
     :class:`BobIntegration` for skills-mode ``setup()``.
@@ -90,12 +90,12 @@ class _BobSkillsHelper(SkillsIntegration):
 
 
 class _BobMarkdownHelper(MarkdownIntegration):
-    """Legacy-mode helper: ``.bob/commands/speckit.<name>.md`` (Bob 1.x).
+    """Legacy-mode helper: ``.bob/commands/specdat.<name>.md`` (Bob 1.x).
 
     Not registered in the integration registry — used only as a delegate by
     :class:`BobIntegration` when ``--legacy-commands`` is passed.  Declares
     ``invoke_separator="."`` so command-reference tokens render as Bob 1.x
-    ``/speckit.<name>`` invocations.
+    ``/specdat.<name>`` invocations.
     """
 
     key = "bob"
@@ -192,7 +192,7 @@ class BobIntegration(IntegrationBase):
            the old ``.bob/commands`` files).
         2. Explicit ``--legacy-commands`` opts out to the Bob 1.x layout.
         3. Otherwise, when a *project_root* is supplied, the layout is inferred
-           from **managed Spec Kit artifacts** (see below).
+           from **managed SpecDat artifacts** (see below).
         4. A fresh project (no managed artifacts, no flags) defaults to skills.
 
         The disk-detection fallback exists because on ``use`` / ``switch`` /
@@ -206,12 +206,12 @@ class BobIntegration(IntegrationBase):
         skills there would rewrite such a project's ``ai_skills`` flag to
         ``True`` even though it still only contains a command layout, silently
         switching its extension / command-reference handling.  So the layout is
-        inferred from managed Spec Kit artifacts, not the mere presence of a
+        inferred from managed SpecDat artifacts, not the mere presence of a
         ``.bob/skills/`` directory: a user may keep unrelated Bob 2 skills in
-        ``.bob/skills/`` while their Spec Kit commands still live in
-        ``.bob/commands/speckit.*.md``.  We therefore treat the project as
-        legacy (command) mode only when managed Spec Kit command files exist
-        and no managed Spec Kit skills (``speckit-*`` skill dirs) do.  Passing
+        ``.bob/skills/`` while their SpecDat commands still live in
+        ``.bob/commands/specdat.*.md``.  We therefore treat the project as
+        legacy (command) mode only when managed SpecDat command files exist
+        and no managed SpecDat skills (``specdat-*`` skill dirs) do.  Passing
         ``--skills`` overrides this so users are never trapped in legacy mode.
         """
         opts = parsed_options or {}
@@ -222,8 +222,8 @@ class BobIntegration(IntegrationBase):
             return False
         if project_root is not None:
             bob_dir = Path(project_root) / ".bob"
-            has_managed_skills = any((bob_dir / "skills").glob("speckit-*"))
-            has_managed_commands = any((bob_dir / "commands").glob("speckit.*.md"))
+            has_managed_skills = any((bob_dir / "skills").glob("specdat-*"))
+            has_managed_commands = any((bob_dir / "commands").glob("specdat.*.md"))
             if has_managed_commands and not has_managed_skills:
                 return False
         return True
@@ -246,8 +246,8 @@ class BobIntegration(IntegrationBase):
     def invoke_separator_for_mode(self, skills_enabled: bool) -> str:
         """Resolve the command-ref separator from a project's persisted mode.
 
-        Skills projects render ``/speckit-<cmd>``; legacy command projects
-        render Bob 1.x ``/speckit.<cmd>``.  Extension/preset registration
+        Skills projects render ``/specdat-<cmd>``; legacy command projects
+        render Bob 1.x ``/specdat.<cmd>``.  Extension/preset registration
         consults this (via the persisted ``ai_skills`` flag) so both layouts
         get the correct separator despite sharing one static ``AGENT_CONFIGS``
         entry.
@@ -261,7 +261,7 @@ class BobIntegration(IntegrationBase):
         ``BobIntegration`` instance, not on :class:`_BobSkillsHelper`, so the
         no-op must be repeated here (delegating to the helper) — otherwise
         those paths would inherit ``IntegrationBase``'s default and inject
-        ``/speckit-*`` hook guidance that core Bob skills intentionally omit.
+        ``/specdat-*`` hook guidance that core Bob skills intentionally omit.
         """
         return _BobSkillsHelper().post_process_skill_content(content)
 

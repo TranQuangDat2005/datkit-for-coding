@@ -1,4 +1,4 @@
-"""Verification, resolution, and validation tests for `specify self upgrade`."""
+"""Verification, resolution, and validation tests for `specdat self upgrade`."""
 
 import pytest
 
@@ -154,7 +154,7 @@ class TestVerificationMismatch:
             mock_urlopen.return_value = mock_urlopen_response({"tag_name": "v0.7.6"})
             mock_run.side_effect = [
                 _completed_process(0),
-                _completed_process(0, stdout="specify version unknown\n"),
+                _completed_process(0, stdout="specdat version unknown\n"),
             ]
             result = runner.invoke(app, ["self", "upgrade"])
 
@@ -543,7 +543,7 @@ class TestUnknownCurrent:
         assert result.exit_code == 2
         out = strip_ansi(result.output)
         assert "Could not determine the previous version" in out
-        assert "https://github.com/github/spec-kit/releases" in out
+        assert "https://github.com/TranQuangDat2005/datkit-for-coding/releases" in out
 
 
 class TestTokenScrubbing:

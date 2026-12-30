@@ -45,9 +45,9 @@ class TestDroidIntegration(SkillsIntegrationTests):
 
     def test_is_slash_skills_agent(self):
         """Droid is an always-skills agent whose commands install as
-        /speckit-<name>, so is_slash_skills_agent must report True — otherwise
+        /specdat-<name>, so is_slash_skills_agent must report True — otherwise
         hook invocations and the init next-steps panel render the dotted
-        /speckit.<name> form Droid never registers (mirrors grok/trae/zed/devin)."""
+        /specdat.<name> form Droid never registers (mirrors grok/trae/zed/devin)."""
         from specify_cli._invocation_style import is_slash_skills_agent
 
         # True in BOTH the enabled and disabled cases: Droid is *always* slash,
@@ -93,8 +93,8 @@ class TestDroidInitFlow:
         )
 
         assert result.exit_code == 0, f"init --integration droid failed: {result.output}"
-        assert (target / ".factory" / "skills" / "speckit-plan" / "SKILL.md").exists()
-        assert (target / ".factory" / "skills" / "speckit-specify" / "SKILL.md").exists()
+        assert (target / ".factory" / "skills" / "specdat-plan" / "SKILL.md").exists()
+        assert (target / ".factory" / "skills" / "specdat-specify" / "SKILL.md").exists()
 
 
 class TestDroidBuildExecArgs:
@@ -104,56 +104,56 @@ class TestDroidBuildExecArgs:
         """Default argv: ``droid exec <prompt> --output-format json``.
 
         No permission-bypass flag is auto-applied — operators who need it
-        must pass it through ``SPECKIT_INTEGRATION_DROID_EXTRA_ARGS``.
+        must pass it through ``SPECDAT_INTEGRATION_DROID_EXTRA_ARGS``.
         """
         i = get_integration("droid")
-        args = i.build_exec_args("/speckit-specify some-feature")
+        args = i.build_exec_args("/specdat-specify some-feature")
         assert args == [
             "droid",
             "exec",
-            "/speckit-specify some-feature",
+            "/specdat-specify some-feature",
             "--output-format",
             "json",
         ]
         assert "--skip-permissions-unsafe" not in args, (
-            "Spec Kit must not auto-apply --skip-permissions-unsafe; "
+            "SpecDat must not auto-apply --skip-permissions-unsafe; "
             "it is a dangerous flag and operators must opt in explicitly"
         )
 
     def test_text_output_omits_format_flag(self):
         i = get_integration("droid")
-        args = i.build_exec_args("/speckit-plan", output_json=False)
+        args = i.build_exec_args("/specdat-plan", output_json=False)
         assert args == [
             "droid",
             "exec",
-            "/speckit-plan",
+            "/specdat-plan",
         ]
         assert "--skip-permissions-unsafe" not in args
 
     def test_model_is_appended(self):
         i = get_integration("droid")
         args = i.build_exec_args(
-            "/speckit-specify", model="claude-opus-4-7", output_json=False
+            "/specdat-specify", model="claude-opus-4-7", output_json=False
         )
         assert args == [
             "droid",
             "exec",
-            "/speckit-specify",
+            "/specdat-specify",
             "--model",
             "claude-opus-4-7",
         ]
         assert "--skip-permissions-unsafe" not in args
 
     def test_extra_args_inserted_after_canonical_flags(self, monkeypatch):
-        """Operator-injected extra args land after Spec Kit's canonical
+        """Operator-injected extra args land after SpecDat's canonical
         ``--model`` / ``--output-format`` flags so the canonical flags are
         always present in argv regardless of operator override."""
         from specify_cli.integrations import get_integration
 
         i = get_integration("droid")
-        monkeypatch.setenv("SPECKIT_INTEGRATION_DROID_EXTRA_ARGS", "--foo bar")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_DROID_EXTRA_ARGS", "--foo bar")
         args = i.build_exec_args(
-            "/speckit-plan", model="claude-sonnet", output_json=True
+            "/specdat-plan", model="claude-sonnet", output_json=True
         )
 
         assert "--foo" in args
@@ -167,12 +167,12 @@ class TestDroidBuildExecArgs:
         assert args[args.index("--output-format") + 1] == "json"
 
     def test_executable_override(self, monkeypatch):
-        """``SPECKIT_INTEGRATION_DROID_EXECUTABLE`` overrides argv[0]."""
+        """``SPECDAT_INTEGRATION_DROID_EXECUTABLE`` overrides argv[0]."""
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_DROID_EXECUTABLE", "/custom/droid"
+            "SPECDAT_INTEGRATION_DROID_EXECUTABLE", "/custom/droid"
         )
         i = get_integration("droid")
-        args = i.build_exec_args("/speckit-plan", output_json=False)
+        args = i.build_exec_args("/specdat-plan", output_json=False)
         assert args[0] == "/custom/droid"
         # No dangerous permission-bypass flag should leak in via the override path.
         assert "--skip-permissions-unsafe" not in args
@@ -181,7 +181,7 @@ class TestDroidBuildExecArgs:
         """When ``requires_cli`` is False, ``build_exec_args`` returns None."""
         i = get_integration("droid")
         monkeypatch.setitem(i.config, "requires_cli", False)
-        assert i.build_exec_args("/speckit-plan") is None
+        assert i.build_exec_args("/specdat-plan") is None
 
 
 class TestDroidFrontmatter:
@@ -266,11 +266,11 @@ class TestDroidFrontmatter:
 
 
 class TestDroidCommandInvocation:
-    """Skills agents use the hyphenated ``/speckit-<name>`` slash form."""
+    """Skills agents use the hyphenated ``/specdat-<name>`` slash form."""
 
     def test_build_command_invocation_uses_hyphenated_skill_name(self):
         i = get_integration("droid")
-        assert i.build_command_invocation("speckit.plan", "feature-x") == (
-            "/speckit-plan feature-x"
+        assert i.build_command_invocation("specdat.plan", "feature-x") == (
+            "/specdat-plan feature-x"
         )
-        assert i.build_command_invocation("plan") == "/speckit-plan"
+        assert i.build_command_invocation("plan") == "/specdat-plan"

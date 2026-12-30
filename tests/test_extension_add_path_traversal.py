@@ -243,7 +243,7 @@ def test_url_install_succeeds_without_dir_fd_support(
     def fake_install(
         self,
         zip_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
         *,
@@ -302,7 +302,7 @@ def test_url_install_writes_and_cleans_up_secure_download(
     def fake_install(
         self,
         zip_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
         *,

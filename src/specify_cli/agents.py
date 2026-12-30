@@ -1,5 +1,5 @@
 """
-Agent Command Registrar for Spec Kit
+Agent Command Registrar for SpecDat
 
 Shared infrastructure for registering commands with AI agents.
 Used by both the extension system and the preset system to write
@@ -36,7 +36,7 @@ def _build_agent_configs() -> dict[str, Any]:
             # SkillsIntegration subclasses (claude, codex, …) set
             # invoke_separator="-" as a class attribute but omit it from
             # registrar_config, so without this they would fall back to "."
-            # when register_commands() resolves __SPECKIT_COMMAND_*__ tokens.
+            # when register_commands() resolves __SPECDAT_COMMAND_*__ tokens.
             if "invoke_separator" not in config:
                 config["invoke_separator"] = integration.invoke_separator
             if integration.dev_no_symlink:
@@ -76,7 +76,7 @@ class CommandRegistrar:
 
     @staticmethod
     def _hyphenate_frontmatter_refs(val: Any) -> Any:
-        """Recursively find any dotted references starting with speckit. and hyphenate them."""
+        """Recursively find any dotted references starting with specdat. and hyphenate them."""
         if isinstance(val, dict):
             return {
                 k: CommandRegistrar._hyphenate_frontmatter_refs(v)
@@ -86,7 +86,7 @@ class CommandRegistrar:
             return [CommandRegistrar._hyphenate_frontmatter_refs(x) for x in val]
         elif isinstance(val, str):
             return re.sub(
-                r"\bspeckit\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*\b",
+                r"\bspecdat\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*\b",
                 lambda m: m.group(0).replace(".", "-"),
                 val,
             )
@@ -94,9 +94,9 @@ class CommandRegistrar:
 
     @staticmethod
     def _hyphenate_body_refs(body: str) -> str:
-        """Hyphenate dotted speckit references in command body text."""
+        """Hyphenate dotted specdat references in command body text."""
         return re.sub(
-            r"\bspeckit\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*\b",
+            r"\bspecdat\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*\b",
             lambda m: m.group(0).replace(".", "-"),
             body,
         )
@@ -410,7 +410,7 @@ class CommandRegistrar:
         original command frontmatter.
 
         Technical debt note:
-        Spec-kit currently has multiple SKILL.md generators (template packaging,
+        SpecDat currently has multiple SKILL.md generators (template packaging,
         init-time conversion, and extension/preset overrides). Keep the skill
         frontmatter keys aligned (name/description/compatibility/metadata, with
         metadata.author and metadata.source subkeys) to avoid drift across agents.
@@ -425,7 +425,7 @@ class CommandRegistrar:
             )
 
         description = frontmatter.get(
-            "description", f"Spec-kit workflow command: {skill_name}"
+            "description", f"SpecDat workflow command: {skill_name}"
         )
         skill_frontmatter = self.build_skill_frontmatter(
             agent_name,
@@ -446,9 +446,9 @@ class CommandRegistrar:
         skill_frontmatter = {
             "name": skill_name,
             "description": description,
-            "compatibility": "Requires spec-kit project structure with .specify/ directory",
+            "compatibility": "Requires SpecDat project structure with .specify/ directory",
             "metadata": {
-                "author": "github-spec-kit",
+                "author": "specdat",
                 "source": source,
             },
         }
@@ -551,11 +551,11 @@ class CommandRegistrar:
             return cmd_name
 
         short_name = cmd_name
-        if short_name.startswith("speckit."):
-            short_name = short_name[len("speckit.") :]
+        if short_name.startswith("specdat."):
+            short_name = short_name[len("specdat.") :]
         short_name = short_name.replace(".", "-")
 
-        return f"speckit-{short_name}"
+        return f"specdat-{short_name}"
 
     @staticmethod
     def _ensure_inside(candidate: Path, base: Path) -> None:
@@ -670,8 +670,8 @@ class CommandRegistrar:
         # ``register_commands`` only ever emits their command-layout files.
         # Deriving the separator from ``ai_skills`` would render such a
         # ``.bob/commands/*.md`` (or ``.github/agents/*.agent.md``) file with
-        # ``/speckit-*`` whenever that agent is active in skills mode — even
-        # though a command-layout file must use ``/speckit.*``.  Deriving it
+        # ``/specdat-*`` whenever that agent is active in skills mode — even
+        # though a command-layout file must use ``/specdat.*``.  Deriving it
         # from the agent's static output config avoids that mismatch and stays
         # correct when a stale ``.bob/skills`` directory coexists with
         # ``.bob/commands``.
@@ -775,7 +775,7 @@ class CommandRegistrar:
                 body, "$ARGUMENTS", agent_config["args"]
             )
 
-            # Resolve __SPECKIT_COMMAND_*__ tokens using the agent's invoke separator.
+            # Resolve __SPECDAT_COMMAND_*__ tokens using the agent's invoke separator.
             # For dual-layout agents (e.g. Bob) the separator differs between the
             # skills and command layouts, so a single static AGENT_CONFIGS value is
             # insufficient. ``_sep`` (resolved above) is derived from the *output
@@ -988,7 +988,7 @@ class CommandRegistrar:
 
         Args:
             project_root: Path to project root
-            cmd_name: Command name (e.g. 'speckit.my-ext.example')
+            cmd_name: Command name (e.g. 'specdat.my-ext.example')
         """
         name_reason = relative_extension_path_violation(cmd_name)
         if name_reason:
@@ -1041,7 +1041,7 @@ class CommandRegistrar:
 
                     warnings.warn(
                         f"Found legacy '{legacy}' directory for "
-                        f"{agent_name}. Run 'specify integration "
+                        f"{agent_name}. Run 'specdat integration "
                         f"upgrade {agent_name}' to migrate to "
                         f"'{agent_config['dir']}'.",
                         stacklevel=3,
@@ -1333,7 +1333,7 @@ class CommandRegistrar:
                         if cmd_file.exists() or cmd_file.is_symlink():
                             cmd_file.unlink()
                             # For SKILL.md agents each command lives in its own
-                            # subdirectory (e.g. .agents/skills/speckit-ext-cmd/
+                            # subdirectory (e.g. .agents/skills/specdat-ext-cmd/
                             # SKILL.md).  Remove the parent dir when it becomes
                             # empty to avoid orphaned directories.
                             parent = cmd_file.parent

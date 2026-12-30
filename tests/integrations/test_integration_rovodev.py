@@ -15,7 +15,7 @@ from specify_cli.integrations.manifest import IntegrationManifest
 
 
 def _run_init(project, *flags: str) -> Result:
-    """Run ``specify init --here`` in *project* with the given extra flags.
+    """Run ``specdat init --here`` in *project* with the given extra flags.
 
     Centralises the cwd-management boilerplate so individual tests just
     declare the flags they care about.
@@ -34,7 +34,7 @@ def _run_init(project, *flags: str) -> Result:
 
 @pytest.fixture
 def rovodev_init_project(tmp_path):
-    """Run ``specify init --integration rovodev`` once and return the project root.
+    """Run ``specdat init --integration rovodev`` once and return the project root.
 
     Shared across the slow init-inventory tests so we pay the full-CLI cost
     only once instead of three times.
@@ -57,42 +57,42 @@ class TestRovodevIntegration:
 
     def test_build_exec_args(self):
         impl = get_integration(self.KEY)
-        args = impl.build_exec_args("/speckit.plan add OAuth")
+        args = impl.build_exec_args("/specdat.plan add OAuth")
         assert args[0:3] == ["acli", "rovodev", "run"]
-        assert args[3] == "/speckit.plan add OAuth"
+        assert args[3] == "/specdat.plan add OAuth"
         assert "--output-schema" in args
 
     def test_build_exec_args_without_json(self):
         impl = get_integration(self.KEY)
-        args = impl.build_exec_args("/speckit.plan add OAuth", output_json=False)
-        assert args == ["acli", "rovodev", "run", "/speckit.plan add OAuth"]
+        args = impl.build_exec_args("/specdat.plan add OAuth", output_json=False)
+        assert args == ["acli", "rovodev", "run", "/specdat.plan add OAuth"]
 
     def test_build_exec_args_executable_env_override(self, monkeypatch):
-        """SPECKIT_INTEGRATION_ROVODEV_EXECUTABLE overrides the binary path.
+        """SPECDAT_INTEGRATION_ROVODEV_EXECUTABLE overrides the binary path.
 
         Lets operators pin a specific ``acli`` build or relocate the binary
         without modifying the integration. Mirrors codex/devin/claude/etc.
         """
-        monkeypatch.setenv("SPECKIT_INTEGRATION_ROVODEV_EXECUTABLE", "/opt/atl/bin/acli")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_ROVODEV_EXECUTABLE", "/opt/atl/bin/acli")
         impl = get_integration(self.KEY)
         args = impl.build_exec_args("hello", output_json=False)
         assert args == ["/opt/atl/bin/acli", "rovodev", "run", "hello"]
 
     def test_build_exec_args_executable_env_blank_falls_back(self, monkeypatch):
         """Whitespace/empty env override is treated as unset → default ``acli``."""
-        monkeypatch.setenv("SPECKIT_INTEGRATION_ROVODEV_EXECUTABLE", "   ")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_ROVODEV_EXECUTABLE", "   ")
         impl = get_integration(self.KEY)
         args = impl.build_exec_args("hello", output_json=False)
         assert args[0] == "acli"
 
     def test_build_exec_args_extra_args_env_injection(self, monkeypatch):
-        """SPECKIT_INTEGRATION_ROVODEV_EXTRA_ARGS injects extra CLI flags.
+        """SPECDAT_INTEGRATION_ROVODEV_EXTRA_ARGS injects extra CLI flags.
 
         Useful for CI or non-interactive contexts that need to pass flags
         the integration doesn't expose. Mirrors the contract on every other
         CLI integration (claude, codex, devin, …).
         """
-        monkeypatch.setenv("SPECKIT_INTEGRATION_ROVODEV_EXTRA_ARGS", "--quiet --no-color")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_ROVODEV_EXTRA_ARGS", "--quiet --no-color")
         impl = get_integration(self.KEY)
         args = impl.build_exec_args("hello", output_json=False)
         assert args == [
@@ -116,8 +116,8 @@ class TestRovodevIntegration:
         assert skills_dir.is_dir()
 
         templates = impl.list_command_templates()
-        prompt_files = sorted(prompts_dir.glob("speckit-*.prompt.md"))
-        skill_dirs = sorted(d for d in skills_dir.iterdir() if d.is_dir() and d.name.startswith("speckit-"))
+        prompt_files = sorted(prompts_dir.glob("specdat-*.prompt.md"))
+        skill_dirs = sorted(d for d in skills_dir.iterdir() if d.is_dir() and d.name.startswith("specdat-"))
         assert len(prompt_files) == len(templates)
         assert len(skill_dirs) == len(templates)
         for skill_dir in skill_dirs:
@@ -134,7 +134,7 @@ class TestRovodevIntegration:
         entries = data["prompts"]
         assert entries
         for entry in entries:
-            assert entry["name"].startswith("speckit-")
+            assert entry["name"].startswith("specdat-")
             assert entry["description"]
             content_file = tmp_path / ".rovodev" / entry["content_file"]
             assert content_file.exists(), f"Missing prompt file {content_file}"
@@ -146,7 +146,7 @@ class TestRovodevIntegration:
         impl.setup(tmp_path, manifest)
 
         prompts_dir = tmp_path / ".rovodev" / "prompts"
-        prompt_files = sorted(prompts_dir.glob("speckit-*.prompt.md"))
+        prompt_files = sorted(prompts_dir.glob("specdat-*.prompt.md"))
         assert prompt_files
         for prompt_file in prompt_files:
             skill_name = prompt_file.name.removesuffix(".prompt.md")
@@ -176,7 +176,7 @@ class TestRovodevIntegration:
         data = yaml.safe_load(prompts_manifest.read_text(encoding="utf-8"))
         names = {entry.get("name") for entry in data.get("prompts", [])}
         assert "my-custom-prompt" in names
-        assert "speckit-plan" in names
+        assert "specdat-plan" in names
 
     def test_modified_prompts_yml_survives_uninstall(self, tmp_path):
         impl = get_integration(self.KEY)
@@ -201,17 +201,17 @@ class TestRovodevIntegration:
         project = rovodev_init_project
         impl = get_integration(self.KEY)
         core_skill_names = {
-            f"speckit-{t.stem.replace('.', '-')}"
+            f"specdat-{t.stem.replace('.', '-')}"
             for t in impl.list_command_templates()
         }
 
-        prompt_files = sorted((project / ".rovodev" / "prompts").glob("speckit-*.prompt.md"))
+        prompt_files = sorted((project / ".rovodev" / "prompts").glob("specdat-*.prompt.md"))
         prompt_stems = {p.name.removesuffix(".prompt.md") for p in prompt_files}
 
         skills_dir = project / ".rovodev" / "skills"
         skill_names = {
             d.name for d in skills_dir.iterdir()
-            if d.is_dir() and d.name.startswith("speckit-")
+            if d.is_dir() and d.name.startswith("specdat-")
         }
 
         # Prompts: exactly the core template set.
@@ -226,13 +226,13 @@ class TestRovodevIntegration:
         assert {e["name"] for e in data["prompts"]} == core_skill_names
 
     def test_init_skill_files_well_formed(self, rovodev_init_project):
-        """Every speckit-* SKILL.md from full init has valid frontmatter +
+        """Every specdat-* SKILL.md from full init has valid frontmatter +
         processed body, including extension-installed skills."""
         project = rovodev_init_project
         skills_dir = project / ".rovodev" / "skills"
         skill_dirs = sorted(
             d for d in skills_dir.iterdir()
-            if d.is_dir() and d.name.startswith("speckit-")
+            if d.is_dir() and d.name.startswith("specdat-")
         )
         assert skill_dirs
 
@@ -252,13 +252,13 @@ class TestRovodevIntegration:
             assert fm.get("description")
             assert body.strip(), f"{skill_file} has empty body"
 
-            for placeholder in ("{SCRIPT}", "__AGENT__", "__CONTEXT_FILE__", "__SPECKIT_COMMAND_"):
+            for placeholder in ("{SCRIPT}", "__AGENT__", "__CONTEXT_FILE__", "__SPECDAT_COMMAND_"):
                 assert placeholder not in body, (
                     f"{skill_file} body contains unprocessed placeholder {placeholder!r}"
                 )
             # Skills agents must use hyphen-style refs in body.
-            assert "/speckit." not in body, (
-                f"{skill_file} body contains dot-notation /speckit. reference"
+            assert "/specdat." not in body, (
+                f"{skill_file} body contains dot-notation /specdat. reference"
             )
 
     # -- Full-CLI init: integration metadata -------------------------------
@@ -271,9 +271,9 @@ class TestRovodevIntegration:
         project = rovodev_init_project
 
         manifest_path = project / ".specify" / "integrations" / "rovodev.manifest.json"
-        speckit_manifest = project / ".specify" / "integrations" / "speckit.manifest.json"
+        specdat_manifest = project / ".specify" / "integrations" / "specdat.manifest.json"
         assert manifest_path.exists(), "rovodev integration manifest missing"
-        assert speckit_manifest.exists(), "speckit shared manifest missing"
+        assert specdat_manifest.exists(), "specdat shared manifest missing"
 
         init_options = json.loads(
             (project / ".specify" / "init-options.json").read_text(encoding="utf-8")
@@ -290,6 +290,6 @@ class TestRovodevIntegration:
         project.mkdir()
         result = _run_init(project, "--integration", "rovodev")
         assert result.exit_code == 0, result.output
-        assert (project / ".rovodev" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (project / ".rovodev" / "skills" / "specdat-plan" / "SKILL.md").exists()
         assert (project / ".rovodev" / "prompts.yml").exists()
         assert (project / ".specify" / "integrations" / "rovodev.manifest.json").exists()

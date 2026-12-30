@@ -4,7 +4,7 @@ from specify_cli.extensions import HookExecutor, ExtensionManifest
 
 @pytest.fixture
 def project_dir(tmp_path):
-    """Create a mock spec-kit project directory."""
+    """Create a mock SpecDat project directory."""
     proj_dir = tmp_path / "project"
     proj_dir.mkdir()
     (proj_dir / ".specify").mkdir()
@@ -76,12 +76,12 @@ class TestExtensionRegistration:
                 "description": "Test",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},
             "hooks": {
-                "after_tasks": {"command": "speckit.hook-ext.run"}
+                "after_tasks": {"command": "specdat.hook-ext.run"}
             }
         }
         manifest_path = tmp_path / "extension.yml"
@@ -124,12 +124,12 @@ class TestExtensionRegistration:
                 "description": "Test",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},
             "hooks": {
-                "after_tasks": {"command": "speckit.hook-ext.run"}
+                "after_tasks": {"command": "specdat.hook-ext.run"}
             }
         }
         manifest_path = tmp_path / "extension.yml"
@@ -198,12 +198,12 @@ class TestExtensionRegistration:
                 "description": "Test 1",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},
             "hooks": {
-                "after_tasks": {"command": "speckit.ext-1.run"}
+                "after_tasks": {"command": "specdat.ext-1.run"}
             }
         }
         manifest_data_2 = {
@@ -215,12 +215,12 @@ class TestExtensionRegistration:
                 "description": "Test 2",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},
             "hooks": {
-                "after_tasks": {"command": "speckit.ext-2.run"}
+                "after_tasks": {"command": "specdat.ext-2.run"}
             }
         }
 
@@ -265,10 +265,10 @@ class TestExtensionRegistration:
                 "description": "No hooks, only commands",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
-            "provides": {"commands": [{"name": "speckit.commands-only-ext.run", "file": "commands/run.md"}]},
+            "provides": {"commands": [{"name": "specdat.commands-only-ext.run", "file": "commands/run.md"}]},
         }
         manifest_path = tmp_path / "extension.yml"
         with open(manifest_path, "w") as f:
@@ -337,11 +337,11 @@ class TestExtensionRegistration:
                 "description": "Test",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},
-            "hooks": {"after_tasks": {"command": "speckit.new-ext.run"}}
+            "hooks": {"after_tasks": {"command": "specdat.new-ext.run"}}
         }
         manifest_path = tmp_path / "extension.yml"
         with open(manifest_path, "w") as f:
@@ -443,7 +443,7 @@ class TestExtensionRegistration:
                 "author": "Test author"
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
                 "commands": []
             },
             "provides": {"commands": []},

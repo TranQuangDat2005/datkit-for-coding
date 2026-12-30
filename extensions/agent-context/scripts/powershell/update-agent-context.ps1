@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # update-agent-context.ps1
 #
-# Refresh the managed Spec Kit section in the coding agent's context file(s)
+# Refresh the managed SpecDat section in the coding agent's context file(s)
 # (e.g. CLAUDE.md, .github/copilot-instructions.md, AGENTS.md).
 #
 # Reads `context_files` or `context_file`, plus `context_markers.{start,end}`, from the
@@ -11,7 +11,7 @@
 # Usage: update-agent-context.ps1 [plan_path]
 #
 # When `plan_path` is omitted, the script derives it from `.specify/feature.json`
-# (written by /speckit-specify). Falls back to the most recently modified
+# (written by /specdat-specify). Falls back to the most recently modified
 # `specs/**/plan.md` only when feature.json is absent or its plan does not exist yet.
 
 [CmdletBinding()]
@@ -167,8 +167,8 @@ function Test-IsSubPath {
 }
 
 $ErrorActionPreference = 'Stop'
-$DefaultStart = '<!-- SPECKIT START -->'
-$DefaultEnd   = '<!-- SPECKIT END -->'
+$DefaultStart = '<!-- SPECDAT START -->'
+$DefaultEnd   = '<!-- SPECDAT END -->'
 $ProjectRoot  = (Get-Location).Path
 $ExtConfig    = Join-Path $ProjectRoot '.specify/extensions/agent-context/agent-context-config.yml'
 
@@ -202,8 +202,8 @@ if ($null -eq $Options) {
     # ConvertFrom-Yaml/Json unavailable or failed; fall back to Python+PyYAML.
     $pythonCmd = $null
     $pythonCandidates = @()
-    if ($env:SPECKIT_PYTHON) {
-        $pythonCandidates += $env:SPECKIT_PYTHON
+    if ($env:SPECDAT_PYTHON) {
+        $pythonCandidates += $env:SPECDAT_PYTHON
     }
     $pythonCandidates += @('python3', 'python')
     foreach ($candidate in $pythonCandidates) {
@@ -304,7 +304,7 @@ if ($ContextFiles.Count -eq 0) {
     # Self-seed: the agent-context extension owns its lifecycle, so when its
     # own config declares no target it derives one from the active integration
     # recorded in init-options.json, using the extension's OWN bundled mapping
-    # (agent-context-defaults.json). Independent of the Specify CLI by design.
+    # (agent-context-defaults.json). Independent of the SpecDat CLI by design.
     $initOptionsPath = Join-Path $ProjectRoot '.specify/init-options.json'
     if (Test-Path -LiteralPath $initOptionsPath) {
         try {
@@ -383,7 +383,7 @@ if ($cm) {
 }
 
 if (-not $PlanPath) {
-    # Prefer .specify/feature.json (written by /speckit-specify) over mtime heuristic.
+    # Prefer .specify/feature.json (written by /specdat-specify) over mtime heuristic.
     $FeatureJson = Join-Path $ProjectRoot '.specify/feature.json'
     if (Test-Path -LiteralPath $FeatureJson) {
         try {

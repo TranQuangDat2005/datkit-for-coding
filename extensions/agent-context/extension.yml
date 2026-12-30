@@ -6,25 +6,25 @@ extension:
   version: "1.0.0"
   description: "Manages coding agent context/instruction files (e.g., CLAUDE.md, copilot-instructions.md) with project-specific plan references and configurable markers"
   author: spec-kit-core
-  repository: https://github.com/github/spec-kit
+  repository: https://github.com/TranQuangDat2005/datkit-for-coding
   license: MIT
 
 requires:
-  speckit_version: ">=0.2.0"
+  specdat_version: ">=0.2.0"
 
 provides:
   commands:
-    - name: speckit.agent-context.update
-      file: commands/speckit.agent-context.update.md
-      description: "Refresh the managed Spec Kit section in the coding agent context file"
+    - name: specdat.agent-context.update
+      file: commands/specdat.agent-context.update.md
+      description: "Refresh the managed SpecDat section in the coding agent context file"
 
 hooks:
   after_specify:
-    command: speckit.agent-context.update
+    command: specdat.agent-context.update
     optional: true
     description: "Refresh agent context after specification"
   after_plan:
-    command: speckit.agent-context.update
+    command: specdat.agent-context.update
     optional: true
     description: "Refresh agent context after planning"
 

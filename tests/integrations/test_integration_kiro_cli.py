@@ -148,4 +148,4 @@ class TestKiroIntegration:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0
-        assert (target / ".kiro" / "prompts" / "speckit.plan.md").exists()
+        assert (target / ".kiro" / "prompts" / "specdat.plan.md").exists()

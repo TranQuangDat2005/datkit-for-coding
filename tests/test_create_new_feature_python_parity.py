@@ -201,7 +201,7 @@ def test_all_variants_dry_run_match(repo: Path) -> None:
 def test_python_invalid_branch_asks_for_feature_name(repo: Path, branch: str) -> None:
     _git(repo, "checkout", "-b", branch)
     expected = (
-        f"Current Git branch '{branch}' is not a Spec Kit feature branch. "
+        f"Current Git branch '{branch}' is not a SpecDat feature branch. "
         "Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'."
     )
 
@@ -221,7 +221,7 @@ def test_python_invalid_branch_asks_for_feature_name(repo: Path, branch: str) ->
 def test_bash_invalid_branch_asks_for_feature_name(repo: Path, branch: str) -> None:
     _git(repo, "checkout", "-b", branch)
     expected = (
-        f"Current Git branch '{branch}' is not a Spec Kit feature branch. "
+        f"Current Git branch '{branch}' is not a SpecDat feature branch. "
         "Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'."
     )
 
@@ -237,7 +237,7 @@ def test_bash_invalid_branch_asks_for_feature_name(repo: Path, branch: str) -> N
 def test_powershell_invalid_branch_asks_for_feature_name(repo: Path) -> None:
     _git(repo, "checkout", "-b", "main")
     expected = (
-        "Current Git branch 'main' is not a Spec Kit feature branch. "
+        "Current Git branch 'main' is not a SpecDat feature branch. "
         "Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'."
     )
 
@@ -268,7 +268,7 @@ def test_python_ask_action_non_json_mode(repo: Path) -> None:
     py = run(py_cmd(repo, SCRIPT), repo)
     assert py.returncode == 3
     assert py.stdout == ""
-    assert "is not a Spec Kit feature branch" in _normalized_error_text(
+    assert "is not a SpecDat feature branch" in _normalized_error_text(
         py.stderr, repo
     )
 

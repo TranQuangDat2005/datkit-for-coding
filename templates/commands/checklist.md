@@ -17,7 +17,7 @@ Bạn **MUST** xem xét user input trước khi tiếp tục nếu input không 
 
 ## Purpose
 
-`__SPECKIT_COMMAND_CHECKLIST__` tạo **custom requirements-quality checklist**
+`__SPECDAT_COMMAND_CHECKLIST__` tạo **custom requirements-quality checklist**
 (checklist tùy chỉnh để review chất lượng yêu cầu).
 
 Checklist này kiểm tra cách requirement được viết, không kiểm tra code có chạy đúng hay không.
@@ -89,8 +89,8 @@ Rules:
 - Agent chỉ hỗ trợ đánh giá item khi reviewer/user yêu cầu rõ ràng.
 - Custom checklist là **advisory by default**.
 - Custom checklist chỉ trở thành **mandatory gate** khi Constitution, project policy, hoặc explicit user instruction yêu cầu.
-- `checklists/requirements.md` là built-in requirements-quality checklist riêng, được `__SPECKIT_COMMAND_SPECIFY__` và `__SPECKIT_COMMAND_CLARIFY__` quản lý.
-- `__SPECKIT_COMMAND_CHECKLIST__` **MUST NOT** tạo hoặc append vào `checklists/requirements.md`.
+- `checklists/requirements.md` là built-in requirements-quality checklist riêng, được `__SPECDAT_COMMAND_SPECIFY__` và `__SPECDAT_COMMAND_CLARIFY__` quản lý.
+- `__SPECDAT_COMMAND_CHECKLIST__` **MUST NOT** tạo hoặc append vào `checklists/requirements.md`.
 
 ## Source Authority
 
@@ -144,7 +144,7 @@ Parse:
 Nếu không resolve được active feature:
 
 - **STOP**
-- recommend `__SPECKIT_COMMAND_SPECIFY__`.
+- recommend `__SPECDAT_COMMAND_SPECIFY__`.
 
 ### 2. Load Project Context
 
@@ -203,7 +203,7 @@ Dùng **progressive disclosure** (nạp context tăng dần):
 Nếu thiếu `spec.md`:
 
 - **STOP**
-- recommend `__SPECKIT_COMMAND_SPECIFY__`.
+- recommend `__SPECDAT_COMMAND_SPECIFY__`.
 
 ### 5. Select Checklist File
 

@@ -20,7 +20,7 @@ from ..manifest import IntegrationManifest
 class RovodevIntegration(SkillsIntegration):
     """Integration for Atlassian Rovo Dev.
 
-    Uses the skills layout (``speckit-<name>/SKILL.md``) and adds
+    Uses the skills layout (``specdat-<name>/SKILL.md``) and adds
     prompt wrappers plus a ``prompts.yml`` manifest on top.
     Runtime execution dispatches through ``acli rovodev``.
     """
@@ -49,10 +49,10 @@ class RovodevIntegration(SkillsIntegration):
         and ``rovodev`` is a subcommand. The base implementation falls back
         to ``self.key`` (``"rovodev"``), which is the wrong binary, so we
         override the fallback to ``"acli"`` while still honouring the
-        standard ``SPECKIT_INTEGRATION_ROVODEV_EXECUTABLE`` env-var override.
+        standard ``SPECDAT_INTEGRATION_ROVODEV_EXECUTABLE`` env-var override.
         """
         env_name = (
-            f"SPECKIT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXECUTABLE"
+            f"SPECDAT_INTEGRATION_{self.key.upper().replace('-', '_')}_EXECUTABLE"
         )
         override = os.environ.get(env_name, "").strip()
         return override if override else "acli"
@@ -75,8 +75,8 @@ class RovodevIntegration(SkillsIntegration):
         in this adapter.
 
         Honours the standard env-var contract:
-          - ``SPECKIT_INTEGRATION_ROVODEV_EXECUTABLE`` overrides ``acli``
-          - ``SPECKIT_INTEGRATION_ROVODEV_EXTRA_ARGS`` injects extra CLI flags
+          - ``SPECDAT_INTEGRATION_ROVODEV_EXECUTABLE`` overrides ``acli``
+          - ``SPECDAT_INTEGRATION_ROVODEV_EXTRA_ARGS`` injects extra CLI flags
         """
         _ = model
         args = [self._resolve_executable(), "rovodev", "run", prompt]
@@ -104,7 +104,7 @@ class RovodevIntegration(SkillsIntegration):
         """Create thin prompt wrappers for each SKILL.md.
 
         Skill name is derived from the parent directory name
-        (e.g. ``.rovodev/skills/speckit-plan/SKILL.md`` → ``speckit-plan``).
+        (e.g. ``.rovodev/skills/specdat-plan/SKILL.md`` → ``specdat-plan``).
 
         Returns (created_files, prompt_entries) where prompt_entries are
         dicts suitable for inclusion in ``prompts.yml``.

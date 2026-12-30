@@ -63,7 +63,7 @@ def _fake_templates(tmp_path: Path, body: str) -> Path:
 
 class TestYamlQuote:
     def test_simple_value_keeps_plain_double_quoted_form(self):
-        assert yaml_quote("speckit-plan") == '"speckit-plan"'
+        assert yaml_quote("specdat-plan") == '"specdat-plan"'
         assert yaml_quote('say "hi"') == '"say \\"hi\\""'
         assert yaml_quote("back\\slash") == '"back\\\\slash"'
 
@@ -145,7 +145,7 @@ class TestSkillFrontmatterEmbeddedDashes:
         skill_file = self._generate(tmp_path, monkeypatch, DASHED_TEMPLATE)
         fm = _parse_frontmatter_line_anchored(skill_file)
         # Buggy split("---", 2) truncates the value to "Separate sections with"
-        # (or drops it entirely, falling back to "Spec Kit: plan workflow").
+        # (or drops it entirely, falling back to "SpecDat: plan workflow").
         assert fm["description"] == DASHED_DESCRIPTION
 
     def test_leftover_frontmatter_not_spilled_into_body(self, tmp_path, monkeypatch):
@@ -207,10 +207,10 @@ class TestHermesSkillFrontmatterQuoting:
 
 
 class TestKimiGeneratedSkillDetection:
-    """``_is_speckit_generated_skill`` must survive a ``---`` in a value.
+    """``_is_specdat_generated_skill`` must survive a ``---`` in a value.
 
     Teardown only removes a legacy skill directory it recognizes as
-    Speckit-generated via the frontmatter ``metadata`` block. A substring split
+    SpecDat-generated via the frontmatter ``metadata`` block. A substring split
     truncated the frontmatter before ``metadata`` when a description embedded
     ``---``, so the directory was left behind on uninstall.
     """
@@ -219,25 +219,25 @@ class TestKimiGeneratedSkillDetection:
         skill_dir.mkdir(parents=True, exist_ok=True)
         (skill_dir / "SKILL.md").write_text(
             "---\n"
-            'name: "speckit-plan"\n'
+            'name: "specdat-plan"\n'
             f"description: {description}\n"
             "metadata:\n"
-            '  author: "github-spec-kit"\n'
+            '  author: "specdat"\n'
             '  source: "templates/commands/plan.md"\n'
             "---\n\nBody.\n",
             encoding="utf-8",
         )
 
     def test_detects_skill_with_dashes_in_description(self, tmp_path):
-        from specify_cli.integrations.kimi import _is_speckit_generated_skill
+        from specify_cli.integrations.kimi import _is_specdat_generated_skill
 
-        skill_dir = tmp_path / "speckit-plan"
+        skill_dir = tmp_path / "specdat-plan"
         self._write_skill(skill_dir, "Separate sections with --- markers")
-        assert _is_speckit_generated_skill(skill_dir) is True
+        assert _is_specdat_generated_skill(skill_dir) is True
 
     def test_still_detects_plain_description(self, tmp_path):
-        from specify_cli.integrations.kimi import _is_speckit_generated_skill
+        from specify_cli.integrations.kimi import _is_specdat_generated_skill
 
-        skill_dir = tmp_path / "speckit-plan"
+        skill_dir = tmp_path / "specdat-plan"
         self._write_skill(skill_dir, "Plain description")
-        assert _is_speckit_generated_skill(skill_dir) is True
+        assert _is_specdat_generated_skill(skill_dir) is True

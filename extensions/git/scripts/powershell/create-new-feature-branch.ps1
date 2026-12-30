@@ -230,7 +230,7 @@ if (-not $commonLoaded) {
 # minimal git-common.ps1 was loaded, or an older core common.ps1 without the
 # resolver was loaded, refuse rather than silently falling back to the wrong root.
 if ($env:SPECIFY_INIT_DIR -and -not (Get-Command Resolve-SpecifyInitDir -CommandType Function -ErrorAction SilentlyContinue)) {
-    throw "SPECIFY_INIT_DIR requires updated Spec Kit core scripts (common.ps1 with Resolve-SpecifyInitDir), which were not found."
+    throw "SPECIFY_INIT_DIR requires updated SpecDat core scripts (common.ps1 with Resolve-SpecifyInitDir), which were not found."
 }
 
 # Resolve repository root. When the core scripts are present, Get-RepoRoot

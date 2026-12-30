@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Git extension: auto_commit.py
 
-Automatically commit changes after a Spec Kit command completes.
+Automatically commit changes after a SpecDat command completes.
 Python port of ``auto-commit.sh`` / ``auto-commit.ps1``.
 Checks per-command config keys in git-config.yml before committing.
 
@@ -174,7 +174,7 @@ def main(argv: list[str]) -> int:
     phase = "before" if event_name.startswith("before_") else "after"
 
     if not commit_msg:
-        commit_msg = f"[Spec Kit] Auto-commit {phase} {command_name}"
+        commit_msg = f"[SpecDat] Auto-commit {phase} {command_name}"
 
     steps = [
         (["git", "add", "."], "git add"),
