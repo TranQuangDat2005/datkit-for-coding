@@ -1,6 +1,6 @@
 # Extension API Reference
 
-Technical reference for Spec Kit extension system APIs and manifest schema.
+Technical reference for SpecDat extension system APIs and manifest schema.
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ extension:
   homepage: string     # Optional, valid URL
 
 requires:
-  speckit_version: string  # Required, version specifier (>=X.Y.Z)
+  specdat_version: string  # Required, version specifier (>=X.Y.Z)
   tools:                   # Optional, array of tool requirements
     - name: string         # Tool name
       version: string      # Optional, version specifier
@@ -41,7 +41,7 @@ requires:
 
 provides:
   commands:              # At least one of commands/templates/scripts/hooks/events required
-    - name: string       # Required, pattern: ^speckit\.[a-z0-9-]+\.[a-z0-9-]+$
+    - name: string       # Required, pattern: ^specdat\.[a-z0-9-]+\.[a-z0-9-]+$
       file: string       # Required, relative path to command file
       description: string # Required
       aliases: [string]  # Optional, same pattern as name; namespace must match extension.id and must not shadow core or installed extension commands
@@ -104,7 +104,7 @@ defaults:                # Optional, default configuration values
 - **Examples**: `1.0.0`, `0.9.5`, `2.1.3`
 - **Invalid**: `v1.0`, `1.0`, `1.0.0-beta`
 
-#### `requires.speckit_version`
+#### `requires.specdat_version`
 
 - **Type**: string
 - **Format**: Version specifier
@@ -118,11 +118,11 @@ defaults:                # Optional, default configuration values
 #### `provides.commands[].name`
 
 - **Type**: string
-- **Pattern**: `^speckit\.[a-z0-9-]+\.[a-z0-9-]+$`
+- **Pattern**: `^specdat\.[a-z0-9-]+\.[a-z0-9-]+$`
 - **Description**: Namespaced command name
-- **Format**:  `speckit.{extension-id}.{command-name}`
-- **Examples**: `speckit.jira.specstoissues`, `speckit.linear.sync`
-- **Invalid**: `jira.specstoissues`, `speckit.command`, `speckit.jira.CreateIssues`
+- **Format**:  `specdat.{extension-id}.{command-name}`
+- **Examples**: `specdat.jira.specstoissues`, `specdat.linear.sync`
+- **Invalid**: `jira.specstoissues`, `specdat.command`, `specdat.jira.CreateIssues`
 
 #### `provides.templates[].name` / `provides.scripts[].name`
 
@@ -177,7 +177,7 @@ manifest.id                        # str: Extension ID
 manifest.name                      # str: Extension name
 manifest.version                   # str: Version
 manifest.description               # str: Description
-manifest.requires_speckit_version  # str: Required spec-kit version
+manifest.requires_specdat_version  # str: Required spec-kit version
 manifest.commands                  # List[Dict]: Command definitions
 manifest.templates                 # List[Dict]: Declared template definitions
 manifest.scripts                   # List[Dict]: Declared script definitions
@@ -237,7 +237,7 @@ is_installed = registry.is_installed(extension_id: str)  # bool
       "source": "catalog",
       "manifest_hash": "sha256...",
       "enabled": true,
-      "registered_commands": ["speckit.jira.specstoissues", ...],
+      "registered_commands": ["specdat.jira.specstoissues", ...],
       "installed_at": "2026-01-28T..."
     }
   }
@@ -260,14 +260,14 @@ manager = ExtensionManager(project_root)
 # Install from directory
 manifest = manager.install_from_directory(
     source_dir: Path,
-    speckit_version: str,
+    specdat_version: str,
     register_commands: bool = True
 )  # Returns: ExtensionManifest
 
 # Install from ZIP
 manifest = manager.install_from_zip(
     zip_path: Path,
-    speckit_version: str
+    specdat_version: str
 )  # Returns: ExtensionManifest
 
 # Remove extension
@@ -285,7 +285,7 @@ manifest = manager.get_extension(extension_id: str)  # Optional[ExtensionManifes
 # Check compatibility
 manager.check_compatibility(
     manifest: ExtensionManifest,
-    speckit_version: str
+    specdat_version: str
 )  # Raises: CompatibilityError if incompatible
 ```
 
@@ -563,17 +563,17 @@ field_mappings:
 1. **Extension Defaults** (from `extension.yml` `defaults` section)
 2. **Project Config** (`{extension-id}-config.yml`)
 3. **Local Override** (`{extension-id}-config.local.yml`, gitignored)
-4. **Environment Variables** (`SPECKIT_{EXTENSION}_*`)
+4. **Environment Variables** (`SPECDAT_{EXTENSION}_*`)
 
 ### Environment Variable Pattern
 
-Format: `SPECKIT_{EXTENSION}_{KEY}`
+Format: `SPECDAT_{EXTENSION}_{KEY}`
 
 Examples:
 
-- `SPECKIT_JIRA_PROJECT_KEY`
-- `SPECKIT_LINEAR_API_KEY`
-- `SPECKIT_GITHUB_TOKEN`
+- `SPECDAT_JIRA_PROJECT_KEY`
+- `SPECDAT_LINEAR_API_KEY`
+- `SPECDAT_GITHUB_TOKEN`
 
 ---
 
@@ -588,7 +588,7 @@ Each event accepts either a single hook mapping or a list of mappings. A list re
 ```yaml
 hooks:
   after_tasks:
-    command: "speckit.jira.specstoissues"
+    command: "specdat.jira.specstoissues"
     optional: true
     prompt: "Create Jira issues from tasks?"
     description: "Automatically create Jira hierarchy"
@@ -600,11 +600,11 @@ hooks:
 ```yaml
 hooks:
   after_plan:
-    - command: "speckit.my-ext.verify"
+    - command: "specdat.my-ext.verify"
       priority: 5
       optional: false
       description: "Verify the plan"
-    - command: "speckit.my-ext.report"
+    - command: "specdat.my-ext.report"
       priority: 10
       optional: true
       prompt: "Generate the report?"
@@ -644,7 +644,7 @@ Standard events (defined by core):
 hooks:
   after_tasks:
     - extension: jira
-      command: speckit.jira.specstoissues
+      command: specdat.jira.specstoissues
       enabled: true
       optional: true
       prompt: "Create Jira issues from tasks?"
@@ -679,7 +679,7 @@ EXECUTE_COMMAND: {command}
 
 ### extension list
 
-**Usage**: `specify extension list [OPTIONS]`
+**Usage**: `specdat extension list [OPTIONS]`
 
 **Options**:
 
@@ -690,13 +690,13 @@ EXECUTE_COMMAND: {command}
 
 ### extension catalog list
 
-**Usage**: `specify extension catalog list`
+**Usage**: `specdat extension catalog list`
 
 Lists all active catalogs in the current catalog stack, showing name, description, URL, priority, and `install_allowed` status.
 
 ### extension catalog add
 
-**Usage**: `specify extension catalog add URL [OPTIONS]`
+**Usage**: `specdat extension catalog add URL [OPTIONS]`
 
 **Options**:
 
@@ -713,7 +713,7 @@ Adds a catalog entry to `.specify/extension-catalogs.yml`.
 
 ### extension catalog remove
 
-**Usage**: `specify extension catalog remove NAME`
+**Usage**: `specdat extension catalog remove NAME`
 
 **Arguments**:
 
@@ -723,7 +723,7 @@ Removes a catalog entry from `.specify/extension-catalogs.yml`.
 
 ### extension add
 
-**Usage**: `specify extension add EXTENSION [OPTIONS]`
+**Usage**: `specdat extension add EXTENSION [OPTIONS]`
 
 **Options**:
 
@@ -738,7 +738,7 @@ Removes a catalog entry from `.specify/extension-catalogs.yml`.
 
 ### extension remove
 
-**Usage**: `specify extension remove EXTENSION [OPTIONS]`
+**Usage**: `specdat extension remove EXTENSION [OPTIONS]`
 
 **Options**:
 
@@ -751,7 +751,7 @@ Removes a catalog entry from `.specify/extension-catalogs.yml`.
 
 ### extension search
 
-**Usage**: `specify extension search [QUERY] [OPTIONS]`
+**Usage**: `specdat extension search [QUERY] [OPTIONS]`
 
 Searches all active catalogs simultaneously. Results include source catalog name and install_allowed status.
 
@@ -767,7 +767,7 @@ Searches all active catalogs simultaneously. Results include source catalog name
 
 ### extension info
 
-**Usage**: `specify extension info EXTENSION`
+**Usage**: `specdat extension info EXTENSION`
 
 Shows source catalog and install_allowed status.
 
@@ -777,7 +777,7 @@ Shows source catalog and install_allowed status.
 
 ### extension update
 
-**Usage**: `specify extension update [EXTENSION]`
+**Usage**: `specdat extension update [EXTENSION]`
 
 **Arguments**:
 
@@ -785,7 +785,7 @@ Shows source catalog and install_allowed status.
 
 ### extension enable
 
-**Usage**: `specify extension enable EXTENSION`
+**Usage**: `specdat extension enable EXTENSION`
 
 **Arguments**:
 
@@ -793,7 +793,7 @@ Shows source catalog and install_allowed status.
 
 ### extension disable
 
-**Usage**: `specify extension disable EXTENSION`
+**Usage**: `specdat extension disable EXTENSION`
 
 **Arguments**:
 
@@ -886,11 +886,11 @@ satisfied = version_satisfies("1.2.3", ">=1.0.0,<2.0.0")  # bool
 
 .claude/
 └── commands/
-    └── speckit.{ext}.{cmd}.md  # Registered commands
+    └── specdat.{ext}.{cmd}.md  # Registered commands
 ```
 
 ---
 
 *Last Updated: 2026-01-28*
 *API Version: 1.0*
-*Spec Kit Version: 0.1.0*
+*SpecDat Version: 0.1.0*

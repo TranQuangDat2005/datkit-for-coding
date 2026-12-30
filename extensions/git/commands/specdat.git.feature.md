@@ -4,7 +4,7 @@ description: "Create a feature branch with sequential or timestamp numbering"
 
 # Create Feature Branch
 
-Create and switch to a new git feature branch for the given specification. This command handles **branch creation only** — the spec directory and files are created by the core `__SPECKIT_COMMAND_SPECIFY__` workflow.
+Create and switch to a new git feature branch for the given specification. This command handles **branch creation only** — the spec directory and files are created by the core `__SPECDAT_COMMAND_SPECIFY__` workflow.
 
 ## User Input
 
@@ -40,7 +40,7 @@ Determine the branch numbering strategy by checking configuration in this order:
 Check `.specify/extensions/git/git-config.yml` for an optional `branch_template` value. If it is empty or missing, use the default branch shape `{number}-{slug}`. If it is set, `{slug}` must not appear before `{number}`, its final path segment must start with `{number}-`, and the script expands these tokens:
 
 - `{author}`: sanitized Git config author (`user.name`, falling back to the email local part)
-- `{app}`: sanitized Spec Kit init directory name
+- `{app}`: sanitized SpecDat init directory name
 - `{number}`: sequential number or timestamp
 - `{slug}`: generated short branch slug
 

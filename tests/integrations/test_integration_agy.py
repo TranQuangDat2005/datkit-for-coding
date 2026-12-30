@@ -41,7 +41,7 @@ class TestAgyInitFlow:
         result = runner.invoke(app, ["init", str(target), "--integration", "agy", "--script", "sh", "--ignore-agent-tools"])
 
         assert result.exit_code == 0, f"init --integration agy failed: {result.output}"
-        assert (target / ".agents" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (target / ".agents" / "skills" / "specdat-plan" / "SKILL.md").exists()
 
     def test_agy_setup_warning(self, tmp_path):
         """Agy integration should print a warning about v1.20.5 requirement during setup."""
@@ -82,14 +82,14 @@ class TestAgyBuildExecArgs:
         assert result == ["agy", "--print", "my prompt"]
 
     def test_build_exec_args_honors_extra_args(self, monkeypatch):
-        """SPECKIT_INTEGRATION_AGY_EXTRA_ARGS must be appended after the prompt.
+        """SPECDAT_INTEGRATION_AGY_EXTRA_ARGS must be appended after the prompt.
 
         agy previously skipped _apply_extra_args_env_var entirely, so the
         documented per-integration extra-args hook was silently ignored
         (same class as the merged cursor-agent fix #3265).
         """
         from specify_cli.integrations import get_integration
-        monkeypatch.setenv("SPECKIT_INTEGRATION_AGY_EXTRA_ARGS", "--verbose")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_AGY_EXTRA_ARGS", "--verbose")
         i = get_integration("agy")
         assert i.build_exec_args("my prompt") == [
             "agy", "--print", "my prompt", "--verbose",
@@ -97,7 +97,7 @@ class TestAgyBuildExecArgs:
 
     def test_build_exec_args_honors_executable_override(self, monkeypatch):
         from specify_cli.integrations import get_integration
-        monkeypatch.setenv("SPECKIT_INTEGRATION_AGY_EXECUTABLE", "/custom/agy")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_AGY_EXECUTABLE", "/custom/agy")
         i = get_integration("agy")
         assert i.build_exec_args("my prompt")[0] == "/custom/agy"
 
@@ -113,7 +113,7 @@ class TestAgyHookCommandNote:
         i = get_integration("agy")
         m = IntegrationManifest("agy", tmp_path)
         i.setup(tmp_path, m, script_type="sh")
-        specify_skill = tmp_path / ".agents/skills/speckit-specify/SKILL.md"
+        specify_skill = tmp_path / ".agents/skills/specdat-specify/SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         # The customized core templates phrase hook instructions without the

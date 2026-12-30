@@ -77,10 +77,10 @@ class IntegrationCatalog(CatalogStackBase):
     """Manages integration catalog fetching, caching, and searching."""
 
     DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.json"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/integrations/catalog.json"
     )
     COMMUNITY_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.community.json"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/integrations/catalog.community.json"
     )
     CACHE_DURATION = 3600  # 1 hour
     CONFIG_FILENAME = "integration-catalogs.yml"
@@ -96,14 +96,14 @@ class IntegrationCatalog(CatalogStackBase):
         """Return the ordered list of active integration catalogs.
 
         Resolution:
-        1. ``SPECKIT_INTEGRATION_CATALOG_URL`` env var
+        1. ``SPECDAT_INTEGRATION_CATALOG_URL`` env var
         2. Project ``.specify/integration-catalogs.yml``
         3. User ``~/.specify/integration-catalogs.yml``
         4. Built-in defaults (built-in + community)
         """
         import sys
 
-        env_value = os.environ.get("SPECKIT_INTEGRATION_CATALOG_URL", "").strip()
+        env_value = os.environ.get("SPECDAT_INTEGRATION_CATALOG_URL", "").strip()
         if env_value:
             self._validate_catalog_url(env_value)
             if env_value != self.DEFAULT_CATALOG_URL:
@@ -120,7 +120,7 @@ class IntegrationCatalog(CatalogStackBase):
                     name="custom",
                     priority=1,
                     install_allowed=True,
-                    description="Custom catalog via SPECKIT_INTEGRATION_CATALOG_URL",
+                    description="Custom catalog via SPECDAT_INTEGRATION_CATALOG_URL",
                 )
             ]
 
@@ -654,7 +654,7 @@ class IntegrationDescriptor:
           description: "Integration for My Agent"
           author: "my-org"
         requires:
-          speckit_version: ">=0.6.0"
+          specdat_version: ">=0.6.0"
           tools: [...]
         provides:
           commands: [...]
@@ -758,13 +758,13 @@ class IntegrationDescriptor:
             raise IntegrationDescriptorError(
                 "'requires' must be a mapping"
             )
-        if "speckit_version" not in requires:
+        if "specdat_version" not in requires:
             raise IntegrationDescriptorError(
-                "Missing requires.speckit_version"
+                "Missing requires.specdat_version"
             )
-        if not isinstance(requires["speckit_version"], str) or not requires["speckit_version"].strip():
+        if not isinstance(requires["specdat_version"], str) or not requires["specdat_version"].strip():
             raise IntegrationDescriptorError(
-                "requires.speckit_version must be a non-empty string"
+                "requires.specdat_version must be a non-empty string"
             )
         tools = requires.get("tools")
         if tools is not None:
@@ -854,8 +854,8 @@ class IntegrationDescriptor:
         return self.data["integration"]["description"]
 
     @property
-    def requires_speckit_version(self) -> str:
-        return self.data["requires"]["speckit_version"]
+    def requires_specdat_version(self) -> str:
+        return self.data["requires"]["specdat_version"]
 
     @property
     def commands(self) -> List[Dict[str, Any]]:

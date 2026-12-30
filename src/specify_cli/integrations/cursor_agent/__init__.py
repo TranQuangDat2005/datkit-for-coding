@@ -1,6 +1,6 @@
 """Cursor IDE integration.
 
-Cursor Agent uses the ``.cursor/skills/speckit-<name>/SKILL.md`` layout.
+Cursor Agent uses the ``.cursor/skills/specdat-<name>/SKILL.md`` layout.
 Commands are deprecated; ``--skills`` defaults to ``True``.
 
 The IDE/skills flow is the primary path and works without the
@@ -22,11 +22,11 @@ class CursorAgentIntegration(SkillsIntegration):
         "folder": ".cursor/",
         "commands_subdir": "skills",
         "install_url": "https://docs.cursor.com/en/cli/overview",
-        # IDE-first integration: ``specify init --integration cursor-agent`` must
+        # IDE-first integration: ``specdat init --integration cursor-agent`` must
         # work without the ``cursor-agent`` CLI installed (the IDE flow
         # uses skills directly).  Workflow dispatch additionally requires
         # the CLI on PATH, but that's enforced at dispatch time via
-        # ``shutil.which`` rather than as a hard ``specify init`` precheck.
+        # ``shutil.which`` rather than as a hard ``specdat init`` precheck.
         "requires_cli": False,
     }
     registrar_config = {
@@ -71,7 +71,7 @@ class CursorAgentIntegration(SkillsIntegration):
         sets ``requires_cli=False`` to keep the IDE-only flow unblocked.
         This mirrors ``CopilotIntegration``: dispatch support is signalled
         by overriding ``build_exec_args()``, not by the ``requires_cli``
-        flag (which is reserved for the ``specify init`` precheck).
+        flag (which is reserved for the ``specdat init`` precheck).
 
         Mandatory headless flags:
 
@@ -86,11 +86,11 @@ class CursorAgentIntegration(SkillsIntegration):
           integrations (``claude -p``, ``codex --exec``) get by default
 
         Together these are the minimum set required to make
-        ``specify workflow run speckit --input integration=cursor-agent``
+        ``specdat workflow run specdat --input integration=cursor-agent``
         behave the same way as it does for ``claude`` / ``codex``.
         Verified locally: with ``--approve-mcps --force`` the agent can
         call any configured MCP server (e.g. ``dingtalk-doc``) and write
-        files during ``/speckit-*`` skill execution; without them the run
+        files during ``/specdat-*`` skill execution; without them the run
         either drops tool calls or exits non-zero on the first approval
         prompt.
         """

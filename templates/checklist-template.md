@@ -36,7 +36,7 @@ khi Constitution, project policy, hoặc explicit user instruction yêu cầu.
 <!--
 IMPORTANT
 
-- __SPECKIT_COMMAND_CHECKLIST__ MUST replace every placeholder below with real checklist content.
+- __SPECDAT_COMMAND_CHECKLIST__ MUST replace every placeholder below with real checklist content.
 - Do not keep sample items in the generated checklist.
 - SPEC is the primary source for product requirements.
 - PLAN and TASKS are supporting context only.
@@ -54,8 +54,8 @@ IMPORTANT
 
 - Mark an item `[x]` only after reviewer evaluation confirms the requirements-quality criterion is satisfied.
 - Leave an item `[ ]` when it still needs clarification, correction, or review.
-- `__SPECKIT_COMMAND_IMPLEMENT__` MUST NOT modify checklist markers.
+- `__SPECDAT_COMMAND_IMPLEMENT__` MUST NOT modify checklist markers.
 - Custom checklists only block implementation when Constitution, project policy, or explicit user instruction makes them a mandatory gate.
-- `checklists/requirements.md` has a separate built-in lifecycle maintained by `__SPECKIT_COMMAND_SPECIFY__` and `__SPECKIT_COMMAND_CLARIFY__`.
+- `checklists/requirements.md` has a separate built-in lifecycle maintained by `__SPECDAT_COMMAND_SPECIFY__` and `__SPECDAT_COMMAND_CLARIFY__`.
 - Reference exact requirement IDs (`FR-*`, `BR-*`, `VR-*`, `DR-*`, `AC-*`) when they exist.
 - Use `[Gap]` when no source requirement exists; never invent a source reference.

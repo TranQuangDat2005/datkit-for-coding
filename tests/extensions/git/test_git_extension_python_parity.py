@@ -418,7 +418,7 @@ class TestCreateFeatureBranchParity:
             env_extra={"SPECIFY_INIT_DIR": str(py_proj)},
         )
         assert p.returncode == 1
-        assert "SPECIFY_INIT_DIR requires updated Spec Kit core scripts" in p.stderr
+        assert "SPECIFY_INIT_DIR requires updated SpecDat core scripts" in p.stderr
 
 
 @requires_bash
@@ -436,7 +436,7 @@ class TestInitializeRepoParity:
                 capture_output=True,
                 text=True,
             ).stdout.strip()
-            assert message == "[Spec Kit] Initial commit"
+            assert message == "[SpecDat] Initial commit"
 
     def test_custom_commit_message(self, tmp_path: Path):
         bash_proj, py_proj = _twin_projects(tmp_path, git=False)
@@ -549,7 +549,7 @@ class TestAutoCommitParity:
         b = _run_bash("auto-commit.sh", bash_proj, "after_plan")
         p = _run_py("auto-commit", py_proj, "after_plan")
         _assert_parity(b, p)
-        expected = "[Spec Kit] Auto-commit after plan"
+        expected = "[SpecDat] Auto-commit after plan"
         assert self._last_message(bash_proj) == self._last_message(py_proj) == expected
 
     def test_explicit_false_beats_default_true(self, tmp_path: Path):
@@ -571,7 +571,7 @@ class TestAutoCommitParity:
         b = _run_bash("auto-commit.sh", bash_proj, "before_plan")
         p = _run_py("auto-commit", py_proj, "before_plan")
         _assert_parity(b, p)
-        expected = "[Spec Kit] Auto-commit before plan"
+        expected = "[SpecDat] Auto-commit before plan"
         assert self._last_message(bash_proj) == self._last_message(py_proj) == expected
 
     def test_no_changes_skips(self, tmp_path: Path):

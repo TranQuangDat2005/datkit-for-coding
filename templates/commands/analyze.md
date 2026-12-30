@@ -39,7 +39,7 @@ Kiểm tra tính nhất quán và mức sẵn sàng để implementation của:
 - `tasks.md`
 - project Constitution / constraints có liên quan
 
-`__SPECKIT_COMMAND_ANALYZE__` là **read-only gate** chạy sau `__SPECKIT_COMMAND_TASKS__` và trước `__SPECKIT_COMMAND_IMPLEMENT__`.
+`__SPECDAT_COMMAND_ANALYZE__` là **read-only gate** chạy sau `__SPECDAT_COMMAND_TASKS__` và trước `__SPECDAT_COMMAND_IMPLEMENT__`.
 
 Mục tiêu không phải viết lại artifact, mà là phát hiện:
 
@@ -110,9 +110,9 @@ Required:
 
 Nếu thiếu artifact:
 
-- missing SPEC → hướng dẫn chạy `__SPECKIT_COMMAND_SPECIFY__`
-- missing PLAN → hướng dẫn chạy `__SPECKIT_COMMAND_PLAN__`
-- missing TASKS → hướng dẫn chạy `__SPECKIT_COMMAND_TASKS__`
+- missing SPEC → hướng dẫn chạy `__SPECDAT_COMMAND_SPECIFY__`
+- missing PLAN → hướng dẫn chạy `__SPECDAT_COMMAND_PLAN__`
+- missing TASKS → hướng dẫn chạy `__SPECDAT_COMMAND_TASKS__`
 
 Không produce partial readiness result nếu thiếu core artifact.
 
@@ -558,7 +558,7 @@ Nếu bất kỳ điều kiện READY nào không đạt.
 Output report theo structure:
 
 ```text
-## Spec Kit Analysis Report
+## SpecDat Analysis Report
 
 **Implementation Readiness**: READY | BLOCKED
 
@@ -674,11 +674,11 @@ Include:
 
 Đưa recommendation theo **artifact ownership**:
 
-- SPEC issue → `__SPECKIT_COMMAND_CLARIFY__` hoặc `__SPECKIT_COMMAND_SPECIFY__` tùy loại thay đổi.
-- PLAN issue → `__SPECKIT_COMMAND_PLAN__`.
-- TASK decomposition/schema issue nhưng SPEC/PLAN đúng → `__SPECKIT_COMMAND_TASKS__`.
-- Constitution issue → `__SPECKIT_COMMAND_CONSTITUTION__` chỉ khi user thực sự muốn thay governance; nếu không thì sửa artifact vi phạm.
-- Nếu READY → `__SPECKIT_COMMAND_IMPLEMENT__`.
+- SPEC issue → `__SPECDAT_COMMAND_CLARIFY__` hoặc `__SPECDAT_COMMAND_SPECIFY__` tùy loại thay đổi.
+- PLAN issue → `__SPECDAT_COMMAND_PLAN__`.
+- TASK decomposition/schema issue nhưng SPEC/PLAN đúng → `__SPECDAT_COMMAND_TASKS__`.
+- Constitution issue → `__SPECDAT_COMMAND_CONSTITUTION__` chỉ khi user thực sự muốn thay governance; nếu không thì sửa artifact vi phạm.
+- Nếu READY → `__SPECDAT_COMMAND_IMPLEMENT__`.
 
 Không mặc định recommend “manually edit tasks.md” vì task list phải được regenerate từ approved upstream artifacts khi decomposition sai.
 

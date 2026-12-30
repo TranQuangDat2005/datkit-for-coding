@@ -37,7 +37,7 @@ class TestResolveEvents:
         """--events false returns empty dict."""
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             {"events": "false"},
         )
@@ -47,11 +47,11 @@ class TestResolveEvents:
         """Returns baseline defaults when no overrides exist."""
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
-        assert result == {"post_tool_use": [{"command": "speckit.tdd.validate"}]}
+        assert result == {"post_tool_use": [{"command": "specdat.tdd.validate"}]}
 
     def test_layer3_extension_events_appended(self, tmp_path):
         """Extension-declared events are resolved and appended."""
@@ -59,23 +59,23 @@ class TestResolveEvents:
         ext_dir.mkdir(parents=True)
         ext_yml = ext_dir / "extension.yml"
         ext_yml.write_text(
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
 
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
         assert "post_tool_use" in result
         assert "session_start" in result
-        assert result["session_start"] == [{"command": "speckit.my-ext.boot"}]
+        assert result["session_start"] == [{"command": "specdat.my-ext.boot"}]
 
     def test_layer3_multiple_extensions_same_event_accumulate(self, tmp_path):
         """Two extensions declaring the same event both run (#2)."""
-        for ext_id, cmd in (("my-ext", "speckit.my-ext.boot"), ("other-ext", "speckit.other.boot")):
+        for ext_id, cmd in (("my-ext", "specdat.my-ext.boot"), ("other-ext", "specdat.other.boot")):
             ext_dir = tmp_path / ".specify" / "extensions" / ext_id
             ext_dir.mkdir(parents=True)
             (ext_dir / "extension.yml").write_text(
@@ -84,8 +84,8 @@ class TestResolveEvents:
             )
         result = resolve_events("claude", None, tmp_path, None)
         assert result["session_start"] == [
-            {"command": "speckit.my-ext.boot"},
-            {"command": "speckit.other.boot"},
+            {"command": "specdat.my-ext.boot"},
+            {"command": "specdat.other.boot"},
         ]
 
     def test_layer2_yaml_override_replaces(self, tmp_path):
@@ -97,17 +97,17 @@ class TestResolveEvents:
             "  claude:\n"
             "    events:\n"
             "      stop:\n"
-            "        command: speckit.override.stop\n",
+            "        command: specdat.override.stop\n",
             encoding="utf-8",
         )
 
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
-        assert result == {"stop": [{"command": "speckit.override.stop"}]}
+        assert result == {"stop": [{"command": "specdat.override.stop"}]}
 
     def test_layer2_empty_events_disables(self, tmp_path):
         """Empty events override disables events."""
@@ -122,7 +122,7 @@ class TestResolveEvents:
 
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
@@ -136,13 +136,13 @@ class TestResolveEvents:
 
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
 
         assert result == {
-            "post_tool_use": [{"command": "speckit.tdd.validate"}]
+            "post_tool_use": [{"command": "specdat.tdd.validate"}]
         }
 
     def test_no_config_no_events(self, tmp_path):
@@ -169,11 +169,11 @@ class TestCollectExtensionEvents:
         ext_dir = tmp_path / ".specify" / "extensions" / "my-ext"
         ext_dir.mkdir(parents=True)
         (ext_dir / "extension.yml").write_text(
-            "events:\n  pre_tool_use:\n    command: speckit.my-ext.check\n",
+            "events:\n  pre_tool_use:\n    command: specdat.my-ext.check\n",
             encoding="utf-8",
         )
         result = collect_extension_events(tmp_path)
-        assert result == {"pre_tool_use": [{"command": "speckit.my-ext.check"}]}
+        assert result == {"pre_tool_use": [{"command": "specdat.my-ext.check"}]}
 
     def test_invalid_yaml_skipped(self, tmp_path):
         ext_dir = tmp_path / ".specify" / "extensions" / "my-ext"
@@ -191,7 +191,7 @@ class TestCollectExtensionEvents:
     def test_event_command_ref_canonicalized_via_manifest(self, tmp_path):
         """R1: events are read from a validated ExtensionManifest, so an
         obsolete command ref (e.g. my-ext.boot) is canonicalized
-        (speckit.my-ext.boot) the same way hook refs are at install."""
+        (specdat.my-ext.boot) the same way hook refs are at install."""
         from specify_cli.extensions import ExtensionRegistry
         import yaml as _yaml
 
@@ -199,7 +199,7 @@ class TestCollectExtensionEvents:
         ext_dir.mkdir(parents=True)
         # Manifest declares an alias-form event command ref (my-ext.boot)
         # alongside the command it resolves to; the validated manifest lifts
-        # the ref to speckit.my-ext.boot (C11).
+        # the ref to specdat.my-ext.boot (C11).
         (ext_dir / "extension.yml").write_text(
             _yaml.dump({
                 "schema_version": "1.0",
@@ -209,10 +209,10 @@ class TestCollectExtensionEvents:
                     "version": "1.0.0",
                     "description": "test",
                 },
-                "requires": {"speckit_version": ">=0.1"},
+                "requires": {"specdat_version": ">=0.1"},
                 "provides": {
                     "commands": [
-                        {"name": "speckit.my-ext.boot", "file": "commands/boot.md"}
+                        {"name": "specdat.my-ext.boot", "file": "commands/boot.md"}
                     ]
                 },
                 "events": {"session_start": {"command": "my-ext.boot"}},
@@ -224,10 +224,10 @@ class TestCollectExtensionEvents:
         )
 
         result = collect_extension_events(tmp_path)
-        # The ref was canonicalized to speckit.my-ext.boot by the validated
+        # The ref was canonicalized to specdat.my-ext.boot by the validated
         # manifest, so dispatch can match it (raw-YAML reading would have
         # emitted the obsolete my-ext.boot and the hook would no-op).
-        assert result == {"session_start": [{"command": "speckit.my-ext.boot"}]}
+        assert result == {"session_start": [{"command": "specdat.my-ext.boot"}]}
 
 
 # -- Class-driven mappings --------------------------------------------------
@@ -329,19 +329,19 @@ class TestValidateEvents:
 
     def test_unknown_event_rejected(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"unknown_event": {"command": "speckit.tdd.validate"}}}
+        data = {"events": {"unknown_event": {"command": "specdat.tdd.validate"}}}
         with pytest.raises(ValidationError) as exc:
             validate_events(data)
         assert "Unknown event" in str(exc.value)
 
     def test_known_event_accepted(self):
-        data = {"events": {"pre_tool_use": {"command": "speckit.tdd.validate"}}}
+        data = {"events": {"pre_tool_use": {"command": "specdat.tdd.validate"}}}
         validate_events(data)  # no raise
 
     def test_all_canonical_events_accepted(self):
         data = {
             "events": {
-                name: {"command": "speckit.test"}
+                name: {"command": "specdat.test"}
                 for name in CANONICAL_EVENTS
             }
         }
@@ -361,7 +361,7 @@ class TestClaudeJsonMerging:
         manifest.record_existing = MagicMock()
 
         events = {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "Edit|Write"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "Edit|Write"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
 
@@ -375,7 +375,7 @@ class TestClaudeJsonMerging:
         inner = data["hooks"]["PreToolUse"][0]["hooks"][0]
         assert isinstance(inner["command"], str)
         assert "args" not in inner
-        assert "speckit.tdd.validate" in inner["command"]
+        assert "specdat.tdd.validate" in inner["command"]
         assert "pre_tool_use" in inner["command"]
         # The dispatcher path must be prefixed with ${CLAUDE_PROJECT_DIR}/ for
         # Claude, and double-quoted so a project path with spaces doesn't
@@ -393,8 +393,8 @@ class TestClaudeJsonMerging:
 
         events = {
             "pre_tool_use": [
-                {"command": "speckit.tdd.validate"},
-                {"command": "speckit.other.check"},
+                {"command": "specdat.tdd.validate"},
+                {"command": "specdat.other.check"},
             ],
         }
         install_integration_events(integration, tmp_path, manifest, events)
@@ -402,8 +402,8 @@ class TestClaudeJsonMerging:
         data = json.loads((tmp_path / ".claude/settings.json").read_text())
         inner_hooks = data["hooks"]["PreToolUse"][0]["hooks"]
         commands = [h["command"] for h in inner_hooks]
-        assert any("speckit.tdd.validate" in c for c in commands)
-        assert any("speckit.other.check" in c for c in commands)
+        assert any("specdat.tdd.validate" in c for c in commands)
+        assert any("specdat.other.check" in c for c in commands)
 
     def test_remove_preserves_user_hooks(self, tmp_path):
         integration = ClaudeIntegration()
@@ -436,7 +436,7 @@ class TestClaudeJsonMerging:
         )
 
         events = {
-            "pre_tool_use": [{"command": "speckit.tdd.validate"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
         remove_integration_events(integration, tmp_path, manifest)
@@ -451,7 +451,7 @@ class TestClaudeJsonMerging:
 # -- Copilot events JSON writing --------------------------------------------
 
 class TestCopilotJsonWriting:
-    """Test Copilot dedicated .github/hooks/speckit.json generation."""
+    """Test Copilot dedicated .github/hooks/specdat.json generation."""
 
     def test_copilot_json_generation(self, tmp_path):
         integration = CopilotIntegration()
@@ -461,11 +461,11 @@ class TestCopilotJsonWriting:
         manifest.record_existing = MagicMock()
 
         events = {
-            "session_start": [{"command": "speckit.agent-context.update", "timeout": 60}],
+            "session_start": [{"command": "specdat.agent-context.update", "timeout": 60}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
 
-        config_path = tmp_path / ".github/hooks/speckit.json"
+        config_path = tmp_path / ".github/hooks/specdat.json"
         assert config_path.is_file()
         data = json.loads(config_path.read_text())
         assert data["version"] == 1
@@ -474,12 +474,12 @@ class TestCopilotJsonWriting:
         entry = data["hooks"]["sessionStart"][0]
         assert entry["type"] == "command"
         # #6: a complete shell command string (not command+args).
-        assert "speckit.agent-context.update" in entry["bash"]
+        assert "specdat.agent-context.update" in entry["bash"]
         assert "session_start" in entry["bash"]
         # S4: bash and powershell get independent OS-targeted interpreters so
         # a config generated on one OS works on the other. R2: command/event
         # args are shell-quoted for each target shell.
-        assert "speckit.agent-context.update" in entry["powershell"]
+        assert "specdat.agent-context.update" in entry["powershell"]
         assert entry["bash"] != entry["powershell"]
         # bash uses POSIX interpreter python3 (shlex.quote leaves safe tokens
         # bare); powershell uses python single-quoted with the & call operator
@@ -488,8 +488,8 @@ class TestCopilotJsonWriting:
         assert entry["powershell"].startswith("& 'python' ")
         # PowerShell always single-quotes; POSIX leaves metacharacter-free
         # identifiers bare (shlex.quote only quotes when needed).
-        assert "'speckit.agent-context.update'" in entry["powershell"]
-        assert "speckit.agent-context.update" in entry["bash"]
+        assert "'specdat.agent-context.update'" in entry["powershell"]
+        assert "specdat.agent-context.update" in entry["bash"]
         # R2: native timeout gets the buffer (60 + 5 = 65) so the agent's
         # outer cap fires after the dispatcher's inner subprocess timeout.
         assert entry["timeoutSec"] == 65
@@ -509,7 +509,7 @@ class TestCursorJsonWriting:
 
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         data = json.loads((tmp_path / ".cursor/hooks.json").read_text())
         assert data["version"] == 1
@@ -527,7 +527,7 @@ class TestCursorJsonWriting:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         data = json.loads(config_path.read_text())
         assert data["version"] == 1
@@ -542,8 +542,8 @@ class TestCursorJsonWriting:
 
         events = {
             "pre_tool_use": [
-                {"command": "speckit.first", "matcher": "Edit"},
-                {"command": "speckit.second", "matcher": "Bash"},
+                {"command": "specdat.first", "matcher": "Edit"},
+                {"command": "specdat.second", "matcher": "Bash"},
             ],
         }
         install_integration_events(integration, tmp_path, manifest, events)
@@ -554,9 +554,9 @@ class TestCursorJsonWriting:
         # Each group holds exactly its own handler.
         by_matcher = {g["matcher"]: g["hooks"] for g in groups}
         assert len(by_matcher["Edit"]) == 1
-        assert "speckit.first" in by_matcher["Edit"][0]["command"]
+        assert "specdat.first" in by_matcher["Edit"][0]["command"]
         assert len(by_matcher["Bash"]) == 1
-        assert "speckit.second" in by_matcher["Bash"][0]["command"]
+        assert "specdat.second" in by_matcher["Bash"][0]["command"]
 
     def test_nested_shared_matcher_stays_one_group(self, tmp_path):
         """S3: handlers sharing a matcher stay in a single matcher-group."""
@@ -568,8 +568,8 @@ class TestCursorJsonWriting:
 
         events = {
             "pre_tool_use": [
-                {"command": "speckit.first", "matcher": "Edit"},
-                {"command": "speckit.second", "matcher": "Edit"},
+                {"command": "specdat.first", "matcher": "Edit"},
+                {"command": "specdat.second", "matcher": "Edit"},
             ],
         }
         install_integration_events(integration, tmp_path, manifest, events)
@@ -627,7 +627,7 @@ class TestDevinRootNestedFormat:
 
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         data = json.loads((tmp_path / ".devin/hooks.v1.json").read_text())
         # Event keys are top-level (no "hooks" wrapper).
@@ -653,7 +653,7 @@ class TestDevinRootNestedFormat:
         manifest.remove = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"stop": [{"command": "speckit.end"}]},
+            {"stop": [{"command": "specdat.end"}]},
         )
         remove_integration_events(integration, tmp_path, manifest)
 
@@ -734,35 +734,35 @@ class TestContextInjectionEnvelopes:
         # argument so the dispatcher can populate hookEventName. The default
         # timeout (60s) is always emitted as the 4th arg to keep positional
         # alignment (R3).
-        cmd_gemini_start = _dispatcher_command(gemini, Path("/proj"), "speckit.boot", "session_start")
+        cmd_gemini_start = _dispatcher_command(gemini, Path("/proj"), "specdat.boot", "session_start")
         assert cmd_gemini_start.endswith(" 60 hookSpecificOutput SessionStart")
 
-        cmd_gemini_prompt = _dispatcher_command(gemini, Path("/proj"), "speckit.prompt", "user_prompt_submit")
+        cmd_gemini_prompt = _dispatcher_command(gemini, Path("/proj"), "specdat.prompt", "user_prompt_submit")
         assert cmd_gemini_prompt.endswith(" 60 hookSpecificOutput BeforeAgent")
 
-        cmd_gemini_tool = _dispatcher_command(gemini, Path("/proj"), "speckit.guard", "pre_tool_use")
+        cmd_gemini_tool = _dispatcher_command(gemini, Path("/proj"), "specdat.guard", "pre_tool_use")
         assert cmd_gemini_tool.endswith(" 60 suppress")
 
         # Qwen uses the same hookSpecificOutput protocol with its own native
         # event names; verify hookEventName threading for Qwen's CamelCase names.
         qwen = QwenIntegration()
-        cmd_qwen_start = _dispatcher_command(qwen, Path("/proj"), "speckit.boot", "session_start")
+        cmd_qwen_start = _dispatcher_command(qwen, Path("/proj"), "specdat.boot", "session_start")
         assert cmd_qwen_start.endswith(" 60 hookSpecificOutput SessionStart")
-        cmd_qwen_prompt = _dispatcher_command(qwen, Path("/proj"), "speckit.prompt", "user_prompt_submit")
+        cmd_qwen_prompt = _dispatcher_command(qwen, Path("/proj"), "specdat.prompt", "user_prompt_submit")
         assert cmd_qwen_prompt.endswith(" 60 hookSpecificOutput UserPromptSubmit")
 
         copilot = CopilotIntegration()
         assert _context_envelope_for(copilot, "session_start") == "additionalContext"
         assert _context_envelope_for(copilot, "user_prompt_submit") == "additionalContext"
-        cmd_copilot_start = _dispatcher_command(copilot, Path("/proj"), "speckit.boot", "session_start")
+        cmd_copilot_start = _dispatcher_command(copilot, Path("/proj"), "specdat.boot", "session_start")
         assert cmd_copilot_start.endswith(" 60 additionalContext")
-        cmd_copilot_prompt = _dispatcher_command(copilot, Path("/proj"), "speckit.prompt", "user_prompt_submit")
+        cmd_copilot_prompt = _dispatcher_command(copilot, Path("/proj"), "specdat.prompt", "user_prompt_submit")
         assert cmd_copilot_prompt.endswith(" 60 additionalContext")
 
         cursor = CursorAgentIntegration()
         assert _context_envelope_for(cursor, "session_start") == "additional_context"
         assert _context_envelope_for(cursor, "user_prompt_submit") == "suppress"
-        cmd_cursor_start = _dispatcher_command(cursor, Path("/proj"), "speckit.boot", "session_start")
+        cmd_cursor_start = _dispatcher_command(cursor, Path("/proj"), "specdat.boot", "session_start")
         assert cmd_cursor_start.endswith(" 60 additional_context")
 
         claude = ClaudeIntegration()
@@ -779,11 +779,11 @@ class TestDispatcherCommandQuoting:
         from specify_cli.events import _dispatcher_command
 
         cmd = _dispatcher_command(
-            ClaudeIntegration(), tmp_path, "speckit.x; rm -rf /", "pre_tool_use",
+            ClaudeIntegration(), tmp_path, "specdat.x; rm -rf /", "pre_tool_use",
             target_os="posix",
         )
         # The metacharacter-bearing command is single-quoted as one argument.
-        assert "'speckit.x; rm -rf /'" in cmd
+        assert "'specdat.x; rm -rf /'" in cmd
 
     def test_interpreter_with_space_is_quoted_posix(self, tmp_path):
         import shlex
@@ -794,27 +794,27 @@ class TestDispatcherCommandQuoting:
         venv.write_text("#!/bin/sh\n")
         proj = tmp_path
         cmd = _dispatcher_command(
-            ClaudeIntegration(), proj, "speckit.x.y", "stop", target_os="host",
+            ClaudeIntegration(), proj, "specdat.x.y", "stop", target_os="host",
         )
         # The command must tokenize back into interpreter + dispatcher + 2 args.
         tokens = shlex.split(cmd)
         # dispatcher token carries the ${CLAUDE_PROJECT_DIR} prefix (double-
         # quoted in the raw string, but shlex.split strips the quotes).
         assert any("events.py" in t for t in tokens)
-        assert "speckit.x.y" in tokens
+        assert "specdat.x.y" in tokens
         assert "stop" in tokens
 
     def test_windows_target_uses_powershell_quoting(self, tmp_path):
         from specify_cli.events import _dispatcher_command
 
         cmd = _dispatcher_command(
-            CopilotIntegration(), tmp_path, "speckit.x.y", "session_start",
+            CopilotIntegration(), tmp_path, "specdat.x.y", "session_start",
             target_os="windows",
         )
         # PowerShell single-quoted literals, and the & call operator so the
         # quoted interpreter is actually invoked (C1).
         assert cmd.startswith("& ")
-        assert "'speckit.x.y'" in cmd
+        assert "'specdat.x.y'" in cmd
         assert "'session_start'" in cmd
 
     def test_host_target_never_emits_powershell_quotes(self, tmp_path):
@@ -824,14 +824,14 @@ class TestDispatcherCommandQuoting:
         from specify_cli.events import _shell_quote
         # Safe tokens pass through bare under host (POSIX), not PS-quoted.
         assert _shell_quote("python3", "host") == "python3"
-        assert _shell_quote("speckit.x.y", "host") == "speckit.x.y"
+        assert _shell_quote("specdat.x.y", "host") == "specdat.x.y"
 
     def test_claude_dispatcher_double_quoted_for_spaces(self, tmp_path):
         """C2: Claude's ${CLAUDE_PROJECT_DIR} dispatcher path is double-quoted
         so a project path containing spaces doesn't word-split."""
         from specify_cli.events import _dispatcher_command
         cmd = _dispatcher_command(
-            ClaudeIntegration(), tmp_path, "speckit.x.y", "stop", target_os="host",
+            ClaudeIntegration(), tmp_path, "specdat.x.y", "stop", target_os="host",
         )
         assert '"${CLAUDE_PROJECT_DIR}/.specify/events.py"' in cmd
 
@@ -853,7 +853,7 @@ class TestTomlMatcherEscaping:
         # string; it must be escaped.
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.x.y", "matcher": 'Ba"sh'}]},
+            {"pre_tool_use": [{"command": "specdat.x.y", "matcher": 'Ba"sh'}]},
         )
         content = (tmp_path / ".codex" / "config.toml").read_text()
         # Round-trips through a TOML parser without error.
@@ -892,7 +892,7 @@ class TestTomlUnreadableConfig:
 
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
 
         # User bytes preserved and the skipped file is not tracked (S5).
@@ -906,7 +906,7 @@ class TestTomlUnreadableConfig:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         config_path = tmp_path / ".codex" / "config.toml"
         assert config_path.is_file()
@@ -934,20 +934,20 @@ class TestOpencodePluginMerging:
         manifest.record_existing = MagicMock()
 
         events = {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "Edit"}],
-            "session_start": [{"command": "speckit.agent-context.update"}],
-            "session_end": [{"command": "speckit.agent-context.teardown"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "Edit"}],
+            "session_start": [{"command": "specdat.agent-context.update"}],
+            "session_end": [{"command": "specdat.agent-context.teardown"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
 
-        plugin_path = tmp_path / ".opencode/plugin/speckit-events.ts"
+        plugin_path = tmp_path / ".opencode/plugin/specdat-events.ts"
         assert plugin_path.is_file()
         content = plugin_path.read_text()
         assert "runEvent" in content
         assert "tool.execute.before" in content
         assert "experimental.chat.system.transform" in content
-        assert "speckit.tdd.validate" in content
-        assert "speckit.agent-context.update" in content
+        assert "specdat.tdd.validate" in content
+        assert "specdat.agent-context.update" in content
         # #13: failures must propagate via throw, not process.exit(2) which
         # would kill the OpenCode host process.
         assert "process.exit(2)" not in content
@@ -976,11 +976,11 @@ class TestOpencodePluginMerging:
         manifest.record_existing = MagicMock()
 
         events = {
-            "user_prompt_submit": [{"command": "speckit.discover"}],
+            "user_prompt_submit": [{"command": "specdat.discover"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
 
-        plugin_path = tmp_path / ".opencode/plugin/speckit-events.ts"
+        plugin_path = tmp_path / ".opencode/plugin/specdat-events.ts"
         assert plugin_path.is_file()
         content = plugin_path.read_text()
         assert "chat.message" in content
@@ -1006,9 +1006,9 @@ class TestOpencodePluginMerging:
         venv_bin.parent.mkdir(parents=True)
         venv_bin.write_text("#!/bin/sh\n")
 
-        events = {"session_start": [{"command": "speckit.boot"}]}
+        events = {"session_start": [{"command": "specdat.boot"}]}
         install_integration_events(integration, tmp_path, manifest, events)
-        content = (tmp_path / ".opencode/plugin/speckit-events.ts").read_text()
+        content = (tmp_path / ".opencode/plugin/specdat-events.ts").read_text()
         # Runtime venv-interpreter preference is baked into the resolver.
         assert ".venv" in content and "python" in content
         # Dispatcher is resolved from `directory`, not process.cwd() (C8).
@@ -1036,14 +1036,14 @@ class TestOpencodePluginMerging:
 
         events = {
             "session_start": [
-                {"command": "speckit.first.boot"},
-                {"command": "speckit.second.boot"},
+                {"command": "specdat.first.boot"},
+                {"command": "specdat.second.boot"},
             ],
         }
         install_integration_events(integration, tmp_path, manifest, events)
-        content = (tmp_path / ".opencode/plugin/speckit-events.ts").read_text()
-        assert "speckit.first.boot" in content
-        assert "speckit.second.boot" in content
+        content = (tmp_path / ".opencode/plugin/specdat-events.ts").read_text()
+        assert "specdat.first.boot" in content
+        assert "specdat.second.boot" in content
         # Suppressed #6: each handler call is wrapped in try/catch and errors aggregated.
         assert "try {" in content
         assert "errors.push(" in content
@@ -1059,16 +1059,16 @@ class TestOpencodePluginMerging:
         manifest.record_existing = MagicMock()
 
         events = {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "Edit"}],
-            "post_tool_use": [{"command": "speckit.tdd.after"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "Edit"}],
+            "post_tool_use": [{"command": "specdat.tdd.after"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
-        content = (tmp_path / ".opencode/plugin/speckit-events.ts").read_text()
+        content = (tmp_path / ".opencode/plugin/specdat-events.ts").read_text()
         # runEvent signature carries both input and output. S1: command/event
         # are JSON string literals (double-quoted, escaped). S3: the per-
         # handler timeout (seconds) is threaded as the 5th arg.
-        assert 'runEvent("speckit.tdd.validate", "pre_tool_use", input, output, 60)' in content
-        assert 'runEvent("speckit.tdd.after", "post_tool_use", input, output, 60)' in content
+        assert 'runEvent("specdat.tdd.validate", "pre_tool_use", input, output, 60)' in content
+        assert 'runEvent("specdat.tdd.after", "post_tool_use", input, output, 60)' in content
         # Tool callbacks pass both arguments through.
         assert "_pre_tool_use(input, output)" in content
         assert "_post_tool_use(input, output)" in content
@@ -1086,16 +1086,16 @@ class TestOpencodePluginMerging:
         # A command and matcher containing characters that would break a
         # single-quoted TS literal.
         events = {
-            "pre_tool_use": [{"command": "speckit.x'y`code", "matcher": "Ed'it"}],
+            "pre_tool_use": [{"command": "specdat.x'y`code", "matcher": "Ed'it"}],
         }
         install_integration_events(integration, tmp_path, manifest, events)
-        content = (tmp_path / ".opencode/plugin/speckit-events.ts").read_text()
+        content = (tmp_path / ".opencode/plugin/specdat-events.ts").read_text()
         # The value must appear inside a JSON double-quoted literal, not a
         # single-quoted TS literal (which a quote/backtick would break).
-        assert json.dumps("speckit.x'y`code") in content
-        # The dangerous single-quoted form (runEvent('speckit.x'y...')) —
+        assert json.dumps("specdat.x'y`code") in content
+        # The dangerous single-quoted form (runEvent('specdat.x'y...')) —
         # where the embedded quote would terminate the literal — is absent.
-        assert "runEvent('speckit.x" not in content
+        assert "runEvent('specdat.x" not in content
         assert json.dumps("ed'it") in content
 
 
@@ -1118,7 +1118,7 @@ class TestCommandRunner:
         ext_dir = tmp_path / ".specify" / "extensions" / ext_id
         cmds_dir = ext_dir / "commands"
         cmds_dir.mkdir(parents=True)
-        # Command name is speckit.selftest.extension but the file is selftest.md.
+        # Command name is specdat.selftest.extension but the file is selftest.md.
         (ext_dir / "extension.yml").write_text(
             "schema_version: '1.0'\n"
             "extension:\n"
@@ -1127,10 +1127,10 @@ class TestCommandRunner:
             "  version: 1.0.0\n"
             "  description: test\n"
             "requires:\n"
-            "  speckit_version: '>=0.1'\n"
+            "  specdat_version: '>=0.1'\n"
             "provides:\n"
             "  commands:\n"
-            "    - name: speckit.selftest.extension\n"
+            "    - name: specdat.selftest.extension\n"
             "      file: commands/selftest.md\n",
             encoding="utf-8",
         )
@@ -1142,7 +1142,7 @@ class TestCommandRunner:
         )
 
         template, resolved_ext = _find_command_template(
-            "speckit.selftest.extension", tmp_path
+            "specdat.selftest.extension", tmp_path
         )
         assert template is not None
         assert template.name == "selftest.md"
@@ -1165,10 +1165,10 @@ class TestCommandRunner:
                 "schema_version": "1.0",
                 "extension": {"id": "my-ext", "name": "My Ext", "version": "1.0.0",
                               "description": "test"},
-                "requires": {"speckit_version": ">=0.1"},
-                "provides": {"commands": [{"name": "speckit.my-ext.boot",
+                "requires": {"specdat_version": ">=0.1"},
+                "provides": {"commands": [{"name": "specdat.my-ext.boot",
                                            "file": "commands/boot.md"}]},
-                "events": {"session_start": {"command": "speckit.my-ext.boot"}},
+                "events": {"session_start": {"command": "specdat.my-ext.boot"}},
             }),
             encoding="utf-8",
         )
@@ -1176,12 +1176,12 @@ class TestCommandRunner:
         ExtensionRegistry(tmp_path / ".specify" / "extensions").add(
             "my-ext", {"enabled": False}
         )
-        template, _ = _find_command_template("speckit.my-ext.boot", tmp_path)
+        template, _ = _find_command_template("specdat.my-ext.boot", tmp_path)
         assert template is None, "Disabled extension's command was resolved (manifest loop)."
 
         # Disk-fallback path (step 2): stem == command name.
-        (cmds_dir / "speckit.my-ext.boot.md").write_text("---\ndescription: \"x\"\n---\nBody\n", encoding="utf-8")
-        template, _ = _find_command_template("speckit.my-ext.boot", tmp_path)
+        (cmds_dir / "specdat.my-ext.boot.md").write_text("---\ndescription: \"x\"\n---\nBody\n", encoding="utf-8")
+        template, _ = _find_command_template("specdat.my-ext.boot", tmp_path)
         assert template is None, "Disabled extension's command was resolved (disk fallback)."
 
     def test_run_command_resolves_and_executes(self, tmp_path):
@@ -1209,7 +1209,7 @@ class TestCommandRunner:
         if platform.system().lower().startswith("win"):
             return
 
-        code = resolve_and_run_event_command("speckit.test", "session_start", "{}", tmp_path)
+        code = resolve_and_run_event_command("specdat.test", "session_start", "{}", tmp_path)
         assert code == 0
 
     def test_py_variant_anchored_under_specify(self, tmp_path):
@@ -1367,7 +1367,7 @@ class TestCommandRunner:
         subdir.mkdir()
         try:
             _os.chdir(subdir)
-            code = resolve_and_run_event_command("speckit.cwd", "session_start", "{}", tmp_path)
+            code = resolve_and_run_event_command("specdat.cwd", "session_start", "{}", tmp_path)
         finally:
             _os.chdir(prev)
         assert code == 0
@@ -1385,7 +1385,7 @@ class TestCommandRunner:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         content = (tmp_path / EVENTS_DISPATCHER_REL).read_text()
         # Delegates to specify_cli when importable and confinement is present.
@@ -1413,7 +1413,7 @@ class TestCommandRunner:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         dispatcher = tmp_path / EVENTS_DISPATCHER_REL
         assert dispatcher.is_file()
@@ -1445,7 +1445,7 @@ class TestCommandRunner:
         env = dict(os.environ)
         env["PYTHONPATH"] = str(fake_dir)
         result = _sp.run(
-            [_sys.executable, str(dispatcher), "speckit.boot", "session_start", "60"],
+            [_sys.executable, str(dispatcher), "specdat.boot", "session_start", "60"],
             input='{"tool_name":"x"}',
             capture_output=True,
             text=True,
@@ -1470,7 +1470,7 @@ class TestCommandRunner:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         dispatcher = tmp_path / EVENTS_DISPATCHER_REL
         cmd_dir = tmp_path / ".specify" / "templates" / "commands"
@@ -1494,7 +1494,7 @@ class TestCommandRunner:
         env = dict(os.environ)
         env["PYTHONPATH"] = str(fake_dir)
         result = _sp.run(
-            [_sys.executable, str(dispatcher), "speckit.boot", "session_start", "60"],
+            [_sys.executable, str(dispatcher), "specdat.boot", "session_start", "60"],
             input="{}",
             capture_output=True,
             text=True,
@@ -1514,7 +1514,7 @@ class TestCommandRunner:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate", "timeout": 300}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate", "timeout": 300}]},
         )
         content = (tmp_path / EVENTS_DISPATCHER_REL).read_text()
         # The dispatcher accepts a 4th argv element as the timeout.
@@ -1526,7 +1526,7 @@ class TestCommandRunner:
         so the dispatcher receives it. Claude uses seconds (default unit)."""
         from specify_cli.events import _dispatcher_command
         cmd = _dispatcher_command(
-            ClaudeIntegration(), tmp_path, "speckit.x.y", "stop",
+            ClaudeIntegration(), tmp_path, "specdat.x.y", "stop",
             timeout_seconds=300,
         )
         # R2: the raw seconds (no conversion, no buffer) are appended as the
@@ -1540,7 +1540,7 @@ class TestCommandRunner:
         from specify_cli.events import _dispatcher_command
         from specify_cli.integrations.gemini import GeminiIntegration
         cmd = _dispatcher_command(
-            GeminiIntegration(), tmp_path, "speckit.x.y", "pre_tool_use",
+            GeminiIntegration(), tmp_path, "specdat.x.y", "pre_tool_use",
             timeout_seconds=60,
         )
         # 60 seconds (not 60000) is passed to the dispatcher.
@@ -1703,7 +1703,7 @@ class TestCommandRunner:
         manifest.record_existing = MagicMock()
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         dispatcher = tmp_path / EVENTS_DISPATCHER_REL
         marker = tmp_path / "should-not-run.out"
@@ -1728,7 +1728,7 @@ class TestCommandRunner:
         env = dict(os.environ)
         env["PYTHONPATH"] = str(fake_dir)
         result = _sp.run(
-            [_sys.executable, str(dispatcher), "speckit.boot", "session_start", "60"],
+            [_sys.executable, str(dispatcher), "specdat.boot", "session_start", "60"],
             input="{}",
             capture_output=True,
             text=True,
@@ -1760,7 +1760,7 @@ class TestMergeIdempotency:
         config_path = tmp_path / ".claude/settings.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
 
-        events = {"pre_tool_use": [{"command": "speckit.tdd.validate"}]}
+        events = {"pre_tool_use": [{"command": "specdat.tdd.validate"}]}
         for _ in range(2):
             manifest = _claude_manifest(tmp_path)
             install_integration_events(integration, tmp_path, manifest, events)
@@ -1771,7 +1771,7 @@ class TestMergeIdempotency:
         assert len(groups) == 1
         inner = groups[0]["hooks"]
         assert len(inner) == 1
-        assert "speckit.tdd.validate" in inner[0]["command"]
+        assert "specdat.tdd.validate" in inner[0]["command"]
 
     def test_override_change_removes_stale_event(self, tmp_path):
         """#11: when the resolved set changes from pre_tool_use to stop, the
@@ -1782,11 +1782,11 @@ class TestMergeIdempotency:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"stop": [{"command": "speckit.end"}]},
+            {"stop": [{"command": "specdat.end"}]},
         )
 
         data = json.loads(config_path.read_text())
@@ -1804,7 +1804,7 @@ class TestEmptyMapRemoval:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         assert config_path.is_file()
 
@@ -1820,13 +1820,13 @@ class TestTeardownDataSafety:
     """#14/#22/#23: preserve user content, delete Spec-Kit-created empties."""
 
     def test_remove_deletes_spec_kit_created_config(self, tmp_path):
-        """#14: a config Spec Kit created from scratch is deleted (not left as
+        """#14: a config SpecDat created from scratch is deleted (not left as
         ``{}``) so manifest.uninstall() doesn't preserve an empty stub."""
         integration = ClaudeIntegration()
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         config_path = tmp_path / ".claude/settings.json"
         assert config_path.is_file()
@@ -1853,7 +1853,7 @@ class TestTeardownDataSafety:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"stop": [{"command": "speckit.end"}]},
+            {"stop": [{"command": "specdat.end"}]},
         )
         remove_integration_events(integration, tmp_path, manifest)
 
@@ -1886,7 +1886,7 @@ class TestTeardownDataSafety:
         manifest = IntegrationManifest(integration.key, tmp_path, version="test")
         install_integration_events(
             integration, tmp_path, manifest,
-            {"stop": [{"command": "speckit.end"}]},
+            {"stop": [{"command": "specdat.end"}]},
         )
         manifest.save()
 
@@ -1910,7 +1910,7 @@ class TestTeardownDataSafety:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         # User content preserved verbatim — not reset to {}.
         assert config_path.read_text() == jsonc
@@ -1923,7 +1923,7 @@ class TestTeardownDataSafety:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
 
         assert config_path.is_dir()
@@ -1938,7 +1938,7 @@ class TestTeardownDataSafety:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         assert config_path.read_text() == malformed
 
@@ -1949,7 +1949,7 @@ class TestCopilotMergeTeardown:
 
     def test_copilot_merge_preserves_user_hooks(self, tmp_path):
         integration = CopilotIntegration()
-        config_path = tmp_path / ".github/hooks/speckit.json"
+        config_path = tmp_path / ".github/hooks/specdat.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps({
             "version": 1,
@@ -1960,17 +1960,17 @@ class TestCopilotMergeTeardown:
 
         install_integration_events(
             integration, tmp_path, _claude_manifest(tmp_path),
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         data = json.loads(config_path.read_text())
         entries = data["hooks"]["sessionStart"]
         bash_cmds = [e.get("bash") for e in entries]
         assert "user-hook" in bash_cmds
-        assert any("speckit.boot" in c for c in bash_cmds)
+        assert any("specdat.boot" in c for c in bash_cmds)
 
     def test_copilot_teardown_removes_only_owned_entries(self, tmp_path):
         integration = CopilotIntegration()
-        config_path = tmp_path / ".github/hooks/speckit.json"
+        config_path = tmp_path / ".github/hooks/specdat.json"
         config_path.parent.mkdir(parents=True, exist_ok=True)
         config_path.write_text(json.dumps({
             "version": 1,
@@ -1982,7 +1982,7 @@ class TestCopilotMergeTeardown:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         remove_integration_events(integration, tmp_path, manifest)
 
@@ -1996,9 +1996,9 @@ class TestCopilotMergeTeardown:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
-        config_path = tmp_path / ".github/hooks/speckit.json"
+        config_path = tmp_path / ".github/hooks/specdat.json"
         assert config_path.is_file()
         remove_integration_events(integration, tmp_path, manifest)
         assert not config_path.exists()
@@ -2021,7 +2021,7 @@ class TestSharedDispatcherRefcount:
         claude_manifest = _claude_manifest(tmp_path)
         install_integration_events(
             claude, tmp_path, claude_manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         # Install codex's events (re-writes shared dispatcher + codex config).
         codex_manifest = MagicMock(spec=IntegrationManifest)
@@ -2031,7 +2031,7 @@ class TestSharedDispatcherRefcount:
         codex_manifest.remove = MagicMock()
         install_integration_events(
             codex, tmp_path, codex_manifest,
-            {"pre_tool_use": [{"command": "speckit.codex.check"}]},
+            {"pre_tool_use": [{"command": "specdat.codex.check"}]},
         )
 
         # Persist a codex manifest on disk so the refcount check finds it.
@@ -2070,7 +2070,7 @@ class TestSafeWriteDestination:
         with pytest.raises(ValueError, match="(?i)symlink|escapes|outside"):
             install_integration_events(
                 integration, tmp_path, _claude_manifest(tmp_path),
-                {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+                {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
             )
         # No content written through the symlink.
         assert not (outside / "settings.json").exists()
@@ -2085,7 +2085,7 @@ class TestSafeWriteDestination:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         config_path = tmp_path / ".codex" / "config.toml"
         assert config_path.is_file()
@@ -2107,7 +2107,7 @@ class TestSafeWriteDestination:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         config_path = tmp_path / ".claude" / "settings.json"
         assert config_path.is_file()
@@ -2127,9 +2127,9 @@ class TestSafeWriteDestination:
         manifest = _claude_manifest(tmp_path)
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
-        plugin_path = tmp_path / ".opencode" / "plugin" / "speckit-events.ts"
+        plugin_path = tmp_path / ".opencode" / "plugin" / "specdat-events.ts"
         assert plugin_path.is_file()
 
         outside = tmp_path / "outside.ts"
@@ -2137,7 +2137,7 @@ class TestSafeWriteDestination:
         plugin_path.unlink()
         os.symlink(outside, plugin_path)
 
-        manifest.files[".opencode/plugin/speckit-events.ts"] = "hash"
+        manifest.files[".opencode/plugin/specdat-events.ts"] = "hash"
         with pytest.raises(ValueError, match="(?i)symlink|escapes|outside"):
             remove_integration_events(integration, tmp_path, manifest)
         assert outside.read_text() == "// external"
@@ -2150,7 +2150,7 @@ class TestValidateEventsCommandType:
 
     def test_non_string_command_rejected(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"pre_tool_use": {"command": ["speckit.tdd.validate"]}}}
+        data = {"events": {"pre_tool_use": {"command": ["specdat.tdd.validate"]}}}
         with pytest.raises(ValidationError, match="(?i)command.*string"):
             validate_events(data)
 
@@ -2173,9 +2173,9 @@ class TestCollectExtensionEventsEnabledFlag:
             "extension:\n  id: my-ext\n  name: My Ext\n  version: 1.0.0\n"
             "  description: test\n"
             "schema_version: '1.0'\n"
-            "requires:\n  speckit_version: '>=0.1'\n"
+            "requires:\n  specdat_version: '>=0.1'\n"
             "provides:\n  commands: []\n"
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
         registry = ExtensionRegistry(tmp_path / ".specify" / "extensions")
@@ -2193,16 +2193,16 @@ class TestCollectExtensionEventsEnabledFlag:
             "extension:\n  id: my-ext\n  name: My Ext\n  version: 1.0.0\n"
             "  description: test\n"
             "schema_version: '1.0'\n"
-            "requires:\n  speckit_version: '>=0.1'\n"
+            "requires:\n  specdat_version: '>=0.1'\n"
             "provides:\n  commands: []\n"
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
         registry = ExtensionRegistry(tmp_path / ".specify" / "extensions")
         registry.add("my-ext", {"enabled": True})
 
         result = collect_extension_events(tmp_path)
-        assert result == {"session_start": [{"command": "speckit.my-ext.boot"}]}
+        assert result == {"session_start": [{"command": "specdat.my-ext.boot"}]}
 
 
 class TestRefreshIntegrationEvents:
@@ -2218,7 +2218,7 @@ class TestRefreshIntegrationEvents:
         manifest = IntegrationManifest(integration.key, tmp_path, version="test")
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.my-ext.check"}]},
+            {"pre_tool_use": [{"command": "specdat.my-ext.check"}]},
         )
         manifest.save()
         config_path = tmp_path / ".claude/settings.json"
@@ -2255,7 +2255,7 @@ class TestRefreshIntegrationEvents:
         ext_dir = tmp_path / ".specify" / "extensions" / "my-ext"
         ext_dir.mkdir(parents=True)
         (ext_dir / "extension.yml").write_text(
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
         state_path = tmp_path / ".specify" / "integration.json"
@@ -2285,7 +2285,7 @@ class TestRefreshIntegrationEvents:
         ext_dir = tmp_path / ".specify" / "extensions" / "my-ext"
         ext_dir.mkdir(parents=True)
         (ext_dir / "extension.yml").write_text(
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
         # Store the integration with --events false in parsed_options.
@@ -2323,20 +2323,20 @@ class TestOverridePreserveLayers:
             "  claude:\n"
             "    events:\n"
             "      stop:\n"
-            "        command: speckit.valid.stop\n"
+            "        command: specdat.valid.stop\n"
             "      pre_tool_use:\n"
             "        command: [not-a-string]\n",
             encoding="utf-8",
         )
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
         # Built-in default survived (override was abandoned on the invalid entry).
         assert "post_tool_use" in result
-        assert result["post_tool_use"] == [{"command": "speckit.tdd.validate"}]
+        assert result["post_tool_use"] == [{"command": "specdat.tdd.validate"}]
 
     def test_explicit_empty_override_disables(self, tmp_path):
         """A fully-valid explicit `events: {}` override still disables."""
@@ -2350,7 +2350,7 @@ class TestOverridePreserveLayers:
         )
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
@@ -2370,7 +2370,7 @@ class TestOverridePreserveLayers:
         )
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
@@ -2389,7 +2389,7 @@ class TestOverridePreserveLayers:
         )
         result = resolve_events(
             "claude",
-            {"events": {"post_tool_use": {"command": "speckit.tdd.validate"}}},
+            {"events": {"post_tool_use": {"command": "specdat.tdd.validate"}}},
             tmp_path,
             None,
         )
@@ -2405,7 +2405,7 @@ class TestMatcherValidation:
 
     def test_non_string_matcher_rejected_in_manifest(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"pre_tool_use": {"command": "speckit.x.y", "matcher": []}}}
+        data = {"events": {"pre_tool_use": {"command": "specdat.x.y", "matcher": []}}}
         with pytest.raises(ValidationError, match="(?i)matcher.*string"):
             validate_events(data)
 
@@ -2419,13 +2419,13 @@ class TestMatcherValidation:
             "  claude:\n"
             "    events:\n"
             "      pre_tool_use:\n"
-            "        command: speckit.x.y\n"
+            "        command: specdat.x.y\n"
             "        matcher: []\n",
             encoding="utf-8",
         )
         result = resolve_events(
             "claude",
-            {"events": {"stop": {"command": "speckit.end"}}},
+            {"events": {"stop": {"command": "specdat.end"}}},
             tmp_path,
             None,
         )
@@ -2438,19 +2438,19 @@ class TestTimeoutValidation:
 
     def test_non_int_timeout_rejected_in_manifest(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"pre_tool_use": {"command": "speckit.x.y", "timeout": "60"}}}
+        data = {"events": {"pre_tool_use": {"command": "specdat.x.y", "timeout": "60"}}}
         with pytest.raises(ValidationError, match="(?i)timeout.*positive integer"):
             validate_events(data)
 
     def test_boolean_timeout_rejected_in_manifest(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"pre_tool_use": {"command": "speckit.x.y", "timeout": True}}}
+        data = {"events": {"pre_tool_use": {"command": "specdat.x.y", "timeout": True}}}
         with pytest.raises(ValidationError, match="(?i)timeout.*positive integer"):
             validate_events(data)
 
     def test_zero_or_negative_timeout_rejected_in_manifest(self):
         from specify_cli.extensions import ValidationError
-        data = {"events": {"pre_tool_use": {"command": "speckit.x.y", "timeout": 0}}}
+        data = {"events": {"pre_tool_use": {"command": "specdat.x.y", "timeout": 0}}}
         with pytest.raises(ValidationError, match="(?i)timeout.*positive integer"):
             validate_events(data)
 
@@ -2475,10 +2475,10 @@ class TestEventCommandRefCanonicalization:
                     "version": "1.0.0",
                     "description": "test",
                 },
-                "requires": {"speckit_version": ">=0.1"},
+                "requires": {"specdat_version": ">=0.1"},
                 "provides": {
                     "commands": [
-                        {"name": "speckit.my-ext.boot", "file": "commands/boot.md"}
+                        {"name": "specdat.my-ext.boot", "file": "commands/boot.md"}
                     ]
                 },
                 "events": {
@@ -2488,7 +2488,7 @@ class TestEventCommandRefCanonicalization:
             encoding="utf-8",
         )
         manifest = ExtensionManifest(manifest_path)
-        assert manifest.data["events"]["session_start"]["command"] == "speckit.my-ext.boot"
+        assert manifest.data["events"]["session_start"]["command"] == "specdat.my-ext.boot"
         assert any(
             "Event 'session_start' referenced command 'my-ext.boot'" in w
             for w in manifest.warnings
@@ -2516,7 +2516,7 @@ class TestSkippedMergeNotTracked:
 
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         # The JSONC file must NOT have been recorded (would cause uninstall()
         # to delete it later). Only the dispatcher (which we wrote) is tracked.
@@ -2544,7 +2544,7 @@ class TestDispatcherManifestClaimDroppedOnRetain:
         claude_manifest = IntegrationManifest(claude.key, tmp_path, version="test")
         install_integration_events(
             claude, tmp_path, claude_manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         claude_manifest.save()
 
@@ -2552,7 +2552,7 @@ class TestDispatcherManifestClaimDroppedOnRetain:
         codex_manifest = IntegrationManifest(codex.key, tmp_path, version="test")
         install_integration_events(
             codex, tmp_path, codex_manifest,
-            {"pre_tool_use": [{"command": "speckit.codex.check"}]},
+            {"pre_tool_use": [{"command": "specdat.codex.check"}]},
         )
         codex_manifest.save()
 
@@ -2589,10 +2589,10 @@ class TestDispatcherManifestClaimDroppedOnRetain:
         codex = CodexIntegration()
         # Install both so the dispatcher is shared.
         cm = IntegrationManifest(claude.key, tmp_path, version="test")
-        install_integration_events(claude, tmp_path, cm, {"pre_tool_use": [{"command": "speckit.x"}]})
+        install_integration_events(claude, tmp_path, cm, {"pre_tool_use": [{"command": "specdat.x"}]})
         cm.save()
         xm = IntegrationManifest(codex.key, tmp_path, version="test")
-        install_integration_events(codex, tmp_path, xm, {"pre_tool_use": [{"command": "speckit.y"}]})
+        install_integration_events(codex, tmp_path, xm, {"pre_tool_use": [{"command": "specdat.y"}]})
         xm.save()
         state_path = tmp_path / ".specify" / "integration.json"
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2627,7 +2627,7 @@ class TestDispatcherManifestClaimDroppedOnRetain:
         claude = ClaudeIntegration()
         # Install claude with an old manifest that records the dispatcher.
         old = IntegrationManifest(claude.key, tmp_path, version="test")
-        install_integration_events(claude, tmp_path, old, {"pre_tool_use": [{"command": "speckit.x"}]})
+        install_integration_events(claude, tmp_path, old, {"pre_tool_use": [{"command": "specdat.x"}]})
         old.save()
         state_path = tmp_path / ".specify" / "integration.json"
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2681,7 +2681,7 @@ class TestCursorVersionOnlyStubDeletion:
 
         install_integration_events(
             integration, tmp_path, manifest,
-            {"session_start": [{"command": "speckit.boot"}]},
+            {"session_start": [{"command": "specdat.boot"}]},
         )
         config_path = tmp_path / ".cursor/hooks.json"
         assert config_path.is_file()
@@ -2707,7 +2707,7 @@ class TestNonDestructiveRefresh:
         manifest = IntegrationManifest(integration.key, tmp_path, version="test")
         install_integration_events(
             integration, tmp_path, manifest,
-            {"pre_tool_use": [{"command": "speckit.tdd.validate"}]},
+            {"pre_tool_use": [{"command": "specdat.tdd.validate"}]},
         )
         manifest.save()
         config_path = tmp_path / ".claude/settings.json"
@@ -2717,7 +2717,7 @@ class TestNonDestructiveRefresh:
         ext_dir = tmp_path / ".specify" / "extensions" / "my-ext"
         ext_dir.mkdir(parents=True)
         (ext_dir / "extension.yml").write_text(
-            "events:\n  session_start:\n    command: speckit.my-ext.boot\n",
+            "events:\n  session_start:\n    command: specdat.my-ext.boot\n",
             encoding="utf-8",
         )
         state_path = tmp_path / ".specify" / "integration.json"

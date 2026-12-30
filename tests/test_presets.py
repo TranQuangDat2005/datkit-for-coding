@@ -68,7 +68,7 @@ def valid_pack_data():
             "license": "MIT",
         },
         "requires": {
-            "speckit_version": ">=0.1.0",
+            "specdat_version": ">=0.1.0",
         },
         "provides": {
             "templates": [
@@ -109,7 +109,7 @@ def pack_dir(temp_dir, valid_pack_data):
 
 @pytest.fixture
 def project_dir(temp_dir):
-    """Create a mock spec-kit project directory."""
+    """Create a mock SpecDat project directory."""
     proj_dir = temp_dir / "project"
     proj_dir.mkdir()
 
@@ -150,7 +150,7 @@ class TestPresetManifest:
         assert manifest.version == "1.0.0"
         assert manifest.description == "A test preset"
         assert manifest.author == "Test Author"
-        assert manifest.requires_speckit_version == ">=0.1.0"
+        assert manifest.requires_specdat_version == ">=0.1.0"
         assert len(manifest.templates) == 1
         assert manifest.tags == ["testing", "example"]
 
@@ -231,7 +231,7 @@ class TestPresetManifest:
         authoring slip: unquoted ``version: 1.0`` parses as a float and ``id: 2``
         as an int. TypeError is not a PresetValidationError, so it escaped
         list_installed()'s "Corrupted preset" fallback and made
-        `specify preset list` exit 1 with a raw traceback, hiding every healthy
+        `specdat preset list` exit 1 with a raw traceback, hiding every healthy
         preset too. The sibling IntegrationDescriptor already type-checks the
         same four fields.
         """
@@ -285,7 +285,7 @@ preset:
   version: {version}
   description: desc
 requires:
-  speckit_version: ">=0.1.0"
+  specdat_version: ">=0.1.0"
 provides:
   templates:
     - type: template
@@ -397,13 +397,13 @@ provides:
         with pytest.raises(PresetValidationError, match="Invalid version"):
             PresetManifest(manifest_path)
 
-    def test_missing_speckit_version(self, temp_dir, valid_pack_data):
-        """Test missing requires.speckit_version."""
-        del valid_pack_data["requires"]["speckit_version"]
+    def test_missing_specdat_version(self, temp_dir, valid_pack_data):
+        """Test missing requires.specdat_version."""
+        del valid_pack_data["requires"]["specdat_version"]
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
             yaml.dump(valid_pack_data, f)
-        with pytest.raises(PresetValidationError, match="Missing requires.speckit_version"):
+        with pytest.raises(PresetValidationError, match="Missing requires.specdat_version"):
             PresetManifest(manifest_path)
 
     @pytest.mark.parametrize(
@@ -412,14 +412,14 @@ provides:
             1.0,            # unquoted YAML float -- the likeliest authoring slip
             5,              # unquoted int
             True,           # YAML `yes`/`true`
-            None,           # `speckit_version:` written but left empty
+            None,           # `specdat_version:` written but left empty
             [">=0.1.0"],    # iterable: slips past SpecifierSet() entirely
             {"min": "0.1"},  # iterable: same
             "   ",          # blank string must not mean "any version"
         ],
     )
-    def test_non_string_speckit_version(self, temp_dir, valid_pack_data, bad):
-        """A non-string requires.speckit_version must be a PresetValidationError.
+    def test_non_string_specdat_version(self, temp_dir, valid_pack_data, bad):
+        """A non-string requires.specdat_version must be a PresetValidationError.
 
         It was presence-checked only, so it reached ``SpecifierSet(required)`` in
         check_compatibility(), which is guarded by ``except InvalidSpecifier``
@@ -428,12 +428,12 @@ provides:
         it and the failure surfaces later as ``AttributeError: 'str' object has no
         attribute 'filter'`` from inside .contains().
         """
-        valid_pack_data["requires"]["speckit_version"] = bad
+        valid_pack_data["requires"]["specdat_version"] = bad
         manifest_path = temp_dir / "preset.yml"
         with open(manifest_path, 'w') as f:
             yaml.dump(valid_pack_data, f)
         with pytest.raises(
-            PresetValidationError, match="Invalid requires.speckit_version"
+            PresetValidationError, match="Invalid requires.specdat_version"
         ):
             PresetManifest(manifest_path)
 
@@ -849,7 +849,7 @@ class TestPresetManager:
 
     def test_install_incompatible(self, project_dir, temp_dir, valid_pack_data):
         """Test installing an incompatible pack raises error."""
-        valid_pack_data["requires"]["speckit_version"] = ">=99.0.0"
+        valid_pack_data["requires"]["specdat_version"] = ">=99.0.0"
         incompat_dir = temp_dir / "incompat-pack"
         incompat_dir.mkdir()
         manifest_path = incompat_dir / "preset.yml"
@@ -1050,7 +1050,7 @@ class TestPresetManager:
         """Test compatibility check with invalid specifier."""
         manager = PresetManager(temp_dir)
         manifest = PresetManifest(pack_dir / "preset.yml")
-        manifest.data["requires"]["speckit_version"] = "not-a-specifier"
+        manifest.data["requires"]["specdat_version"] = "not-a-specifier"
         with pytest.raises(PresetCompatibilityError, match="Invalid version specifier"):
             manager.check_compatibility(manifest, "0.1.5")
 
@@ -1070,7 +1070,7 @@ class TestPresetManager:
         """
         manager = PresetManager(temp_dir)
         manifest = PresetManifest(pack_dir / "preset.yml")
-        manifest.data["requires"]["speckit_version"] = bad
+        manifest.data["requires"]["specdat_version"] = bad
         with pytest.raises(PresetCompatibilityError, match="Invalid version specifier"):
             manager.check_compatibility(manifest, "0.1.5")
 
@@ -1291,7 +1291,7 @@ class TestPresetResolver:
                 "version": "1.0.0",
                 "description": "declares a non-convention file path",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
@@ -1363,7 +1363,7 @@ class TestPresetResolver:
                 "version": "1.0.0",
                 "description": "declares a missing file path",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
@@ -1412,7 +1412,7 @@ class TestPresetResolver:
                 "version": "1.0.0",
                 "description": "declares a file: that is actually a directory",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
@@ -1677,7 +1677,7 @@ class TestPresetResolver:
         """
         # project_dir's commands dir is empty, so tier-4 cannot satisfy this.
         resolver = PresetResolver(project_dir)
-        layers = resolver.collect_all_layers("speckit.implement", "command")
+        layers = resolver.collect_all_layers("specdat.implement", "command")
         assert layers, "expected a bundled core base layer to be found"
         assert layers[-1]["source"] == "core (bundled)"
         assert layers[-1]["path"].parts[-2:] == ("commands", "implement.md")
@@ -1686,7 +1686,7 @@ class TestPresetResolver:
         """resolve() tier-5 returns the bundled core command when
         .specify/templates/commands/ lacks it (regression for #3086)."""
         resolver = PresetResolver(project_dir)
-        result = resolver.resolve("speckit.implement", "command")
+        result = resolver.resolve("specdat.implement", "command")
         assert result is not None
         assert result.parts[-2:] == ("commands", "implement.md")
 
@@ -1764,9 +1764,9 @@ class TestResolveCore:
             "extension:\n  id: bad-ext\n  name: Bad\n  version: 1.0.0\n"
             "  description: d\n  author: a\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n  commands:\n"
-            "    - name: speckit.bad-ext.mycmd\n"
+            "    - name: specdat.bad-ext.mycmd\n"
             "      file: commands/mycmd.md\n"
             "      description: My command\n"
         )
@@ -1774,7 +1774,7 @@ class TestResolveCore:
         resolver = PresetResolver(project_dir)
         # Simulate a permission error when opening the manifest file.
         with mock.patch("builtins.open", side_effect=PermissionError("denied")):
-            result = resolver.resolve_extension_command_via_manifest("speckit.bad-ext.mycmd")
+            result = resolver.resolve_extension_command_via_manifest("specdat.bad-ext.mycmd")
 
         assert result is None, "OSError during manifest load must be silently skipped"
 
@@ -1959,7 +1959,7 @@ class TestPresetCatalog:
         """Test search with cached catalog data."""
         from unittest.mock import patch
 
-        monkeypatch.delenv("SPECKIT_PRESET_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_PRESET_CATALOG_URL", raising=False)
         catalog = PresetCatalog(project_dir)
         catalog.cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -2088,7 +2088,7 @@ class TestPresetCatalog:
 
     def test_env_var_catalog_url(self, project_dir, monkeypatch):
         """Test catalog URL from environment variable."""
-        monkeypatch.setenv("SPECKIT_PRESET_CATALOG_URL", "https://custom.example.com/catalog.json")
+        monkeypatch.setenv("SPECDAT_PRESET_CATALOG_URL", "https://custom.example.com/catalog.json")
         catalog = PresetCatalog(project_dir)
         assert catalog.get_catalog_url() == "https://custom.example.com/catalog.json"
 
@@ -2370,7 +2370,7 @@ class TestPresetCatalog:
         crashing — cached payloads pass through the same shape validation
         as freshly-fetched ones.
 
-        Without this, a cache poisoned by an older spec-kit version (or a
+        Without this, a cache poisoned by an older SpecDat version (or a
         manual edit, or an upstream that briefly served a bad payload
         before the network guards landed) would re-crash every invocation
         of ``_get_merged_packs`` despite the cache being "valid" by age.
@@ -3345,9 +3345,9 @@ class TestPresetCatalogMultiCatalog:
         assert config_path.read_text(encoding="utf-8") == original
 
     def test_env_var_overrides_catalogs(self, project_dir, monkeypatch):
-        """Test that SPECKIT_PRESET_CATALOG_URL env var overrides defaults."""
+        """Test that SPECDAT_PRESET_CATALOG_URL env var overrides defaults."""
         monkeypatch.setenv(
-            "SPECKIT_PRESET_CATALOG_URL",
+            "SPECDAT_PRESET_CATALOG_URL",
             "https://custom.example.com/catalog.json",
         )
         catalog = PresetCatalog(project_dir)
@@ -3621,7 +3621,7 @@ CONSTITUTION_SYNC_PRESET_DIR = (
     Path(__file__).parent.parent / "presets" / "constitution-sync"
 )
 SELF_TEST_WRAP_WARNING = (
-    r"Cannot compose command 'speckit\.wrap-test': no base layer\. "
+    r"Cannot compose command 'specdat\.wrap-test': no base layer\. "
     r"Stale command files may remain\."
 )
 
@@ -3634,7 +3634,7 @@ CORE_TEMPLATE_NAMES = [
 ]
 
 
-def install_self_test_preset(manager: PresetManager, speckit_version: str = "0.1.5") -> PresetManifest:
+def install_self_test_preset(manager: PresetManager, specdat_version: str = "0.1.5") -> PresetManifest:
     """Install self-test while filtering its intentionally missing wrap base."""
     with warnings.catch_warnings():
         warnings.filterwarnings(
@@ -3643,7 +3643,7 @@ def install_self_test_preset(manager: PresetManager, speckit_version: str = "0.1
             category=UserWarning,
             module=r"specify_cli\.presets",
         )
-        return manager.install_from_directory(SELF_TEST_PRESET_DIR, speckit_version)
+        return manager.install_from_directory(SELF_TEST_PRESET_DIR, specdat_version)
 
 
 def install_constitution_sync_preset(manager: PresetManager) -> PresetManifest:
@@ -3669,7 +3669,7 @@ def _make_convention_constitution_preset(temp_dir: Path) -> Path:
                     "version": "1.0.0",
                     "description": "Convention-based constitution for testing",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {
                     "templates": [
                         {
@@ -3688,7 +3688,7 @@ def _make_convention_constitution_preset(temp_dir: Path) -> Path:
 class TestSelfTestPreset:
     """Tests using the self-test preset that ships with the repo.
 
-    The self-test preset ships a wrap-strategy command (``speckit.wrap-test``)
+    The self-test preset ships a wrap-strategy command (``specdat.wrap-test``)
     without a corresponding core base layer; reconciliation deliberately
     surfaces a UserWarning in that case. Tests install via
     ``install_self_test_preset`` (defined above), which scopes a narrow
@@ -3823,11 +3823,11 @@ class TestSelfTestPreset:
         manifest = PresetManifest(SELF_TEST_PRESET_DIR / "preset.yml")
         commands = [t for t in manifest.templates if t["type"] == "command"]
         assert len(commands) >= 1
-        assert commands[0]["name"] == "speckit.specify"
+        assert commands[0]["name"] == "specdat.specify"
 
     def test_self_test_command_file_exists(self):
         """Verify the self-test command file exists on disk."""
-        cmd_path = SELF_TEST_PRESET_DIR / "commands" / "speckit.specify.md"
+        cmd_path = SELF_TEST_PRESET_DIR / "commands" / "specdat.specify.md"
         assert cmd_path.exists()
         content = cmd_path.read_text()
         assert "preset:self-test" in content
@@ -3842,7 +3842,7 @@ class TestSelfTestPreset:
         install_self_test_preset(manager)
 
         # Check the skill was registered
-        cmd_file = claude_dir / "speckit-specify" / "SKILL.md"
+        cmd_file = claude_dir / "specdat-specify" / "SKILL.md"
         assert cmd_file.exists(), "Skill not registered in .claude/skills/"
         content = cmd_file.read_text()
         assert "self-test" in content
@@ -3858,7 +3858,7 @@ class TestSelfTestPreset:
         install_self_test_preset(manager)
 
         # Check the command was registered in TOML format
-        cmd_file = gemini_dir / "speckit.specify.toml"
+        cmd_file = gemini_dir / "specdat.specify.toml"
         assert cmd_file.exists(), "Command not registered in .gemini/commands/"
         content = cmd_file.read_text()
         assert "prompt" in content  # TOML format has a prompt field
@@ -3872,7 +3872,7 @@ class TestSelfTestPreset:
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        cmd_file = claude_dir / "speckit-specify" / "SKILL.md"
+        cmd_file = claude_dir / "specdat-specify" / "SKILL.md"
         assert cmd_file.exists()
 
         manager.remove("self-test")
@@ -3996,7 +3996,7 @@ class TestSelfTestPreset:
                         "repository": "https://github.com/test/core-company",
                         "license": "MIT",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -4083,7 +4083,7 @@ class TestSelfTestPreset:
                         "version": "1.0.0",
                         "description": "Wrap constitution template for testing",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -4132,7 +4132,7 @@ class TestSelfTestPreset:
                         "version": "1.0.0",
                         "description": "Higher-priority constitution",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -4218,7 +4218,7 @@ class TestSelfTestPreset:
                         "version": "1.0.0",
                         "description": "Custom-path constitution for testing",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -4306,7 +4306,7 @@ class TestSelfTestPreset:
                         "version": "1.0.0",
                         "description": "Invalid wrapping constitution",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -4331,11 +4331,11 @@ class TestSelfTestPreset:
         assert manager.registry.is_installed("invalid-wrap")
 
     def test_selfcontained_namespaced_command_scaffolds_without_extension(self, project_dir, temp_dir):
-        """A preset shipping a self-contained ``speckit.<ns>.<cmd>`` command
+        """A preset shipping a self-contained ``specdat.<ns>.<cmd>`` command
         scaffolds even when no matching extension is installed.
 
         The command template ships its own body, so it is self-contained and
-        must render just like a short ``speckit.<cmd>`` command. It is not
+        must render just like a short ``specdat.<cmd>`` command. It is not
         dropped merely because ``.specify/extensions/fakeext/`` is absent.
         """
         claude_dir = project_dir / ".claude" / "skills"
@@ -4344,7 +4344,7 @@ class TestSelfTestPreset:
         preset_dir = temp_dir / "ext-override-preset"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\nOverridden content"
         )
         manifest_data = {
@@ -4355,13 +4355,13 @@ class TestSelfTestPreset:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                         "description": "Override fakeext cmd",
                     }
                 ]
@@ -4376,7 +4376,7 @@ class TestSelfTestPreset:
         # Extension not installed, but the preset ships its own command body —
         # it must scaffold (as a native-skill SKILL.md for claude) and be
         # tracked in the preset's registered_commands.
-        skill_file = claude_dir / "speckit-fakeext-cmd" / "SKILL.md"
+        skill_file = claude_dir / "specdat-fakeext-cmd" / "SKILL.md"
         assert skill_file.exists(), "Self-contained namespaced command was dropped"
         metadata = manager.registry.get("ext-override")
         assert metadata["registered_commands"] != {}
@@ -4390,7 +4390,7 @@ class TestSelfTestPreset:
         preset_dir = temp_dir / "ext-override-preset2"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\nOverridden content"
         )
         manifest_data = {
@@ -4401,13 +4401,13 @@ class TestSelfTestPreset:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                         "description": "Override fakeext cmd",
                     }
                 ]
@@ -4419,7 +4419,7 @@ class TestSelfTestPreset:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        cmd_file = claude_dir / "speckit-fakeext-cmd" / "SKILL.md"
+        cmd_file = claude_dir / "specdat-fakeext-cmd" / "SKILL.md"
         assert cmd_file.exists(), "Skill not registered despite extension being present"
 
 
@@ -4731,7 +4731,7 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
@@ -4777,7 +4777,7 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"templates": templates},
         }
         with open(preset_dir / "preset.yml", "w") as f:
@@ -4817,7 +4817,7 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"templates": templates},
         }
         with open(preset_dir / "preset.yml", "w") as f:
@@ -4829,16 +4829,16 @@ class TestPresetSkills:
         # Simulate skills mode having been used: write init-options + create skill
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # Also create the claude commands dir so commands get registered
         (project_dir / ".claude" / "skills").mkdir(parents=True, exist_ok=True)
 
-        # Install self-test preset (has a command override for speckit.specify)
+        # Install self-test preset (has a command override for specdat.specify)
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         assert "preset:self-test" in content, "Skill should reference preset source"
@@ -4846,18 +4846,18 @@ class TestPresetSkills:
 
         # Verify it was recorded in registry, keyed by the active agent
         metadata = manager.registry.get("self-test")
-        assert "speckit-specify" in metadata.get("registered_skills", {}).get("claude", [])
+        assert "specdat-specify" in metadata.get("registered_skills", {}).get("claude", [])
 
     def _install_arg_hint_preset(self, project_dir, temp_dir, ai, skills_dir, description, arg_hint):
         """Install a preset whose command declares argument-hint; return the SKILL.md path."""
         self._write_init_options(project_dir, ai=ai)
-        self._create_skill(skills_dir, "speckit-hinttest-cmd")
+        self._create_skill(skills_dir, "specdat-hinttest-cmd")
         (project_dir / ".specify" / "extensions" / "hinttest").mkdir(parents=True, exist_ok=True)
 
         preset_dir = temp_dir / f"hint-preset-{ai}"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.hinttest.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.hinttest.cmd.md").write_text(
             "---\n"
             f'description: "{description}"\n'
             f'argument-hint: "{arg_hint}"\n'
@@ -4873,13 +4873,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.hinttest.cmd",
-                        "file": "commands/speckit.hinttest.cmd.md",
+                        "name": "specdat.hinttest.cmd",
+                        "file": "commands/specdat.hinttest.cmd.md",
                     }
                 ]
             },
@@ -4889,7 +4889,7 @@ class TestPresetSkills:
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
-        return skills_dir / "speckit-hinttest-cmd" / "SKILL.md"
+        return skills_dir / "specdat-hinttest-cmd" / "SKILL.md"
 
     def test_argument_hint_preserved_for_preset_command(self, project_dir, temp_dir):
         """argument-hint from a preset command must survive into the SKILL.md.
@@ -4934,10 +4934,10 @@ class TestPresetSkills:
         silently discarding argument-hint and leaking its value into description.
         """
         core_arg_hint = "Describe the feature you want to specify"
-        preset_description = "Wrapped speckit.specify — extra project context added"
+        preset_description = "Wrapped specdat.specify — extra project context added"
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # Place a core template that declares argument-hint
         core_cmds = project_dir / ".specify" / "templates" / "commands"
@@ -4955,7 +4955,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "wrap-hint-preset"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.specify.md").write_text(
+        (preset_dir / "commands" / "specdat.specify.md").write_text(
             "---\n"
             f'description: "{preset_description}"\n'
             "strategy: wrap\n"
@@ -4971,13 +4971,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test wrap hint inheritance",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.specify",
-                        "file": "commands/speckit.specify.md",
+                        "name": "specdat.specify",
+                        "file": "commands/specdat.specify.md",
                         "strategy": "wrap",
                     }
                 ]
@@ -4990,7 +4990,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "1.0.0")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert skill_file.exists()
         parsed = yaml.safe_load(skill_file.read_text(encoding="utf-8").split("---", 2)[1])
         # argument-hint must be inherited from core, not dropped
@@ -5006,19 +5006,19 @@ class TestPresetSkills:
         """Wrap inheritance must carry argument-hint for a command NOT in ARGUMENT_HINTS.
 
         Regression guard for issue #3991. The companion test above wraps
-        ``speckit.specify``, whose stem is in Claude's ``ARGUMENT_HINTS`` map, so
+        ``specdat.specify``, whose stem is in Claude's ``ARGUMENT_HINTS`` map, so
         the string-injection fallback in ``post_process_skill_content`` re-adds
         ``argument-hint`` even when wrap composition drops it — masking the bug.
-        This test wraps an extension-like command (``speckit.myfeature``) that is
+        This test wraps an extension-like command (``specdat.myfeature``) that is
         absent from that map, so the *only* thing that can carry the hint into the
         SKILL.md is the wrap-composition inheritance fix itself. Without the fix
         the key is dropped and this test fails.
         """
         core_arg_hint = "Custom hint that lives only on the core template"
-        preset_description = "Wrapped speckit.myfeature — extra project context added"
+        preset_description = "Wrapped specdat.myfeature — extra project context added"
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-myfeature")
+        self._create_skill(skills_dir, "specdat-myfeature")
 
         # Place a core template (extension-like command) that declares argument-hint
         core_cmds = project_dir / ".specify" / "templates" / "commands"
@@ -5036,7 +5036,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "wrap-hint-preset-unmapped"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.myfeature.md").write_text(
+        (preset_dir / "commands" / "specdat.myfeature.md").write_text(
             "---\n"
             f'description: "{preset_description}"\n'
             "strategy: wrap\n"
@@ -5052,13 +5052,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test wrap hint inheritance for an unmapped command",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.myfeature",
-                        "file": "commands/speckit.myfeature.md",
+                        "name": "specdat.myfeature",
+                        "file": "commands/specdat.myfeature.md",
                         "strategy": "wrap",
                     }
                 ]
@@ -5071,7 +5071,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "1.0.0")
 
-        skill_file = skills_dir / "speckit-myfeature" / "SKILL.md"
+        skill_file = skills_dir / "specdat-myfeature" / "SKILL.md"
         assert skill_file.exists()
         parsed = yaml.safe_load(skill_file.read_text(encoding="utf-8").split("---", 2)[1])
         # argument-hint must be inherited from core, not dropped
@@ -5084,50 +5084,50 @@ class TestPresetSkills:
         )
 
     def test_register_skills_resolves_command_refs(self, project_dir, temp_dir):
-        """Preset skill overrides must resolve __SPECKIT_COMMAND_*__ tokens (issue #2717).
+        """Preset skill overrides must resolve __SPECDAT_COMMAND_*__ tokens (issue #2717).
 
         ``_register_skills()`` previously ran only ``resolve_skill_placeholders()``,
         so command cross-references leaked into SKILL.md as raw placeholders
-        instead of rendering as ``/speckit-<cmd>`` like the command layer.
+        instead of rendering as ``/specdat-<cmd>`` like the command layer.
         """
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
             temp_dir,
             "cmdref-install",
-            "speckit.specify",
+            "specdat.specify",
             "Override specify",
-            "Run `__SPECKIT_COMMAND_SPECIFY__` then `__SPECKIT_COMMAND_PLAN__`.\n",
+            "Run `__SPECDAT_COMMAND_SPECIFY__` then `__SPECDAT_COMMAND_PLAN__`.\n",
         )
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
-        assert "__SPECKIT_COMMAND_" not in content, "raw command token leaked into SKILL.md"
-        # Claude's invoke_separator is "-", so tokens render as /speckit-<cmd>.
-        assert "/speckit-specify" in content
-        assert "/speckit-plan" in content
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
+        assert "__SPECDAT_COMMAND_" not in content, "raw command token leaked into SKILL.md"
+        # Claude's invoke_separator is "-", so tokens render as /specdat-<cmd>.
+        assert "/specdat-specify" in content
+        assert "/specdat-plan" in content
 
     def test_restore_skill_resolves_command_refs(self, project_dir, temp_dir):
         """Skill restore on preset removal must also resolve command tokens (issue #2717)."""
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         core_cmds.mkdir(parents=True, exist_ok=True)
         (core_cmds / "specify.md").write_text(
             "---\ndescription: Core specify\n---\n\n"
-            "Then run `__SPECKIT_COMMAND_PLAN__`.\n"
+            "Then run `__SPECDAT_COMMAND_PLAN__`.\n"
         )
 
         preset_dir = self._create_command_preset(
             temp_dir,
             "cmdref-restore",
-            "speckit.specify",
+            "specdat.specify",
             "Override specify",
             "Override body\n",
         )
@@ -5135,28 +5135,28 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.remove("cmdref-restore")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
-        assert "__SPECKIT_COMMAND_" not in content, "raw command token leaked on restore"
-        assert "/speckit-plan" in content
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
+        assert "__SPECDAT_COMMAND_" not in content, "raw command token leaked on restore"
+        assert "/specdat-plan" in content
 
     def test_restore_skill_preserves_dollar_command_refs(self, project_dir, temp_dir):
         """Dollar-style core refs remain native when a preset skill is removed."""
         self._write_init_options(project_dir, ai="zcode")
         skills_dir = project_dir / ".zcode" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         core_cmds.mkdir(parents=True, exist_ok=True)
         raw_core = (
             "---\ndescription: Core specify\n---\n\n"
-            "Then run `__SPECKIT_COMMAND_PLAN__`.\n"
+            "Then run `__SPECDAT_COMMAND_PLAN__`.\n"
         )
         (core_cmds / "specify.md").write_text(raw_core)
 
         preset_dir = self._create_command_preset(
             temp_dir,
             "dollar-cmdref-restore",
-            "speckit.specify",
+            "specdat.specify",
             "Override specify",
             "Override body\n",
         )
@@ -5164,35 +5164,35 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.remove("dollar-cmdref-restore")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
-        assert "$speckit-plan" in content
-        assert "/speckit-plan" not in content
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
+        assert "$specdat-plan" in content
+        assert "/specdat-plan" not in content
 
     def test_reconcile_override_skill_resolves_command_refs(self, project_dir, temp_dir):
         """Reconcile's project-override restore must resolve command tokens (issue #2717).
 
         When a preset that overrode a command is removed and a project override
         becomes the winning layer, ``_reconcile_skills`` rewrites the skill from
-        the override body — which must also render ``__SPECKIT_COMMAND_*__`` tokens.
+        the override body — which must also render ``__SPECDAT_COMMAND_*__`` tokens.
         """
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # Project override wins once the preset is removed; its body carries a
         # command cross-reference token. No core template exists for "specify",
         # so the skill is restored exclusively via the reconcile override branch.
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True, exist_ok=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override specify\n---\n\n"
-            "Then run `__SPECKIT_COMMAND_PLAN__`.\n"
+            "Then run `__SPECDAT_COMMAND_PLAN__`.\n"
         )
 
         preset_dir = self._create_command_preset(
             temp_dir,
             "cmdref-reconcile",
-            "speckit.specify",
+            "specdat.specify",
             "Preset specify",
             "Preset body\n",
         )
@@ -5200,27 +5200,27 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.remove("cmdref-reconcile")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
-        assert "override:speckit.specify" in content, "skill should be restored from the project override"
-        assert "__SPECKIT_COMMAND_" not in content, "raw command token leaked on reconcile"
-        assert "/speckit-plan" in content
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
+        assert "override:specdat.specify" in content, "skill should be restored from the project override"
+        assert "__SPECDAT_COMMAND_" not in content, "raw command token leaked on reconcile"
+        assert "/specdat-plan" in content
 
     def test_extension_restore_resolves_command_refs(self, project_dir, temp_dir):
         """Extension-backed skill restore must resolve command tokens (issue #2717).
 
         When a preset override is removed and the skill is restored from an
-        extension command body, ``__SPECKIT_COMMAND_*__`` tokens in that body
+        extension command body, ``__SPECDAT_COMMAND_*__`` tokens in that body
         must render as slash-command invocations like the core-template path.
         """
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-fakeext-cmd", body="original extension skill")
+        self._create_skill(skills_dir, "specdat-fakeext-cmd", body="original extension skill")
 
         extension_dir = project_dir / ".specify" / "extensions" / "fakeext"
         (extension_dir / "commands").mkdir(parents=True, exist_ok=True)
         (extension_dir / "commands" / "cmd.md").write_text(
             "---\ndescription: Extension fakeext cmd\n---\n\n"
-            "Then run `__SPECKIT_COMMAND_PLAN__`.\n"
+            "Then run `__SPECDAT_COMMAND_PLAN__`.\n"
         )
         extension_manifest = {
             "schema_version": "1.0",
@@ -5230,11 +5230,11 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -5247,7 +5247,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "cmdref-ext-restore",
-            "speckit.fakeext.cmd",
+            "specdat.fakeext.cmd",
             "Override fakeext cmd",
             "Override body\n",
         )
@@ -5255,21 +5255,21 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.remove("cmdref-ext-restore")
 
-        content = (skills_dir / "speckit-fakeext-cmd" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-fakeext-cmd" / "SKILL.md").read_text()
         assert "source: extension:fakeext" in content, "skill should be restored from the extension"
-        assert "__SPECKIT_COMMAND_" not in content, "raw command token leaked on extension restore"
-        assert "/speckit-plan" in content
+        assert "__SPECDAT_COMMAND_" not in content, "raw command token leaked on extension restore"
+        assert "/specdat-plan" in content
 
     def test_core_command_override_skill_uses_preset_command_description(self, project_dir, temp_dir):
         """Preset skill overrides for core commands should keep preset frontmatter descriptions."""
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-taskstoissues")
+        self._create_skill(skills_dir, "specdat-taskstoissues")
 
         preset_dir = temp_dir / "taskstoissues-description"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.repro.taskstoissues.md").write_text(
+        (preset_dir / "commands" / "specdat.repro.taskstoissues.md").write_text(
             "---\n"
             "description: COMMAND-FRONTMATTER-DESCRIPTION\n"
             "---\n\n"
@@ -5283,15 +5283,15 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.taskstoissues",
-                        "file": "commands/speckit.repro.taskstoissues.md",
+                        "name": "specdat.taskstoissues",
+                        "file": "commands/specdat.repro.taskstoissues.md",
                         "description": "MANIFEST-DESCRIPTION",
-                        "replaces": "speckit.taskstoissues",
+                        "replaces": "specdat.taskstoissues",
                         "strategy": "replace",
                     }
                 ]
@@ -5303,7 +5303,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-taskstoissues" / "SKILL.md"
+        skill_file = skills_dir / "specdat-taskstoissues" / "SKILL.md"
         content = skill_file.read_text()
         assert "description: COMMAND-FRONTMATTER-DESCRIPTION" in content
         assert "Convert tasks from tasks.md into GitHub issues." not in content
@@ -5313,7 +5313,7 @@ class TestPresetSkills:
         """Core skill restore should keep core command frontmatter descriptions."""
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-taskstoissues")
+        self._create_skill(skills_dir, "specdat-taskstoissues")
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         core_cmds.mkdir(parents=True, exist_ok=True)
@@ -5326,7 +5326,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "taskstoissues-restore",
-            "speckit.taskstoissues",
+            "specdat.taskstoissues",
             "PRESET-FRONTMATTER-DESCRIPTION",
             "preset taskstoissues body\n",
         )
@@ -5335,7 +5335,7 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.remove("taskstoissues-restore")
 
-        skill_file = skills_dir / "speckit-taskstoissues" / "SKILL.md"
+        skill_file = skills_dir / "specdat-taskstoissues" / "SKILL.md"
         content = skill_file.read_text()
         assert "description: CORE-FRONTMATTER-DESCRIPTION" in content
         assert "Convert tasks from tasks.md into GitHub issues." not in content
@@ -5346,11 +5346,11 @@ class TestPresetSkills:
         """Override skill reconciliation should keep override frontmatter descriptions."""
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-taskstoissues")
+        self._create_skill(skills_dir, "specdat-taskstoissues")
 
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.taskstoissues.md").write_text(
+        (overrides_dir / "specdat.taskstoissues.md").write_text(
             "---\n"
             "description: OVERRIDE-FRONTMATTER-DESCRIPTION\n"
             "---\n\n"
@@ -5359,7 +5359,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "taskstoissues-reconcile",
-            "speckit.taskstoissues",
+            "specdat.taskstoissues",
             "PRESET-FRONTMATTER-DESCRIPTION",
             "preset taskstoissues body\n",
         )
@@ -5367,23 +5367,23 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-taskstoissues" / "SKILL.md"
+        skill_file = skills_dir / "specdat-taskstoissues" / "SKILL.md"
         content = skill_file.read_text()
         assert "description: OVERRIDE-FRONTMATTER-DESCRIPTION" in content
         assert "Convert tasks from tasks.md into GitHub issues." not in content
-        assert "source: override:speckit.taskstoissues" in content
+        assert "source: override:specdat.taskstoissues" in content
         assert "override taskstoissues body" in content
 
     def test_skill_not_updated_when_ai_skills_disabled(self, project_dir, temp_dir):
         """When skills mode was NOT used, preset install should not touch skills."""
         self._write_init_options(project_dir, ai="qwen", ai_skills=False)
         skills_dir = project_dir / ".qwen" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="untouched")
+        self._create_skill(skills_dir, "specdat-specify", body="untouched")
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         content = skill_file.read_text()
         assert "untouched" in content, "Skill should not be modified when ai_skills=False"
 
@@ -5410,12 +5410,12 @@ class TestPresetSkills:
     def test_skill_not_updated_without_init_options(self, project_dir, temp_dir):
         """When no init-options.json exists, preset install should not touch skills."""
         skills_dir = project_dir / ".qwen" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="untouched")
+        self._create_skill(skills_dir, "specdat-specify", body="untouched")
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         file_content = skill_file.read_text()
         assert "untouched" in file_content
 
@@ -5423,7 +5423,7 @@ class TestPresetSkills:
         """When a preset is removed, skills should be restored from core templates."""
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         (project_dir / ".claude" / "skills").mkdir(parents=True, exist_ok=True)
 
@@ -5436,7 +5436,7 @@ class TestPresetSkills:
         install_self_test_preset(manager)
 
         # Verify preset content is in the skill
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:self-test" in skill_file.read_text()
 
         # Remove the preset
@@ -5452,17 +5452,17 @@ class TestPresetSkills:
     def test_skill_restored_on_preset_remove_without_project_core_templates(self, project_dir):
         """Removing a preset must restore core skills even when the project
         has no ``.specify/templates/commands`` directory of its own — which
-        is the normal case, since ``specify init`` never populates it. The
+        is the normal case, since ``specdat init`` never populates it. The
         real core commands live in the bundled core_pack/repo-root templates
         tree, and restoration must fall back there instead of deleting the
         skill outright (#3928).
         """
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # The project_dir fixture's commands dir is empty, matching a real
-        # project — specify init never populates project-local overrides
+        # project — specdat init never populates project-local overrides
         # for unmodified core commands.
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         assert core_cmds.exists() and not any(core_cmds.iterdir())
@@ -5470,7 +5470,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:self-test" in skill_file.read_text(encoding="utf-8")
 
         manager.remove("self-test")
@@ -5491,7 +5491,7 @@ class TestPresetSkills:
         bundled-core fallback added for #3928 must not replace that
         higher-priority layer.
 
-        The extension-command namespace rules (``speckit.<ext>.<command>``)
+        The extension-command namespace rules (``specdat.<ext>.<command>``)
         make a genuine end-to-end name collision with a core command
         cumbersome to construct through real manifests, so this stubs
         ``_build_extension_skill_restore_index`` to exercise the priority
@@ -5501,7 +5501,7 @@ class TestPresetSkills:
         """
         self._write_init_options(project_dir, ai="claude")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # No project-local core template override — the normal case, and
         # the one that makes the bundled-core fallback kick in at all.
@@ -5519,12 +5519,12 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:self-test" in skill_file.read_text(encoding="utf-8")
 
         fake_restore_index = {
-            "speckit-specify": {
-                "command_name": "speckit.fakeext.specify",
+            "specdat-specify": {
+                "command_name": "specdat.fakeext.specify",
                 "source_file": ext_specify_file,
                 "source": "extension:fakeext",
                 "extension_id": "fakeext",
@@ -5550,7 +5550,7 @@ class TestPresetSkills:
         """Core restore should resolve {SCRIPT}/{ARGS} placeholders like other skill paths."""
         self._write_init_options(project_dir, ai="claude", ai_skills=True, script="sh")
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="old")
+        self._create_skill(skills_dir, "specdat-specify", body="old")
         (project_dir / ".claude" / "skills").mkdir(parents=True, exist_ok=True)
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
@@ -5569,7 +5569,7 @@ class TestPresetSkills:
         install_self_test_preset(manager)
         manager.remove("self-test")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert ".specify/scripts/bash/create-new-feature.sh --json \"$ARGUMENTS\"" in content
@@ -5579,14 +5579,14 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="qwen")
         skills_dir = project_dir / ".qwen" / "skills"
         skills_dir.mkdir(parents=True, exist_ok=True)
-        (skills_dir / "speckit-specify").write_text("not-a-directory")
+        (skills_dir / "specdat-specify").write_text("not-a-directory")
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        assert (skills_dir / "speckit-specify").is_file()
+        assert (skills_dir / "specdat-specify").is_file()
         metadata = manager.registry.get("self-test")
-        assert "speckit-specify" not in metadata.get("registered_skills", {}).get("qwen", [])
+        assert "specdat-specify" not in metadata.get("registered_skills", {}).get("qwen", [])
 
     def test_no_skills_registered_when_skills_mode_disabled(self, project_dir, temp_dir):
         """Skills should not be created when skills mode is disabled."""
@@ -5599,16 +5599,16 @@ class TestPresetSkills:
         assert metadata.get("registered_skills", {}) == {}
 
     def test_extension_skill_override_matches_hyphenated_multisegment_name(self, project_dir, temp_dir):
-        """Preset overrides for speckit.<ext>.<cmd> should target speckit-<ext>-<cmd> skills."""
+        """Preset overrides for specdat.<ext>.<cmd> should target specdat-<ext>-<cmd> skills."""
         self._write_init_options(project_dir, ai="codex")
         skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(skills_dir, "speckit-fakeext-cmd", body="untouched")
+        self._create_skill(skills_dir, "specdat-fakeext-cmd", body="untouched")
         (project_dir / ".specify" / "extensions" / "fakeext").mkdir(parents=True, exist_ok=True)
 
         preset_dir = temp_dir / "ext-skill-override"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\n\npreset:ext-skill-override\n"
         )
         manifest_data = {
@@ -5619,13 +5619,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                     }
                 ]
             },
@@ -5636,21 +5636,21 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-fakeext-cmd" / "SKILL.md"
+        skill_file = skills_dir / "specdat-fakeext-cmd" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         assert "preset:ext-skill-override" in content
-        assert "name: speckit-fakeext-cmd" in content
-        assert "# Speckit Fakeext Cmd Skill" in content
+        assert "name: specdat-fakeext-cmd" in content
+        assert "# SpecDat Fakeext Cmd Skill" in content
 
         metadata = manager.registry.get("ext-skill-override")
-        assert "speckit-fakeext-cmd" in metadata.get("registered_skills", {}).get("codex", [])
+        assert "specdat-fakeext-cmd" in metadata.get("registered_skills", {}).get("codex", [])
 
     def test_extension_skill_restored_on_preset_remove(self, project_dir, temp_dir):
         """Preset removal should restore an extension-backed skill instead of deleting it."""
         self._write_init_options(project_dir, ai="codex")
         skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(skills_dir, "speckit-fakeext-cmd", body="original extension skill")
+        self._create_skill(skills_dir, "specdat-fakeext-cmd", body="original extension skill")
 
         extension_dir = project_dir / ".specify" / "extensions" / "fakeext"
         (extension_dir / "commands").mkdir(parents=True, exist_ok=True)
@@ -5674,11 +5674,11 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -5691,7 +5691,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "ext-skill-restore"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\n\npreset:ext-skill-restore\n"
         )
         preset_manifest = {
@@ -5702,13 +5702,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                     }
                 ]
             },
@@ -5719,7 +5719,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-fakeext-cmd" / "SKILL.md"
+        skill_file = skills_dir / "specdat-fakeext-cmd" / "SKILL.md"
         assert "preset:ext-skill-restore" in skill_file.read_text()
 
         manager.remove("ext-skill-restore")
@@ -5746,7 +5746,7 @@ class TestPresetSkills:
         just when the extension wins outright (replace)."""
         self._write_init_options(project_dir, ai="codex")
         skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(skills_dir, "speckit-fakeext-cmd", body="original extension skill")
+        self._create_skill(skills_dir, "specdat-fakeext-cmd", body="original extension skill")
 
         extension_dir = project_dir / ".specify" / "extensions" / "fakeext"
         (extension_dir / "commands").mkdir(parents=True, exist_ok=True)
@@ -5764,11 +5764,11 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -5781,7 +5781,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "ext-base-append-skill"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Preset overlay\n---\n\n## Extra\n"
         )
         preset_manifest = {
@@ -5792,13 +5792,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                         "strategy": "append",
                     }
                 ]
@@ -5810,7 +5810,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-fakeext-cmd" / "SKILL.md"
+        skill_file = skills_dir / "specdat-fakeext-cmd" / "SKILL.md"
         content = skill_file.read_text()
         assert ".specify/extensions/fakeext/agents/control/commander.md" in content
         assert "Read agents/control" not in content
@@ -5820,7 +5820,7 @@ class TestPresetSkills:
         """Preset removal should not delete arbitrary directories missing SKILL.md."""
         self._write_init_options(project_dir, ai="codex")
         skills_dir = project_dir / ".agents" / "skills"
-        stray_skill_dir = skills_dir / "speckit-fakeext-cmd"
+        stray_skill_dir = skills_dir / "specdat-fakeext-cmd"
         stray_skill_dir.mkdir(parents=True, exist_ok=True)
         note_file = stray_skill_dir / "notes.txt"
         note_file.write_text("user content", encoding="utf-8")
@@ -5828,7 +5828,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "ext-skill-missing-file"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\n\npreset:ext-skill-missing-file\n"
         )
         preset_manifest = {
@@ -5839,13 +5839,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                     }
                 ]
             },
@@ -5861,8 +5861,8 @@ class TestPresetSkills:
             {
                 "version": "1.0.0",
                 "source": str(preset_dir),
-                "provides_templates": ["speckit.fakeext.cmd"],
-                "registered_skills": ["speckit-fakeext-cmd"],
+                "provides_templates": ["specdat.fakeext.cmd"],
+                "registered_skills": ["specdat-fakeext-cmd"],
                 "priority": 10,
             },
         )
@@ -5875,26 +5875,26 @@ class TestPresetSkills:
     def test_kimi_legacy_dotted_skill_override_still_applies(self, project_dir, temp_dir):
         """Preset overrides should still target legacy dotted-named skill dirs.
 
-        This exercises legacy *naming* (``speckit.specify``) under the current
+        This exercises legacy *naming* (``specdat.specify``) under the current
         ``.kimi-code/`` base — distinct from the legacy ``.kimi/`` *location*.
         """
         self._write_init_options(project_dir, ai="kimi")
         skills_dir = project_dir / ".kimi-code" / "skills"
-        self._create_skill(skills_dir, "speckit.specify", body="untouched")
+        self._create_skill(skills_dir, "specdat.specify", body="untouched")
 
         (project_dir / ".kimi-code" / "commands").mkdir(parents=True, exist_ok=True)
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit.specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat.specify" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         assert "preset:self-test" in content
-        assert "name: speckit.specify" in content
+        assert "name: specdat.specify" in content
 
         metadata = manager.registry.get("self-test")
-        assert "speckit.specify" in metadata.get("registered_skills", {}).get("kimi", [])
+        assert "specdat.specify" in metadata.get("registered_skills", {}).get("kimi", [])
 
     def test_kimi_legacy_dotted_skill_reconciles_priority_winner(
         self, project_dir, temp_dir
@@ -5902,7 +5902,7 @@ class TestPresetSkills:
         """Reconciliation must carry forward recorded legacy skill names."""
         self._write_init_options(project_dir, ai="kimi")
         skills_dir = project_dir / ".kimi-code" / "skills"
-        self._create_skill(skills_dir, "speckit.specify", body="untouched")
+        self._create_skill(skills_dir, "specdat.specify", body="untouched")
         (project_dir / ".kimi-code" / "commands").mkdir(
             parents=True, exist_ok=True
         )
@@ -5910,14 +5910,14 @@ class TestPresetSkills:
         higher_dir = self._create_command_preset(
             temp_dir,
             "higher-kimi-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Higher preset",
             "Higher body",
         )
         lower_dir = self._create_command_preset(
             temp_dir,
             "lower-kimi-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Lower preset",
             "Lower body",
         )
@@ -5925,17 +5925,17 @@ class TestPresetSkills:
         manager.install_from_directory(higher_dir, "0.1.5", priority=10)
         manager.install_from_directory(lower_dir, "0.1.5", priority=20)
 
-        skill_file = skills_dir / "speckit.specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat.specify" / "SKILL.md"
         for preset_id in ("higher-kimi-preset", "lower-kimi-preset"):
             manager.registry.update(
                 preset_id,
-                {"registered_skills": {"kimi": ["speckit.specify"]}},
+                {"registered_skills": {"kimi": ["specdat.specify"]}},
             )
         skill_file.write_text(
-            "---\nname: speckit.specify\n---\n\nLower body\n",
+            "---\nname: specdat.specify\n---\n\nLower body\n",
             encoding="utf-8",
         )
-        manager._reconcile_skills(["speckit.specify"])
+        manager._reconcile_skills(["specdat.specify"])
 
         assert "Higher body" in skill_file.read_text(encoding="utf-8"), (
             "reconciliation must replace lower-priority raw content in a "
@@ -5948,7 +5948,7 @@ class TestPresetSkills:
         """Project overrides must update the recorded legacy path in place."""
         self._write_init_options(project_dir, ai="kimi")
         skills_dir = project_dir / ".kimi-code" / "skills"
-        self._create_skill(skills_dir, "speckit.specify", body="untouched")
+        self._create_skill(skills_dir, "specdat.specify", body="untouched")
         (project_dir / ".kimi-code" / "commands").mkdir(
             parents=True, exist_ok=True
         )
@@ -5956,7 +5956,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "kimi-override-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset",
             "Preset body",
         )
@@ -5964,9 +5964,9 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
         manager.registry.update(
             "kimi-override-preset",
-            {"registered_skills": {"kimi": ["speckit.specify"]}},
+            {"registered_skills": {"kimi": ["specdat.specify"]}},
         )
-        modern_skill_dir = skills_dir / "speckit-specify"
+        modern_skill_dir = skills_dir / "specdat-specify"
         if modern_skill_dir.exists():
             shutil.rmtree(modern_skill_dir)
 
@@ -5974,14 +5974,14 @@ class TestPresetSkills:
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Project override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
 
-        manager._reconcile_skills(["speckit.specify"])
+        manager._reconcile_skills(["specdat.specify"])
 
-        legacy_file = skills_dir / "speckit.specify" / "SKILL.md"
+        legacy_file = skills_dir / "specdat.specify" / "SKILL.md"
         assert "Override body" in legacy_file.read_text(encoding="utf-8")
         assert not modern_skill_dir.exists(), (
             "legacy-only ownership must not create an untracked modern path"
@@ -5991,21 +5991,21 @@ class TestPresetSkills:
         """Kimi presets should still propagate command overrides to existing skills."""
         self._write_init_options(project_dir, ai="kimi", ai_skills=False)
         skills_dir = project_dir / ".kimi-code" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="untouched")
+        self._create_skill(skills_dir, "specdat-specify", body="untouched")
 
         (project_dir / ".kimi-code" / "commands").mkdir(parents=True, exist_ok=True)
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         assert "preset:self-test" in content
-        assert "name: speckit-specify" in content
+        assert "name: specdat-specify" in content
 
         metadata = manager.registry.get("self-test")
-        assert "speckit-specify" in metadata.get("registered_skills", {}).get("kimi", [])
+        assert "specdat-specify" in metadata.get("registered_skills", {}).get("kimi", [])
 
     def test_kimi_new_skill_created_even_when_ai_skills_disabled(self, project_dir, temp_dir):
         """Kimi native skills should still receive brand-new preset commands."""
@@ -6016,7 +6016,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "kimi-new-skill"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.research.md").write_text(
+        (preset_dir / "commands" / "specdat.research.md").write_text(
             "---\n"
             "description: Kimi research workflow\n"
             "---\n\n"
@@ -6030,13 +6030,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.research",
-                        "file": "commands/speckit.research.md",
+                        "name": "specdat.research",
+                        "file": "commands/specdat.research.md",
                     }
                 ]
             },
@@ -6047,26 +6047,26 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-research" / "SKILL.md"
+        skill_file = skills_dir / "specdat-research" / "SKILL.md"
         assert skill_file.exists()
         content = skill_file.read_text()
         assert "preset:kimi-new-skill" in content
-        assert "name: speckit-research" in content
+        assert "name: specdat-research" in content
 
         metadata = manager.registry.get("kimi-new-skill")
-        assert "speckit-research" in metadata.get("registered_skills", {}).get("kimi", [])
+        assert "specdat-research" in metadata.get("registered_skills", {}).get("kimi", [])
 
     def test_kimi_preset_skill_override_resolves_script_placeholders(self, project_dir, temp_dir):
         """Kimi preset skill overrides should resolve placeholders and rewrite project paths."""
         self._write_init_options(project_dir, ai="kimi", ai_skills=False, script="sh")
         skills_dir = project_dir / ".kimi-code" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="untouched")
+        self._create_skill(skills_dir, "specdat-specify", body="untouched")
         (project_dir / ".kimi-code" / "commands").mkdir(parents=True, exist_ok=True)
 
         preset_dir = temp_dir / "kimi-placeholder-override"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.specify.md").write_text(
+        (preset_dir / "commands" / "specdat.specify.md").write_text(
             "---\n"
             "description: Kimi placeholder override\n"
             "scripts:\n"
@@ -6083,13 +6083,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.specify",
-                        "file": "commands/speckit.specify.md",
+                        "name": "specdat.specify",
+                        "file": "commands/specdat.specify.md",
                     }
                 ]
             },
@@ -6100,7 +6100,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
         assert "{SCRIPT}" not in content
         assert "__AGENT__" not in content
         assert ".specify/scripts/bash/create-new-feature.sh --json \"$ARGUMENTS\"" in content
@@ -6112,12 +6112,12 @@ class TestPresetSkills:
         """Agy preset removal should restore native skills instead of deleting them."""
         self._write_init_options(project_dir, ai="agy", ai_skills=True)
         skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="before override")
+        self._create_skill(skills_dir, "specdat-specify", body="before override")
 
         core_command = project_dir / ".specify" / "templates" / "commands" / "specify.md"
         core_command.write_text(
             "---\n"
-            "description: Restored core specify workflow\n"
+            "description: Restored core specdat workflow\n"
             "---\n\n"
             "restored core body\n"
         )
@@ -6125,7 +6125,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "agy-override"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.specify.md").write_text(
+        (preset_dir / "commands" / "specdat.specify.md").write_text(
             "---\n"
             "description: Agy override\n"
             "---\n\n"
@@ -6139,13 +6139,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.specify",
-                        "file": "commands/speckit.specify.md",
+                        "name": "specdat.specify",
+                        "file": "commands/specdat.specify.md",
                     }
                 ]
             },
@@ -6156,14 +6156,14 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset agy body" in skill_file.read_text()
 
         assert manager.remove("agy-override") is True
         assert skill_file.exists()
         restored = skill_file.read_text()
         assert "restored core body" in restored
-        assert "name: speckit-specify" in restored
+        assert "name: specdat-specify" in restored
 
     def test_preset_skill_registration_handles_non_dict_init_options(self, project_dir, temp_dir):
         """Non-dict init-options payloads should not crash preset install/remove flows."""
@@ -6172,12 +6172,12 @@ class TestPresetSkills:
         init_options.write_text("[]")
 
         skills_dir = project_dir / ".qwen" / "skills"
-        self._create_skill(skills_dir, "speckit-specify", body="untouched")
+        self._create_skill(skills_dir, "specdat-specify", body="untouched")
 
         manager = PresetManager(project_dir)
         install_self_test_preset(manager)
 
-        skill_content = (skills_dir / "speckit-specify" / "SKILL.md").read_text()
+        skill_content = (skills_dir / "specdat-specify" / "SKILL.md").read_text()
         assert "untouched" in skill_content
 
     def test_preset_add_corrupted_init_options_fails_closed(self, project_dir, temp_dir):
@@ -6198,7 +6198,7 @@ class TestPresetSkills:
         gemini_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "corrupt-init-preset", "speckit.specify",
+            temp_dir, "corrupt-init-preset", "specdat.specify",
             "Corrupt init test", "preset body",
         )
 
@@ -6237,7 +6237,7 @@ class TestPresetSkills:
         preset_dir = temp_dir / "reconcile-active-only"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.specify.md").write_text(
+        (preset_dir / "commands" / "specdat.specify.md").write_text(
             "---\ndescription: Appended\nstrategy: append\n---\n\nAppended body\n",
             encoding="utf-8",
         )
@@ -6249,12 +6249,12 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [{
                     "type": "command",
-                    "name": "speckit.specify",
-                    "file": "commands/speckit.specify.md",
+                    "name": "specdat.specify",
+                    "file": "commands/specdat.specify.md",
                     "strategy": "append",
                 }]
             },
@@ -6288,7 +6288,7 @@ class TestPresetSkills:
 
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True, exist_ok=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override specify\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -6297,7 +6297,7 @@ class TestPresetSkills:
         gemini_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "use-reconcile-preset", "speckit.specify",
+            temp_dir, "use-reconcile-preset", "specdat.specify",
             "Preset specify", "Preset body",
         )
         manager = PresetManager(project_dir)
@@ -6308,7 +6308,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="gemini", ai_skills=False)
         manager.register_enabled_presets_for_agent("gemini")
 
-        cmd_file = gemini_dir / "speckit.specify.toml"
+        cmd_file = gemini_dir / "specdat.specify.toml"
         assert cmd_file.exists(), "sanity: gemini should get a command file at all"
         content = cmd_file.read_text()
         assert "Override body" in content, (
@@ -6329,13 +6329,13 @@ class TestPresetSkills:
 
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True, exist_ok=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override specify\n---\n\nOverride body\n",
             encoding="utf-8",
         )
 
         preset_dir = self._create_command_preset(
-            temp_dir, "hermes-reconcile-preset", "speckit.specify",
+            temp_dir, "hermes-reconcile-preset", "specdat.specify",
             "Preset specify", "Preset body",
         )
         manager = PresetManager(project_dir)
@@ -6343,17 +6343,17 @@ class TestPresetSkills:
         manager.register_enabled_presets_for_agent("hermes")
 
         skill_file = (
-            home / ".hermes" / "skills" / "speckit-specify" / "SKILL.md"
+            home / ".hermes" / "skills" / "specdat-specify" / "SKILL.md"
         )
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
         assert "Override body" in content
         assert "Preset body" not in content
         assert not list(
-            (project_dir / ".hermes" / "skills").glob("speckit-*/SKILL.md")
+            (project_dir / ".hermes" / "skills").glob("specdat-*/SKILL.md")
         )
 
-        (overrides_dir / "speckit.specify.md").unlink()
+        (overrides_dir / "specdat.specify.md").unlink()
         assert manager.remove("hermes-reconcile-preset") is True
         if skill_file.exists():
             restored = skill_file.read_text(encoding="utf-8")
@@ -6381,7 +6381,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "rescaffold-persist-preset", "speckit.specify",
+            temp_dir, "rescaffold-persist-preset", "specdat.specify",
             "Rescaffold persist test", "preset body",
         )
         manager = PresetManager(project_dir)
@@ -6401,7 +6401,7 @@ class TestPresetSkills:
         ):
             manager.register_enabled_presets_for_agent("gemini")
 
-        cmd_file = gemini_commands_dir / "speckit.specify.toml"
+        cmd_file = gemini_commands_dir / "specdat.specify.toml"
         assert cmd_file.exists(), (
             "sanity: the commands phase must have written the file before "
             "the skills phase raised"
@@ -6438,7 +6438,7 @@ class TestPresetSkills:
 
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True, exist_ok=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override specify\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -6447,7 +6447,7 @@ class TestPresetSkills:
         gemini_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "reconcile-despite-skills-failure", "speckit.specify",
+            temp_dir, "reconcile-despite-skills-failure", "specdat.specify",
             "Preset specify", "Preset body",
         )
         manager = PresetManager(project_dir)
@@ -6466,7 +6466,7 @@ class TestPresetSkills:
         ):
             manager.register_enabled_presets_for_agent("gemini")
 
-        cmd_file = gemini_dir / "speckit.specify.toml"
+        cmd_file = gemini_dir / "specdat.specify.toml"
         assert cmd_file.exists(), "sanity: gemini should get a command file at all"
         content = cmd_file.read_text()
         assert "Override body" in content, (
@@ -6486,7 +6486,7 @@ class TestPresetSkills:
 
         overrides_dir = project_dir / ".specify" / "templates" / "overrides"
         overrides_dir.mkdir(parents=True, exist_ok=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override specify\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -6494,7 +6494,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "partial-command-failure-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset specify",
             "Preset body",
         )
@@ -6504,7 +6504,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="gemini", ai_skills=False)
         gemini_dir = project_dir / ".gemini" / "commands"
         gemini_dir.mkdir(parents=True)
-        cmd_file = gemini_dir / "speckit.specify.toml"
+        cmd_file = gemini_dir / "specdat.specify.toml"
 
         def partial_register(manifest, pack_dir):
             cmd_file.write_text("Partially written preset body\n", encoding="utf-8")
@@ -6532,10 +6532,10 @@ class TestPresetSkills:
         copilot_commands_dir = project_dir / ".github" / "agents"
         copilot_commands_dir.mkdir(parents=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "copilot-skills-preset", "speckit.specify",
+            temp_dir, "copilot-skills-preset", "specdat.specify",
             "Copilot skills test", "preset body",
         )
 
@@ -6547,7 +6547,7 @@ class TestPresetSkills:
             "no .agent.md command file should be written when copilot is "
             "running in skills mode (#2948)"
         )
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:copilot-skills-preset" in skill_file.read_text()
 
     def test_rescaffold_toggle_command_to_skills_removes_stale_command_file(
@@ -6571,13 +6571,13 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "toggle-cmd-to-skill-preset", "speckit.specify",
+            temp_dir, "toggle-cmd-to-skill-preset", "specdat.specify",
             "Toggle test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
+        cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
         assert cmd_file.exists(), (
             "sanity: command mode should have written copilot's command file"
         )
@@ -6601,7 +6601,7 @@ class TestPresetSkills:
             "artifact has been unregistered, or removal will try to clean "
             "up a file that no longer exists (#2948)"
         )
-        skill_file = project_dir / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+        skill_file = project_dir / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         assert "preset:toggle-cmd-to-skill-preset" in skill_file.read_text(), (
             "sanity: the new skills-mode artifact should still be written"
         )
@@ -6609,26 +6609,26 @@ class TestPresetSkills:
     def test_rescaffold_scaffolds_selfcontained_namespaced_commands(
         self, project_dir, temp_dir
     ):
-        """A self-contained ``speckit.<ns>.<cmd>`` preset command scaffolds and
+        """A self-contained ``specdat.<ns>.<cmd>`` preset command scaffolds and
         survives rescaffold, even when no matching extension is installed.
 
         The preset ships the command body itself, so it is materialized just
-        like a short ``speckit.<cmd>`` command — both at install and through a
+        like a short ``specdat.<cmd>`` command — both at install and through a
         later reconciliation/rescaffold pass. It is not dropped by the
-        ``speckit.<ns>.<cmd>`` name shape (#4076).
+        ``specdat.<ns>.<cmd>`` name shape (#4076).
         """
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
         commands_dir = project_dir / ".github" / "agents"
         commands_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "ext-scoped-preset", "speckit.git.feature",
+            temp_dir, "ext-scoped-preset", "specdat.git.feature",
             "Ext override", "ext body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        ext_cmd = commands_dir / "speckit.git.feature.agent.md"
+        ext_cmd = commands_dir / "specdat.git.feature.agent.md"
         assert ext_cmd.exists(), (
             "sanity: install must scaffold a self-contained namespaced command "
             "even when its like-named extension isn't installed"
@@ -6645,7 +6645,7 @@ class TestPresetSkills:
     def test_rescaffold_scaffolds_selfcontained_namespaced_skills(
         self, project_dir, temp_dir
     ):
-        """A self-contained ``speckit.<ns>.<cmd>`` preset command renders its
+        """A self-contained ``specdat.<ns>.<cmd>`` preset command renders its
         skill even when no matching extension is installed."""
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         skills_dir = project_dir / ".github" / "skills"
@@ -6654,14 +6654,14 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "ext-scoped-skill-preset",
-            "speckit.git.feature",
+            "specdat.git.feature",
             "Ext override",
             "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_name = "speckit-git-feature"
+        skill_name = "specdat-git-feature"
         skill_file = skills_dir / skill_name / "SKILL.md"
         assert skill_file.exists(), (
             "install must render a self-contained namespaced command's skill "
@@ -6693,9 +6693,9 @@ class TestPresetSkills:
         preset_dir = temp_dir / "uncomposable-wrap"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        # speckit.git.feature has no core command template and no installed
+        # specdat.git.feature has no core command template and no installed
         # extension, so there is no base layer to wrap.
-        (preset_dir / "commands" / "speckit.git.feature.md").write_text(
+        (preset_dir / "commands" / "specdat.git.feature.md").write_text(
             "---\ndescription: Wrap\nstrategy: wrap\n---\n\n"
             "wrap start\n{CORE_TEMPLATE}\nwrap end\n"
         )
@@ -6707,13 +6707,13 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.git.feature",
-                        "file": "commands/speckit.git.feature.md",
+                        "name": "specdat.git.feature",
+                        "file": "commands/specdat.git.feature.md",
                         "strategy": "wrap",
                     }
                 ]
@@ -6726,7 +6726,7 @@ class TestPresetSkills:
         with pytest.warns(UserWarning, match="no base command layer"):
             manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-git-feature" / "SKILL.md"
+        skill_file = skills_dir / "specdat-git-feature" / "SKILL.md"
         assert not skill_file.exists(), (
             "an uncomposable wrap command must not be rendered as a skill"
         )
@@ -6747,21 +6747,21 @@ class TestPresetSkills:
         preset_dir = self._create_multi_command_preset(
             temp_dir,
             "same-mode-partial-command-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
         installed_dir = manager.presets_dir / "same-mode-partial-command-preset"
-        (installed_dir / "commands" / "speckit.plan.md").unlink()
+        (installed_dir / "commands" / "specdat.plan.md").unlink()
         manager.register_enabled_presets_for_agent("copilot")
 
         metadata = manager.registry.get("same-mode-partial-command-preset")
         assert set(metadata["registered_commands"]["copilot"]) == {
-            "speckit.specify",
-            "speckit.plan",
+            "specdat.specify",
+            "specdat.plan",
         }
-        assert (commands_dir / "speckit.plan.agent.md").exists()
+        assert (commands_dir / "specdat.plan.agent.md").exists()
 
     def test_same_mode_partial_skill_rescaffold_keeps_skipped_tracking(
         self, project_dir, temp_dir
@@ -6769,24 +6769,24 @@ class TestPresetSkills:
         """A partial skill refresh must keep still-live skipped artifacts tracked."""
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
-        self._create_skill(skills_dir, "speckit-plan")
+        self._create_skill(skills_dir, "specdat-specify")
+        self._create_skill(skills_dir, "specdat-plan")
         preset_dir = self._create_multi_command_preset(
             temp_dir,
             "same-mode-partial-skill-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
         installed_dir = manager.presets_dir / "same-mode-partial-skill-preset"
-        (installed_dir / "commands" / "speckit.plan.md").unlink()
+        (installed_dir / "commands" / "specdat.plan.md").unlink()
         manager.register_enabled_presets_for_agent("copilot")
 
         metadata = manager.registry.get("same-mode-partial-skill-preset")
         assert set(metadata["registered_skills"]["copilot"]) == {
-            "speckit-specify",
-            "speckit-plan",
+            "specdat-specify",
+            "specdat-plan",
         }
 
     def test_toggle_command_to_skills_preserves_old_command_on_skills_failure(
@@ -6811,13 +6811,13 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "toggle-failure-preset", "speckit.specify",
+            temp_dir, "toggle-failure-preset", "specdat.specify",
             "Toggle failure test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
+        cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
         assert cmd_file.exists(), (
             "sanity: command mode should have written copilot's command file"
         )
@@ -6868,13 +6868,13 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "toggle-empty-result-preset", "speckit.specify",
+            temp_dir, "toggle-empty-result-preset", "specdat.specify",
             "Toggle empty-result test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
+        cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
         assert cmd_file.exists(), (
             "sanity: command mode should have written copilot's command file"
         )
@@ -6883,7 +6883,7 @@ class TestPresetSkills:
         # original temp source) so _register_skills can find nothing to
         # render — a real "missing source" case, not an exception — leaving
         # registered_skills empty for copilot.
-        (manager.presets_dir / "toggle-empty-result-preset" / "commands" / "speckit.specify.md").unlink()
+        (manager.presets_dir / "toggle-empty-result-preset" / "commands" / "specdat.specify.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         manager.register_enabled_presets_for_agent("copilot")
@@ -6897,7 +6897,7 @@ class TestPresetSkills:
             "registered_commands must keep tracking copilot's still-live "
             "command file when nothing was actually replaced (#2948)"
         )
-        skill_file = project_dir / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+        skill_file = project_dir / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         assert not skill_file.exists(), (
             "sanity: no skill should have been written when the source "
             "was missing"
@@ -6921,26 +6921,26 @@ class TestPresetSkills:
 
         preset_dir = self._create_multi_command_preset(
             temp_dir, "toggle-partial-result-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        specify_cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
-        plan_cmd_file = copilot_commands_dir / "speckit.plan.agent.md"
+        specify_cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
+        plan_cmd_file = copilot_commands_dir / "specdat.plan.agent.md"
         assert specify_cmd_file.exists() and plan_cmd_file.exists(), (
             "sanity: command mode should have written both command files"
         )
         metadata = manager.registry.get("toggle-partial-result-preset")
         assert set(metadata["registered_commands"].get("copilot", [])) == {
-            "speckit.specify", "speckit.plan",
+            "specdat.specify", "specdat.plan",
         }, "sanity: both commands should be tracked for copilot"
 
         # Remove only the plan command's *installed* source so its skill
         # replacement is silently skipped (missing source), while
         # specify's succeeds — a genuine partial result, not an injected
         # exception.
-        (manager.presets_dir / "toggle-partial-result-preset" / "commands" / "speckit.plan.md").unlink()
+        (manager.presets_dir / "toggle-partial-result-preset" / "commands" / "specdat.plan.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         manager.register_enabled_presets_for_agent("copilot")
@@ -6955,21 +6955,21 @@ class TestPresetSkills:
         )
         metadata = manager.registry.get("toggle-partial-result-preset")
         tracked_commands = metadata["registered_commands"].get("copilot", [])
-        assert "speckit.specify" not in tracked_commands, (
+        assert "specdat.specify" not in tracked_commands, (
             "specify must stop being tracked as a command once its "
             "artifact has been unregistered (#2948)"
         )
-        assert "speckit.plan" in tracked_commands, (
+        assert "specdat.plan" in tracked_commands, (
             "plan must keep being tracked as a command since its old "
             "artifact is still on disk (#2948)"
         )
         specify_skill_file = (
-            project_dir / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+            project_dir / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         )
         assert "preset:toggle-partial-result-preset" in specify_skill_file.read_text(), (
             "sanity: specify's new skill artifact should exist"
         )
-        plan_skill_file = project_dir / ".github" / "skills" / "speckit-plan"
+        plan_skill_file = project_dir / ".github" / "skills" / "specdat-plan"
         assert not plan_skill_file.exists(), (
             "sanity: no skill should have been written for plan since its "
             "source was missing"
@@ -6994,18 +6994,18 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         lower_dir = self._create_command_preset(
-            temp_dir, "stale-toggle-lower-preset", "speckit.plan",
+            temp_dir, "stale-toggle-lower-preset", "specdat.plan",
             "Lower preset", "Lower body",
         )
         higher_dir = self._create_command_preset(
-            temp_dir, "stale-toggle-higher-preset", "speckit.plan",
+            temp_dir, "stale-toggle-higher-preset", "specdat.plan",
             "Higher preset", "Higher body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(lower_dir, "0.1.5", priority=20)
         manager.install_from_directory(higher_dir, "0.1.5", priority=10)
 
-        command_file = copilot_commands_dir / "speckit.plan.agent.md"
+        command_file = copilot_commands_dir / "specdat.plan.agent.md"
         assert "Higher body" in command_file.read_text(encoding="utf-8"), (
             "sanity: command mode should have written the winning preset"
         )
@@ -7014,12 +7014,12 @@ class TestPresetSkills:
         # replacement is silently skipped during the toggle — a genuine
         # partial command→skills toggle that leaves the stale
         # registered_commands entry for copilot behind.
-        (manager.presets_dir / "stale-toggle-higher-preset" / "commands" / "speckit.plan.md").unlink()
+        (manager.presets_dir / "stale-toggle-higher-preset" / "commands" / "specdat.plan.md").unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         manager.register_enabled_presets_for_agent("copilot")
 
         metadata = manager.registry.get("stale-toggle-higher-preset")
-        assert "speckit.plan" in metadata["registered_commands"].get("copilot", []), (
+        assert "specdat.plan" in metadata["registered_commands"].get("copilot", []), (
             "sanity: the partial toggle must leave the stale command "
             "tracking behind"
         )
@@ -7051,18 +7051,18 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         lower_dir = self._create_command_preset(
-            temp_dir, "inverse-toggle-lower-preset", "speckit.plan",
+            temp_dir, "inverse-toggle-lower-preset", "specdat.plan",
             "Lower preset", "Lower body",
         )
         higher_dir = self._create_command_preset(
-            temp_dir, "inverse-toggle-higher-preset", "speckit.plan",
+            temp_dir, "inverse-toggle-higher-preset", "specdat.plan",
             "Higher preset", "Higher body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(lower_dir, "0.1.5", priority=20)
         manager.install_from_directory(higher_dir, "0.1.5", priority=10)
 
-        skill_dir = project_dir / ".github" / "skills" / "speckit-plan"
+        skill_dir = project_dir / ".github" / "skills" / "specdat-plan"
         assert (skill_dir / "SKILL.md").exists(), (
             "sanity: skills mode should have written the skill"
         )
@@ -7070,7 +7070,7 @@ class TestPresetSkills:
         # Break the higher preset's installed source so its command
         # replacement never lands during the skills→command toggle,
         # leaving the skill tracked for copilot.
-        (manager.presets_dir / "inverse-toggle-higher-preset" / "commands" / "speckit.plan.md").unlink()
+        (manager.presets_dir / "inverse-toggle-higher-preset" / "commands" / "specdat.plan.md").unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
         manager.register_enabled_presets_for_agent("copilot")
 
@@ -7103,14 +7103,14 @@ class TestPresetSkills:
         lower_dir = self._create_command_preset(
             temp_dir,
             "lower-toggle-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Lower preset",
             "Lower body",
         )
         higher_dir = self._create_command_preset(
             temp_dir,
             "higher-toggle-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Higher preset",
             "Higher body",
         )
@@ -7118,14 +7118,14 @@ class TestPresetSkills:
         manager.install_from_directory(lower_dir, "0.1.5", priority=20)
         manager.install_from_directory(higher_dir, "0.1.5", priority=10)
 
-        command_file = commands_dir / "speckit.specify.agent.md"
+        command_file = commands_dir / "specdat.specify.agent.md"
         assert "Higher body" in command_file.read_text(encoding="utf-8")
 
         higher_source = (
             manager.presets_dir
             / "higher-toggle-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         )
         higher_source.unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
@@ -7166,21 +7166,21 @@ class TestPresetSkills:
         lower_dir = self._create_command_preset(
             temp_dir,
             "lower-command-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Lower preset",
             "Lower body",
         )
         higher_dir = self._create_command_preset(
             temp_dir,
             "higher-skill-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Higher preset",
             "Higher body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(lower_dir, "0.1.5", priority=20)
 
-        command_file = commands_dir / "speckit.specify.agent.md"
+        command_file = commands_dir / "specdat.specify.agent.md"
         assert command_file.exists()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
@@ -7208,14 +7208,14 @@ class TestPresetSkills:
         lower_dir = self._create_command_preset(
             temp_dir,
             "lower-skill-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Lower preset",
             "Lower body",
         )
         higher_dir = self._create_command_preset(
             temp_dir,
             "higher-command-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Higher preset",
             "Higher body",
         )
@@ -7227,7 +7227,7 @@ class TestPresetSkills:
             project_dir
             / ".github"
             / "skills"
-            / "speckit-specify"
+            / "specdat-specify"
             / "SKILL.md"
         )
         assert "Higher body" in skill_file.read_text(encoding="utf-8")
@@ -7236,7 +7236,7 @@ class TestPresetSkills:
             manager.presets_dir
             / "higher-command-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         )
         higher_source.unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
@@ -7277,7 +7277,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "override-toggle-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset",
             "Preset body",
         )
@@ -7288,7 +7288,7 @@ class TestPresetSkills:
             project_dir
             / ".github"
             / "skills"
-            / "speckit-specify"
+            / "specdat-specify"
             / "SKILL.md"
         )
         assert skill_file.exists()
@@ -7297,7 +7297,7 @@ class TestPresetSkills:
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Project override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -7305,13 +7305,13 @@ class TestPresetSkills:
             manager.presets_dir
             / "override-toggle-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         ).unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
 
         manager.register_enabled_presets_for_agent("copilot")
 
-        command_file = commands_dir / "speckit.specify.agent.md"
+        command_file = commands_dir / "specdat.specify.agent.md"
         assert "Override body" in command_file.read_text(encoding="utf-8")
         assert not skill_file.exists(), (
             "the stale preset skill must be retired once the project "
@@ -7327,12 +7327,12 @@ class TestPresetSkills:
         commands_dir = project_dir / ".github" / "agents"
         commands_dir.mkdir(parents=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
             temp_dir,
             "reconciled-override-toggle-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset",
             "Preset body",
         )
@@ -7343,7 +7343,7 @@ class TestPresetSkills:
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Project override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -7351,13 +7351,13 @@ class TestPresetSkills:
             manager.presets_dir
             / "reconciled-override-toggle-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         ).unlink()
 
         manager.register_enabled_presets_for_agent("copilot")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
-        assert "override:speckit.specify" in skill_file.read_text(
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
+        assert "override:specdat.specify" in skill_file.read_text(
             encoding="utf-8"
         )
 
@@ -7365,7 +7365,7 @@ class TestPresetSkills:
         manager.register_enabled_presets_for_agent("copilot")
 
         assert "Override body" in (
-            commands_dir / "speckit.specify.agent.md"
+            commands_dir / "specdat.specify.agent.md"
         ).read_text(encoding="utf-8")
         assert not skill_file.exists()
         metadata = manager.registry.get(
@@ -7384,27 +7384,27 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "override-skill-toggle-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset",
             "Preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        command_file = commands_dir / "speckit.specify.agent.md"
+        command_file = commands_dir / "specdat.specify.agent.md"
         assert command_file.exists()
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
         manager.registry.update(
             "override-skill-toggle-preset",
-            {"registered_skills": {"copilot": ["speckit-specify"]}},
+            {"registered_skills": {"copilot": ["specdat-specify"]}},
         )
 
         overrides_dir = (
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Project override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -7412,13 +7412,13 @@ class TestPresetSkills:
             manager.presets_dir
             / "override-skill-toggle-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         ).unlink()
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
 
         manager.register_enabled_presets_for_agent("copilot")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "Override body" in skill_file.read_text(encoding="utf-8")
         assert not command_file.exists(), (
             "the stale preset command must be retired after the project "
@@ -7438,7 +7438,7 @@ class TestPresetSkills:
         preset_dir = self._create_multi_command_preset(
             temp_dir,
             "partial-skill-failure-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
@@ -7448,7 +7448,7 @@ class TestPresetSkills:
 
         def fail_plan_source(path, *args, **kwargs):
             if (
-                path.name == "speckit.plan.md"
+                path.name == "specdat.plan.md"
                 and path.parent.name == "commands"
                 and "partial-skill-failure-preset" in path.parts
             ):
@@ -7459,7 +7459,7 @@ class TestPresetSkills:
         manager.register_enabled_presets_for_agent("copilot")
 
         metadata = manager.registry.get("partial-skill-failure-preset")
-        assert "speckit-specify" in metadata["registered_skills"].get(
+        assert "specdat-specify" in metadata["registered_skills"].get(
             "copilot", []
         ), (
             "the first successful write must be persisted before the later "
@@ -7471,7 +7471,7 @@ class TestPresetSkills:
             project_dir
             / ".github"
             / "skills"
-            / "speckit-specify"
+            / "specdat-specify"
             / "SKILL.md"
         )
         assert (
@@ -7489,7 +7489,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "partial-agent-skill-map-preset",
-            "speckit.partial-native",
+            "specdat.partial-native",
             "Partial native skill",
             "preset body",
         )
@@ -7515,12 +7515,12 @@ class TestPresetSkills:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-partial-native"
+            / "specdat-partial-native"
             / "SKILL.md"
         )
         assert codex_skill.exists()
         metadata = manager.registry.get("partial-agent-skill-map-preset")
-        assert "speckit.partial-native" in metadata[
+        assert "specdat.partial-native" in metadata[
             "registered_commands"
         ].get("codex", [])
         assert not metadata["registered_skills"].get("codex")
@@ -7540,14 +7540,14 @@ class TestPresetSkills:
         preset_dir = self._create_multi_command_preset(
             temp_dir,
             "partial-install-failure-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         original_read_text = Path.read_text
 
         def fail_plan_source(path, *args, **kwargs):
             if (
-                path.name == "speckit.plan.md"
+                path.name == "specdat.plan.md"
                 and path.parent.name == "commands"
                 and "partial-install-failure-preset" in path.parts
             ):
@@ -7565,7 +7565,7 @@ class TestPresetSkills:
             project_dir
             / ".github"
             / "skills"
-            / "speckit-specify"
+            / "specdat-specify"
             / "SKILL.md"
         )
         assert (
@@ -7588,16 +7588,16 @@ class TestPresetSkills:
         copilot_commands_dir = project_dir / ".github" / "agents"
         copilot_commands_dir.mkdir(parents=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "toggle-skill-empty-result-preset", "speckit.specify",
+            temp_dir, "toggle-skill-empty-result-preset", "specdat.specify",
             "Toggle empty-result test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:toggle-skill-empty-result-preset" in skill_file.read_text(), (
             "sanity: skills mode should have written the SKILL.md mirror"
         )
@@ -7606,7 +7606,7 @@ class TestPresetSkills:
         # _register_commands can find nothing to render — a real "missing
         # source" case, not an exception — leaving registered_commands
         # empty for copilot.
-        (manager.presets_dir / "toggle-skill-empty-result-preset" / "commands" / "speckit.specify.md").unlink()
+        (manager.presets_dir / "toggle-skill-empty-result-preset" / "commands" / "specdat.specify.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
         manager.register_enabled_presets_for_agent("copilot")
@@ -7617,7 +7617,7 @@ class TestPresetSkills:
             "(#2948)"
         )
         metadata = manager.registry.get("toggle-skill-empty-result-preset")
-        assert "speckit-specify" in metadata["registered_skills"].get("copilot", []), (
+        assert "specdat-specify" in metadata["registered_skills"].get("copilot", []), (
             "registered_skills must keep tracking copilot's still-live "
             "skill file when nothing was actually replaced (#2948)"
         )
@@ -7644,8 +7644,8 @@ class TestPresetSkills:
         copilot_commands_dir = project_dir / ".github" / "agents"
         copilot_commands_dir.mkdir(parents=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
-        self._create_skill(skills_dir, "speckit-plan")
+        self._create_skill(skills_dir, "specdat-specify")
+        self._create_skill(skills_dir, "specdat-plan")
 
         # A core template lets the retired skill restore to core content
         # instead of being removed entirely (it has nothing else to fall
@@ -7659,24 +7659,24 @@ class TestPresetSkills:
 
         preset_dir = self._create_multi_command_preset(
             temp_dir, "toggle-skill-partial-result-preset",
-            ["speckit.specify", "speckit.plan"],
+            ["specdat.specify", "specdat.plan"],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        specify_skill_file = skills_dir / "speckit-specify" / "SKILL.md"
-        plan_skill_file = skills_dir / "speckit-plan" / "SKILL.md"
+        specify_skill_file = skills_dir / "specdat-specify" / "SKILL.md"
+        plan_skill_file = skills_dir / "specdat-plan" / "SKILL.md"
         assert "preset:toggle-skill-partial-result-preset" in specify_skill_file.read_text()
         assert "preset:toggle-skill-partial-result-preset" in plan_skill_file.read_text()
         metadata = manager.registry.get("toggle-skill-partial-result-preset")
         assert set(metadata["registered_skills"].get("copilot", [])) == {
-            "speckit-specify", "speckit-plan",
+            "specdat-specify", "specdat-plan",
         }, "sanity: both skills should be tracked for copilot"
 
         # Remove only the plan command's *installed* source so its command
         # replacement is silently skipped (missing source), while
         # specify's succeeds.
-        (manager.presets_dir / "toggle-skill-partial-result-preset" / "commands" / "speckit.plan.md").unlink()
+        (manager.presets_dir / "toggle-skill-partial-result-preset" / "commands" / "specdat.plan.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=False)
         manager.register_enabled_presets_for_agent("copilot")
@@ -7691,15 +7691,15 @@ class TestPresetSkills:
         )
         metadata = manager.registry.get("toggle-skill-partial-result-preset")
         tracked_skills = metadata["registered_skills"].get("copilot", [])
-        assert "speckit-specify" not in tracked_skills, (
+        assert "specdat-specify" not in tracked_skills, (
             "specify must stop being tracked as a skill once its artifact "
             "has been unregistered/reverted (#2948)"
         )
-        assert "speckit-plan" in tracked_skills, (
+        assert "specdat-plan" in tracked_skills, (
             "plan must keep being tracked as a skill since its old "
             "artifact is still on disk (#2948)"
         )
-        assert (copilot_commands_dir / "speckit.specify.agent.md").exists(), (
+        assert (copilot_commands_dir / "specdat.specify.agent.md").exists(), (
             "sanity: specify's new command artifact should exist"
         )
 
@@ -7723,20 +7723,20 @@ class TestPresetSkills:
 
         preset_dir = self._create_multi_command_preset_with_aliases(
             temp_dir, "alias-group-success-preset",
-            [("speckit.specify", ["speckit.spec"])],
+            [("specdat.specify", ["specdat.spec"])],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        primary_cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
-        alias_cmd_file = copilot_commands_dir / "speckit.spec.agent.md"
+        primary_cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
+        alias_cmd_file = copilot_commands_dir / "specdat.spec.agent.md"
         assert primary_cmd_file.exists() and alias_cmd_file.exists(), (
             "sanity: command mode should have written both the primary "
             "and alias command files"
         )
         metadata = manager.registry.get("alias-group-success-preset")
         assert set(metadata["registered_commands"].get("copilot", [])) == {
-            "speckit.specify", "speckit.spec",
+            "specdat.specify", "specdat.spec",
         }, "sanity: both primary and alias should be tracked for copilot"
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
@@ -7757,7 +7757,7 @@ class TestPresetSkills:
             "neither the primary nor the alias should remain tracked as "
             "commands once both artifacts are retired (#2948)"
         )
-        skill_file = project_dir / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+        skill_file = project_dir / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         assert skill_file.exists(), "sanity: the primary's skill should have been written"
 
     def test_toggle_command_to_skills_keeps_alias_group_when_primary_skill_missing(
@@ -7768,7 +7768,7 @@ class TestPresetSkills:
 
         Mirror image of the group-retirement case: deleting the preset's
         own installed command source makes ``_register_skills`` genuinely
-        return nothing for ``speckit.specify``, so neither the primary nor
+        return nothing for ``specdat.specify``, so neither the primary nor
         its alias have a real replacement — both old command artifacts and
         their tracking must survive (#2948).
         """
@@ -7778,13 +7778,13 @@ class TestPresetSkills:
 
         preset_dir = self._create_multi_command_preset_with_aliases(
             temp_dir, "alias-group-failure-preset",
-            [("speckit.specify", ["speckit.spec"])],
+            [("specdat.specify", ["specdat.spec"])],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        primary_cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
-        alias_cmd_file = copilot_commands_dir / "speckit.spec.agent.md"
+        primary_cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
+        alias_cmd_file = copilot_commands_dir / "specdat.spec.agent.md"
         assert primary_cmd_file.exists() and alias_cmd_file.exists(), (
             "sanity: command mode should have written both the primary "
             "and alias command files"
@@ -7792,7 +7792,7 @@ class TestPresetSkills:
 
         # Remove the installed source so _register_skills can find nothing
         # to render for the primary — a real "missing source" case.
-        (manager.presets_dir / "alias-group-failure-preset" / "commands" / "speckit.specify.md").unlink()
+        (manager.presets_dir / "alias-group-failure-preset" / "commands" / "specdat.specify.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         manager.register_enabled_presets_for_agent("copilot")
@@ -7807,12 +7807,12 @@ class TestPresetSkills:
         )
         metadata = manager.registry.get("alias-group-failure-preset")
         assert set(metadata["registered_commands"].get("copilot", [])) == {
-            "speckit.specify", "speckit.spec",
+            "specdat.specify", "specdat.spec",
         }, (
             "both the primary and alias must keep being tracked since "
             "nothing was actually replaced (#2948)"
         )
-        skill_file = project_dir / ".github" / "skills" / "speckit-specify" / "SKILL.md"
+        skill_file = project_dir / ".github" / "skills" / "specdat-specify" / "SKILL.md"
         assert not skill_file.exists(), (
             "sanity: no skill should have been written when the source "
             "was missing"
@@ -7824,11 +7824,11 @@ class TestPresetSkills:
         """With two independent alias groups, only the group whose primary
         skill actually lands is retired; the other survives intact.
 
-        A preset with two commands (``speckit.specify`` with alias
-        ``speckit.spec``, and ``speckit.plan`` with alias
-        ``speckit.plan-alt``) where only ``speckit.plan``'s installed
-        source goes missing: ``speckit.specify``'s group (primary + alias)
-        must be fully retired, while ``speckit.plan``'s entire group
+        A preset with two commands (``specdat.specify`` with alias
+        ``specdat.spec``, and ``specdat.plan`` with alias
+        ``specdat.plan-alt``) where only ``specdat.plan``'s installed
+        source goes missing: ``specdat.specify``'s group (primary + alias)
+        must be fully retired, while ``specdat.plan``'s entire group
         (primary + alias) must survive together, since grouping is
         per-primary, not per-individual-name (#2948).
         """
@@ -7839,24 +7839,24 @@ class TestPresetSkills:
         preset_dir = self._create_multi_command_preset_with_aliases(
             temp_dir, "alias-group-partial-preset",
             [
-                ("speckit.specify", ["speckit.spec"]),
-                ("speckit.plan", ["speckit.plan-alt"]),
+                ("specdat.specify", ["specdat.spec"]),
+                ("specdat.plan", ["specdat.plan-alt"]),
             ],
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        specify_cmd = copilot_commands_dir / "speckit.specify.agent.md"
-        spec_alias_cmd = copilot_commands_dir / "speckit.spec.agent.md"
-        plan_cmd = copilot_commands_dir / "speckit.plan.agent.md"
-        plan_alias_cmd = copilot_commands_dir / "speckit.plan-alt.agent.md"
+        specify_cmd = copilot_commands_dir / "specdat.specify.agent.md"
+        spec_alias_cmd = copilot_commands_dir / "specdat.spec.agent.md"
+        plan_cmd = copilot_commands_dir / "specdat.plan.agent.md"
+        plan_alias_cmd = copilot_commands_dir / "specdat.plan-alt.agent.md"
         assert all(
             f.exists() for f in (specify_cmd, spec_alias_cmd, plan_cmd, plan_alias_cmd)
         ), "sanity: command mode should have written all four command files"
 
         # Remove only plan's installed source so its group's skill
         # replacement is silently skipped, while specify's group succeeds.
-        (manager.presets_dir / "alias-group-partial-preset" / "commands" / "speckit.plan.md").unlink()
+        (manager.presets_dir / "alias-group-partial-preset" / "commands" / "specdat.plan.md").unlink()
 
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         manager.register_enabled_presets_for_agent("copilot")
@@ -7871,7 +7871,7 @@ class TestPresetSkills:
         )
         metadata = manager.registry.get("alias-group-partial-preset")
         tracked_commands = set(metadata["registered_commands"].get("copilot", []))
-        assert tracked_commands == {"speckit.plan", "speckit.plan-alt"}, (
+        assert tracked_commands == {"specdat.plan", "specdat.plan-alt"}, (
             "only plan's group should remain tracked as commands; "
             "specify's group must be fully untracked (#2948)"
         )
@@ -7894,7 +7894,7 @@ class TestPresetSkills:
         copilot_commands_dir = project_dir / ".github" / "agents"
         copilot_commands_dir.mkdir(parents=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         # A core template lets the stale skill restore to core content
         # (instead of being removed entirely, since it has nothing to fall
@@ -7907,13 +7907,13 @@ class TestPresetSkills:
         )
 
         preset_dir = self._create_command_preset(
-            temp_dir, "toggle-skill-to-cmd-preset", "speckit.specify",
+            temp_dir, "toggle-skill-to-cmd-preset", "specdat.specify",
             "Toggle test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:toggle-skill-to-cmd-preset" in skill_file.read_text(), (
             "sanity: skills mode should have written the SKILL.md mirror"
         )
@@ -7941,7 +7941,7 @@ class TestPresetSkills:
             "registered_skills must stop tracking copilot once its "
             "artifact has been unregistered/restored (#2948)"
         )
-        cmd_file = copilot_commands_dir / "speckit.specify.agent.md"
+        cmd_file = copilot_commands_dir / "specdat.specify.agent.md"
         assert cmd_file.exists(), (
             "sanity: the new command-mode artifact should still be written"
         )
@@ -7978,19 +7978,19 @@ class TestPresetSkills:
         # install and the later switch both find an existing skill to
         # overwrite via _register_commands/_register_skills.
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "multi-skill-agent-preset", "speckit.specify",
+            temp_dir, "multi-skill-agent-preset", "specdat.specify",
             "Multi skill agent test", "preset body",
         )
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:multi-skill-agent-preset" in claude_skill.read_text()
 
         # Switch the active agent to codex (a different skill-mode agent)
@@ -7999,7 +7999,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         manager.register_enabled_presets_for_agent("codex")
 
-        codex_skill = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        codex_skill = codex_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:multi-skill-agent-preset" in codex_skill.read_text(), (
             "sanity: switching to codex should rescaffold the preset there"
         )
@@ -8030,11 +8030,11 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         preset_dir = self._create_command_preset(
             temp_dir,
             "native-root-recovery-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Native root recovery",
             "preset body",
         )
@@ -8046,10 +8046,10 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         manager.register_enabled_presets_for_agent("codex")
 
-        skill_file = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = codex_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:native-root-recovery-preset" in skill_file.read_text()
         metadata = manager.registry.get("native-root-recovery-preset")
-        assert "speckit.specify" in metadata["registered_commands"]["codex"]
+        assert "specdat.specify" in metadata["registered_commands"]["codex"]
 
     def test_rescaffold_migrates_legacy_flat_list_registered_skills(
         self, project_dir, temp_dir
@@ -8082,23 +8082,23 @@ class TestPresetSkills:
         )
 
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "legacy-skills-preset", "speckit.specify",
+            temp_dir, "legacy-skills-preset", "specdat.specify",
             "Legacy skills test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        # Simulate a registry entry written by a pre-#2948 spec-kit version:
+        # Simulate a registry entry written by a pre-#2948 SpecDat version:
         # registered_skills stored as a flat list with no per-agent
         # provenance, rather than the dict shape install_from_directory
         # writes today.
         manager.registry.update(
-            "legacy-skills-preset", {"registered_skills": ["speckit-specify"]},
+            "legacy-skills-preset", {"registered_skills": ["specdat-specify"]},
         )
         metadata = manager.registry.get("legacy-skills-preset")
         assert isinstance(metadata["registered_skills"], list), (
@@ -8120,7 +8120,7 @@ class TestPresetSkills:
             "un-migrated and later removal loses per-agent provenance "
             "(#2948)"
         )
-        assert registered_skills.get("claude") == ["speckit-specify"]
+        assert registered_skills.get("claude") == ["specdat-specify"]
 
         # Switch to a different skill-mode agent and rescaffold again —
         # with the dict format now in place, both directories should be
@@ -8137,8 +8137,8 @@ class TestPresetSkills:
 
         assert manager.remove("legacy-skills-preset") is True
 
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
-        codex_skill = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
+        codex_skill = codex_skills_dir / "specdat-specify" / "SKILL.md"
         for skill_file, label in ((claude_skill, "claude"), (codex_skill, "codex")):
             assert skill_file.exists(), f"{label} skill file should still exist after removal"
             content = skill_file.read_text()
@@ -8175,12 +8175,12 @@ class TestPresetSkills:
         )
 
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "legacy-direct-switch-preset", "speckit.specify",
+            temp_dir, "legacy-direct-switch-preset", "specdat.specify",
             "Legacy direct switch test", "preset body",
         )
         manager = PresetManager(project_dir)
@@ -8190,7 +8190,7 @@ class TestPresetSkills:
         # skill directory (the active agent at install time) — sanity-check
         # that the marker is actually there before simulating the legacy
         # registry format.
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:legacy-direct-switch-preset" in claude_skill.read_text(), (
             "sanity: install should have written the override under claude"
         )
@@ -8200,12 +8200,12 @@ class TestPresetSkills:
         # under claude's directory.
         manager.registry.update(
             "legacy-direct-switch-preset",
-            {"registered_skills": ["speckit-specify"]},
+            {"registered_skills": ["specdat-specify"]},
         )
 
         # Directly switch to codex — no intervening rescaffold for claude —
         # mirroring `integration use codex` / `switch codex` run right after
-        # upgrading spec-kit versions.
+        # upgrading SpecDat versions.
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         manager.register_enabled_presets_for_agent("codex")
 
@@ -8222,7 +8222,7 @@ class TestPresetSkills:
 
         assert manager.remove("legacy-direct-switch-preset") is True
 
-        codex_skill = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        codex_skill = codex_skills_dir / "specdat-specify" / "SKILL.md"
         for skill_file, label in ((claude_skill, "claude"), (codex_skill, "codex")):
             assert skill_file.exists(), f"{label} skill file should still exist after removal"
             content = skill_file.read_text()
@@ -8262,18 +8262,18 @@ class TestPresetSkills:
         )
 
         copilot_skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(copilot_skills_dir, "speckit-specify")
+        self._create_skill(copilot_skills_dir, "specdat-specify")
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "legacy-copilot-skills-preset", "speckit.specify",
+            temp_dir, "legacy-copilot-skills-preset", "specdat.specify",
             "Legacy copilot skills test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        copilot_skill = copilot_skills_dir / "speckit-specify" / "SKILL.md"
+        copilot_skill = copilot_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:legacy-copilot-skills-preset" in copilot_skill.read_text(), (
             "sanity: install should have written the override under "
             "copilot's skills directory while copilot was active in "
@@ -8291,12 +8291,12 @@ class TestPresetSkills:
         # under copilot's skills directory.
         manager.registry.update(
             "legacy-copilot-skills-preset",
-            {"registered_skills": ["speckit-specify"]},
+            {"registered_skills": ["specdat-specify"]},
         )
 
         # Directly switch to claude — no intervening rescaffold for
         # copilot — mirroring `integration use claude` run right after
-        # upgrading spec-kit versions.
+        # upgrading SpecDat versions.
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         manager.register_enabled_presets_for_agent("claude")
 
@@ -8312,7 +8312,7 @@ class TestPresetSkills:
 
         assert manager.remove("legacy-copilot-skills-preset") is True
 
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
         for skill_file, label in ((copilot_skill, "copilot"), (claude_skill, "claude")):
             assert skill_file.exists(), f"{label} skill file should still exist after removal"
             content = skill_file.read_text()
@@ -8347,7 +8347,7 @@ class TestPresetSkills:
         )
 
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         # Copilot has never been active; its command directory holds an
         # unrelated file so the directory exists, but no skills directory
         # or SKILL.md was ever written for it.
@@ -8355,7 +8355,7 @@ class TestPresetSkills:
         copilot_commands_dir.mkdir(parents=True)
 
         preset_dir = self._create_command_preset(
-            temp_dir, "no-false-attribution-preset", "speckit.specify",
+            temp_dir, "no-false-attribution-preset", "specdat.specify",
             "No false attribution test", "preset body",
         )
         manager = PresetManager(project_dir)
@@ -8363,7 +8363,7 @@ class TestPresetSkills:
 
         manager.registry.update(
             "no-false-attribution-preset",
-            {"registered_skills": ["speckit-specify"]},
+            {"registered_skills": ["specdat-specify"]},
         )
 
         # Rescaffold again for the same agent (claude) with unchanged
@@ -8389,7 +8389,7 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skill_dir = (
-            project_dir / ".claude" / "skills" / "speckit-specify"
+            project_dir / ".claude" / "skills" / "specdat-specify"
         )
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_bytes(b"\xff")
@@ -8397,15 +8397,15 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
 
         assert manager._infer_legacy_skill_provenance(
-            ["speckit-specify"], "some-pack", "claude"
-        ) == {"claude": ["speckit-specify"]}
+            ["specdat-specify"], "some-pack", "claude"
+        ) == {"claude": ["specdat-specify"]}
 
     def test_infer_legacy_skill_provenance_excludes_home_outputs(
         self, project_dir, temp_dir, monkeypatch
     ):
         home = temp_dir / "home"
         monkeypatch.setattr(Path, "home", lambda: home)
-        skill_dir = home / ".hermes" / "skills" / "speckit-specify"
+        skill_dir = home / ".hermes" / "skills" / "specdat-specify"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text(
             "---\n"
@@ -8418,10 +8418,10 @@ class TestPresetSkills:
 
         manager = PresetManager(project_dir)
         inferred = manager._infer_legacy_skill_provenance(
-            ["speckit-specify"], "some-pack", "claude"
+            ["specdat-specify"], "some-pack", "claude"
         )
 
-        assert inferred == {"claude": ["speckit-specify"]}
+        assert inferred == {"claude": ["specdat-specify"]}
         assert skill_dir.exists()
 
     def test_remove_infers_legacy_flat_list_provenance_without_prior_rescaffold(
@@ -8454,18 +8454,18 @@ class TestPresetSkills:
         )
 
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "remove-legacy-no-rescaffold-preset", "speckit.specify",
+            temp_dir, "remove-legacy-no-rescaffold-preset", "specdat.specify",
             "Remove legacy no rescaffold test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:remove-legacy-no-rescaffold-preset" in claude_skill.read_text(), (
             "sanity: install should have written the override under "
             "claude's skill directory"
@@ -8474,7 +8474,7 @@ class TestPresetSkills:
         # install behaviour by also placing the marker under codex's
         # directory directly (mirroring the old, non-active-only
         # rendering that predates this PR).
-        codex_skill = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        codex_skill = codex_skills_dir / "specdat-specify" / "SKILL.md"
         codex_skill.write_text(claude_skill.read_text(), encoding="utf-8")
 
         # Simulate a pre-#2948 registry: a flat list with no per-agent
@@ -8482,7 +8482,7 @@ class TestPresetSkills:
         # preset's marker on disk.
         manager.registry.update(
             "remove-legacy-no-rescaffold-preset",
-            {"registered_skills": ["speckit-specify"]},
+            {"registered_skills": ["specdat-specify"]},
         )
 
         # No intervening use/upgrade/rescaffold: remove() is the very
@@ -8512,10 +8512,10 @@ class TestPresetSkills:
         """
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "symlink-guard-preset", "speckit.specify",
+            temp_dir, "symlink-guard-preset", "specdat.specify",
             "Symlink guard test", "preset body",
         )
 
@@ -8523,13 +8523,13 @@ class TestPresetSkills:
         manager.install_from_directory(preset_dir, "0.1.5")
 
         metadata = manager.registry.get("symlink-guard-preset")
-        assert "speckit-specify" in metadata.get("registered_skills", {}).get("claude", [])
+        assert "specdat-specify" in metadata.get("registered_skills", {}).get("claude", [])
 
         # Simulate the claude skills directory being replaced with a symlink
         # that escapes the project root, containing an external
-        # "speckit-specify" directory that must not be touched.
+        # "specdat-specify" directory that must not be touched.
         outside_target = temp_dir / "outside-claude-skills"
-        outside_skill_dir = outside_target / "speckit-specify"
+        outside_skill_dir = outside_target / "specdat-specify"
         outside_skill_dir.mkdir(parents=True)
         sentinel = outside_skill_dir / "SKILL.md"
         sentinel.write_text("do-not-touch")
@@ -8557,34 +8557,34 @@ class TestPresetSkills:
 
         Preset A is installed while Claude is active and preset B is
         installed while Codex is active; both override the same command
-        name, so both materialize a ``speckit-specify`` skill, but in
+        name, so both materialize a ``specdat-specify`` skill, but in
         *different* agent directories. Before the provenance fix, removing
         B enumerated every existing skill-mode directory (including
-        Claude's) and restored/overwrote anything named ``speckit-specify``
+        Claude's) and restored/overwrote anything named ``specdat-specify``
         found there, corrupting A's override even though B never touched
         Claude's directory (#2948).
         """
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
 
         preset_a_dir = self._create_command_preset(
-            temp_dir, "preset-a", "speckit.specify", "Preset A", "preset A body",
+            temp_dir, "preset-a", "specdat.specify", "Preset A", "preset A body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_a_dir, "0.1.5")
 
-        claude_skill_file = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill_file = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:preset-a" in claude_skill_file.read_text()
 
         # Switch to codex and install a second preset overriding the same
         # command; codex's skills directory is entirely separate.
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
 
         preset_b_dir = self._create_command_preset(
-            temp_dir, "preset-b", "speckit.specify", "Preset B", "preset B body",
+            temp_dir, "preset-b", "specdat.specify", "Preset B", "preset B body",
         )
         manager.install_from_directory(preset_b_dir, "0.1.5")
 
@@ -8605,11 +8605,11 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-orphan")
+        self._create_skill(skills_dir, "specdat-orphan")
         preset_dir = self._create_command_preset(
             temp_dir,
             "orphan-skill-preset",
-            "speckit.orphan",
+            "specdat.orphan",
             "Orphan",
             "Preset-only body",
         )
@@ -8617,7 +8617,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_dir = skills_dir / "speckit-orphan"
+        skill_dir = skills_dir / "specdat-orphan"
         assert skill_dir.exists()
         assert manager.remove("orphan-skill-preset") is True
         assert not skill_dir.exists()
@@ -8627,19 +8627,19 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
 
         lower_dir = self._create_command_preset(
             temp_dir,
             "non-owned-lower-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Lower",
             "Lower preset body",
         )
         higher_dir = self._create_command_preset(
             temp_dir,
             "non-owned-higher-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Higher",
             "Higher preset body",
         )
@@ -8647,15 +8647,15 @@ class TestPresetSkills:
         manager.install_from_directory(lower_dir, "0.1.5", priority=10)
         manager.install_from_directory(higher_dir, "0.1.5", priority=1)
 
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         skill_file.write_text(
-            "---\nname: speckit-specify\n---\n\nUser-owned body\n",
+            "---\nname: specdat-specify\n---\n\nUser-owned body\n",
             encoding="utf-8",
         )
 
         assert manager.remove("non-owned-higher-preset") is True
         assert skill_file.read_text(encoding="utf-8") == (
-            "---\nname: speckit-specify\n---\n\nUser-owned body\n"
+            "---\nname: specdat-specify\n---\n\nUser-owned body\n"
         )
 
     def test_shared_skills_dir_restored_once_using_active_agent(
@@ -8676,7 +8676,7 @@ class TestPresetSkills:
         """
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         shared_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(shared_skills_dir, "speckit-specify")
+        self._create_skill(shared_skills_dir, "specdat-specify")
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         core_cmds.mkdir(parents=True, exist_ok=True)
@@ -8686,7 +8686,7 @@ class TestPresetSkills:
         )
 
         preset_dir = self._create_command_preset(
-            temp_dir, "shared-dir-preset", "speckit.specify",
+            temp_dir, "shared-dir-preset", "specdat.specify",
             "Shared dir test", "preset body",
         )
         manager = PresetManager(project_dir)
@@ -8734,7 +8734,7 @@ class TestPresetSkills:
             "recorded last (#2948)"
         )
 
-        skill_file = shared_skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = shared_skills_dir / "specdat-specify" / "SKILL.md"
         content = skill_file.read_text()
         assert "preset:shared-dir-preset" not in content
         assert "Core specify body" in content
@@ -8757,11 +8757,11 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
 
         preset_a_dir = self._create_command_preset(
-            temp_dir, "skills-preset-a", "speckit.specify",
+            temp_dir, "skills-preset-a", "specdat.specify",
             "Preset A", "preset A body",
         )
         preset_b_dir = self._create_command_preset(
-            temp_dir, "skills-preset-b", "speckit.specify",
+            temp_dir, "skills-preset-b", "specdat.specify",
             "Preset B", "preset B body",
         )
 
@@ -8771,7 +8771,7 @@ class TestPresetSkills:
         manager.install_from_directory(preset_b_dir, "0.1.5", priority=10)
 
         skills_dir = project_dir / ".github" / "skills"
-        skill_file = skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:skills-preset-a" in skill_file.read_text(), (
             "sanity: the higher-precedence preset should win initially"
         )
@@ -8808,7 +8808,7 @@ class TestPresetSkills:
         # *only* base layer is the "compose-base" preset installed below —
         # once it's removed, no base remains for the wrap preset to compose
         # onto.
-        cmd_name = "speckit.fake-compose-test"
+        cmd_name = "specdat.fake-compose-test"
         base_dir = self._create_command_preset(
             temp_dir, "compose-base", cmd_name, "Base", "base body",
         )
@@ -8830,7 +8830,7 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
@@ -8894,11 +8894,11 @@ class TestPresetSkills:
         gemini_dir.mkdir(parents=True)
 
         preset_b_dir = self._create_command_preset(
-            temp_dir, "hist-preset-b", "speckit.specify",
+            temp_dir, "hist-preset-b", "specdat.specify",
             "Preset B", "preset B body",
         )
         preset_a_dir = self._create_command_preset(
-            temp_dir, "hist-preset-a", "speckit.specify",
+            temp_dir, "hist-preset-a", "specdat.specify",
             "Preset A", "preset A body",
         )
 
@@ -8970,7 +8970,7 @@ class TestPresetSkills:
         gemini_dir.mkdir(parents=True)
 
         preset_a_dir = self._create_command_preset(
-            temp_dir, "orphan-preset-a", "speckit.specify",
+            temp_dir, "orphan-preset-a", "specdat.specify",
             "Preset A", "preset A body",
         )
         manager = PresetManager(project_dir)
@@ -8989,7 +8989,7 @@ class TestPresetSkills:
         # Preset B is installed only now, while opencode is the sole
         # active agent — it never writes to or tracks gemini.
         preset_b_dir = self._create_command_preset(
-            temp_dir, "orphan-preset-b", "speckit.specify",
+            temp_dir, "orphan-preset-b", "specdat.specify",
             "Preset B", "preset B body",
         )
         manager.install_from_directory(preset_b_dir, "0.1.5", priority=10)
@@ -9052,10 +9052,10 @@ class TestPresetSkills:
             "extension:\n  id: tracked-ext\n  name: Tracked\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  commands:\n"
-            "    - name: speckit.tracked\n"
+            "    - name: specdat.tracked\n"
             "      file: commands/tracked.md\n"
             "      description: Tracked command\n",
             encoding="utf-8",
@@ -9067,14 +9067,14 @@ class TestPresetSkills:
                 "source": "dev",
                 "enabled": True,
                 "registered_commands": {
-                    "opencode": ["speckit.tracked-ext.tracked"]
+                    "opencode": ["specdat.tracked-ext.tracked"]
                 },
             },
         )
 
         manager = PresetManager(project_dir)
         manager._reconcile_composed_commands(
-            ["speckit.tracked-ext.tracked"], extra_agents={"gemini"}
+            ["specdat.tracked-ext.tracked"], extra_agents={"gemini"}
         )
 
         assert list((project_dir / ".gemini" / "commands").glob("*tracked*"))
@@ -9115,11 +9115,11 @@ class TestPresetSkills:
         )
 
         preset_b_dir = self._create_command_preset(
-            temp_dir, "hist-skill-preset-b", "speckit.specify",
+            temp_dir, "hist-skill-preset-b", "specdat.specify",
             "Preset B", "preset B body",
         )
         preset_a_dir = self._create_command_preset(
-            temp_dir, "hist-skill-preset-a", "speckit.specify",
+            temp_dir, "hist-skill-preset-a", "specdat.specify",
             "Preset A", "preset A body",
         )
 
@@ -9127,7 +9127,7 @@ class TestPresetSkills:
         manager.install_from_directory(preset_b_dir, "0.1.5", priority=10)
         manager.install_from_directory(preset_a_dir, "0.1.5", priority=1)
 
-        claude_skill_file = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill_file = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:hist-skill-preset-a" in claude_skill_file.read_text(), (
             "sanity: preset A (higher precedence) should win initially"
         )
@@ -9146,7 +9146,7 @@ class TestPresetSkills:
 
         assert manager.remove("hist-skill-preset-a") is True
 
-        codex_skill_file = codex_skills_dir / "speckit-specify" / "SKILL.md"
+        codex_skill_file = codex_skills_dir / "specdat-specify" / "SKILL.md"
         assert claude_skill_file.exists(), "claude's skill file must still exist after removal"
         assert codex_skill_file.exists(), "codex's skill file must still exist after removal"
         assert "preset:hist-skill-preset-b" in claude_skill_file.read_text(), (
@@ -9164,9 +9164,9 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         claude_dir = project_dir / ".claude" / "skills"
-        self._create_skill(claude_dir, "speckit-alpha")
+        self._create_skill(claude_dir, "specdat-alpha")
         alpha_dir = self._create_command_preset(
-            temp_dir, "partial-alpha", "speckit.alpha",
+            temp_dir, "partial-alpha", "specdat.alpha",
             "Alpha", "alpha body",
         )
 
@@ -9175,29 +9175,29 @@ class TestPresetSkills:
 
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         codex_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_dir, "speckit-beta")
+        self._create_skill(codex_dir, "specdat-beta")
         beta_dir = self._create_command_preset(
-            temp_dir, "partial-beta", "speckit.beta",
+            temp_dir, "partial-beta", "specdat.beta",
             "Beta", "beta body",
         )
         manager.install_from_directory(beta_dir, "0.1.5")
 
         affected = manager._unregister_skills(
             {
-                "claude": ["speckit-alpha"],
-                "codex": ["speckit-beta"],
+                "claude": ["specdat-alpha"],
+                "codex": ["specdat-beta"],
             },
             manager.presets_dir / "partial-alpha",
         )
         manager._reconcile_skills(
-            ["speckit.alpha", "speckit.beta"],
+            ["specdat.alpha", "specdat.beta"],
             extra_skills_dirs=affected,
         )
 
-        assert (claude_dir / "speckit-alpha" / "SKILL.md").exists()
-        assert (codex_dir / "speckit-beta" / "SKILL.md").exists()
-        assert not (claude_dir / "speckit-beta").exists()
-        assert not (codex_dir / "speckit-alpha").exists()
+        assert (claude_dir / "specdat-alpha" / "SKILL.md").exists()
+        assert (codex_dir / "specdat-beta" / "SKILL.md").exists()
+        assert not (claude_dir / "specdat-beta").exists()
+        assert not (codex_dir / "specdat-alpha").exists()
 
     def test_skill_reconciliation_rejects_unsafe_managed_names(
         self, project_dir, temp_dir
@@ -9216,7 +9216,7 @@ class TestPresetSkills:
 
         manager = PresetManager(project_dir)
         manager._reconcile_skills(
-            ["speckit.specify"],
+            ["specdat.specify"],
             extra_skills_dirs={
                 skills_dir: (
                     "claude",
@@ -9255,7 +9255,7 @@ class TestPresetSkills:
         # in this class — native skill agents only overwrite already
         # existing skill directories, they don't materialize brand-new
         # ones outside of active-agent creation).
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
 
         core_cmds = project_dir / ".specify" / "templates" / "commands"
         core_cmds.mkdir(parents=True, exist_ok=True)
@@ -9265,7 +9265,7 @@ class TestPresetSkills:
         )
 
         preset_a_dir = self._create_command_preset(
-            temp_dir, "orphan-skill-preset-a", "speckit.specify",
+            temp_dir, "orphan-skill-preset-a", "specdat.specify",
             "Preset A", "preset A body",
         )
         manager = PresetManager(project_dir)
@@ -9273,7 +9273,7 @@ class TestPresetSkills:
 
         self._write_init_options(project_dir, ai="codex", ai_skills=True)
         codex_skills_dir = project_dir / ".agents" / "skills"
-        self._create_skill(codex_skills_dir, "speckit-specify")
+        self._create_skill(codex_skills_dir, "specdat-specify")
         manager.register_enabled_presets_for_agent("codex")
 
         metadata_a = manager.registry.get("orphan-skill-preset-a")
@@ -9284,7 +9284,7 @@ class TestPresetSkills:
         # Preset B is installed only now, while codex is the sole active
         # agent — it never writes to or tracks claude.
         preset_b_dir = self._create_command_preset(
-            temp_dir, "orphan-skill-preset-b", "speckit.specify",
+            temp_dir, "orphan-skill-preset-b", "specdat.specify",
             "Preset B", "preset B body",
         )
         manager.install_from_directory(preset_b_dir, "0.1.5", priority=10)
@@ -9297,7 +9297,7 @@ class TestPresetSkills:
 
         assert manager.remove("orphan-skill-preset-a") is True
 
-        claude_skill_file = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill_file = claude_skills_dir / "specdat-specify" / "SKILL.md"
         assert claude_skill_file.exists(), (
             "sanity: claude's skill file must have been restored by "
             "reconciliation"
@@ -9335,7 +9335,7 @@ class TestPresetSkills:
         ``_safe_skills_dir_for_agent`` only validates the parent skills
         directory (e.g. ``.claude/skills``); a symlink planted one level
         deeper at the individual skill's own subdirectory (e.g.
-        ``.claude/skills/speckit-specify``) has a perfectly safe parent and
+        ``.claude/skills/specdat-specify``) has a perfectly safe parent and
         would otherwise slip past that check, since ``is_dir()`` follows
         symlinks. Restoration must refuse to write/rmtree through it (#2948).
         """
@@ -9347,20 +9347,20 @@ class TestPresetSkills:
         outside_target.mkdir()
         sentinel = outside_target / "SKILL.md"
         sentinel.write_text("do-not-touch")
-        (claude_skills_dir / "speckit-specify").symlink_to(
+        (claude_skills_dir / "specdat-specify").symlink_to(
             outside_target, target_is_directory=True
         )
 
         manager = PresetManager(project_dir)
         manager._unregister_skills_in_dir(
-            ["speckit-specify"], claude_skills_dir, "claude"
+            ["specdat-specify"], claude_skills_dir, "claude"
         )
 
         assert sentinel.read_text() == "do-not-touch", (
             "restoration must not follow a symlinked skill subdirectory "
             "to write/delete outside the project (#2948)"
         )
-        assert (claude_skills_dir / "speckit-specify").is_symlink(), (
+        assert (claude_skills_dir / "specdat-specify").is_symlink(), (
             "the symlink itself should be left alone, not rmtree'd through"
         )
 
@@ -9381,12 +9381,12 @@ class TestPresetSkills:
 
         outside_target = temp_dir / "outside-skill-write-target"
         outside_target.mkdir()
-        (skills_dir / "speckit-specify").symlink_to(
+        (skills_dir / "specdat-specify").symlink_to(
             outside_target, target_is_directory=True
         )
 
         preset_dir = self._create_command_preset(
-            temp_dir, "symlink-write-preset", "speckit.specify",
+            temp_dir, "symlink-write-preset", "specdat.specify",
             "Symlink write test", "preset body",
         )
 
@@ -9397,7 +9397,7 @@ class TestPresetSkills:
             "registration must not follow a symlinked skill subdirectory "
             "to write outside the project (#2948)"
         )
-        assert (skills_dir / "speckit-specify").is_symlink(), (
+        assert (skills_dir / "specdat-specify").is_symlink(), (
             "the symlink itself should be left alone"
         )
 
@@ -9406,7 +9406,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         (project_dir / ".github" / "agents").mkdir(parents=True)
         skill_dir = (
-            project_dir / ".github" / "skills" / "speckit-specify"
+            project_dir / ".github" / "skills" / "specdat-specify"
         )
         skill_dir.mkdir(parents=True)
         outside_file = temp_dir / "outside-registration.md"
@@ -9416,7 +9416,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "symlink-file-write-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Symlink file write",
             "preset body",
         )
@@ -9438,7 +9438,7 @@ class TestPresetSkills:
             encoding="utf-8",
         )
         skill_dir = (
-            project_dir / ".claude" / "skills" / "speckit-specify"
+            project_dir / ".claude" / "skills" / "specdat-specify"
         )
         skill_dir.mkdir(parents=True)
         outside_file = temp_dir / "outside-restoration.md"
@@ -9448,7 +9448,7 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         with pytest.raises(ValueError):
             manager._unregister_skills_in_dir(
-                ["speckit-specify"], skill_dir.parent, "claude"
+                ["specdat-specify"], skill_dir.parent, "claude"
             )
 
         assert outside_file.read_text(encoding="utf-8") == "do-not-touch"
@@ -9460,7 +9460,7 @@ class TestPresetSkills:
         """Project-override reconciliation must not follow SKILL.md symlinks."""
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         skill_dir = (
-            project_dir / ".github" / "skills" / "speckit-specify"
+            project_dir / ".github" / "skills" / "specdat-specify"
         )
         skill_dir.mkdir(parents=True)
         outside_file = temp_dir / "outside-reconciliation.md"
@@ -9470,7 +9470,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "symlink-override-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Preset",
             "Preset body",
         )
@@ -9484,7 +9484,7 @@ class TestPresetSkills:
                 "priority": 10,
                 "registered_commands": {},
                 "registered_skills": {
-                    "copilot": ["speckit-specify"]
+                    "copilot": ["specdat-specify"]
                 },
             },
         )
@@ -9496,12 +9496,12 @@ class TestPresetSkills:
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
 
-        manager._reconcile_skills(["speckit.specify"])
+        manager._reconcile_skills(["specdat.specify"])
 
         assert outside_file.read_text(encoding="utf-8") == "do-not-touch"
         assert (skill_dir / "SKILL.md").is_symlink()
@@ -9521,11 +9521,11 @@ class TestPresetSkills:
         manager = PresetManager(project_dir)
         is_safe = manager._is_safe_registry_skill_name
 
-        assert is_safe("speckit-specify") is True
+        assert is_safe("specdat-specify") is True
         assert is_safe("") is False
         assert is_safe(None) is False
         assert is_safe(123) is False
-        assert is_safe(["speckit-specify"]) is False
+        assert is_safe(["specdat-specify"]) is False
         assert is_safe(".") is False
         assert is_safe("..") is False
         assert is_safe("/etc/passwd") is False
@@ -9540,7 +9540,7 @@ class TestPresetSkills:
         """Unknown registry agent keys must not fall back to shared skills."""
         shared_skills_dir = project_dir / ".agents" / "skills"
         skill_dir = self._create_skill(
-            shared_skills_dir, "speckit-specify", "user-owned content"
+            shared_skills_dir, "specdat-specify", "user-owned content"
         )
         core_commands = project_dir / ".specify" / "templates" / "commands"
         (core_commands / "specify.md").write_text(
@@ -9550,11 +9550,11 @@ class TestPresetSkills:
 
         manager = PresetManager(project_dir)
         manager._unregister_skills(
-            {"unknown": ["speckit-specify"]}, project_dir
+            {"unknown": ["specdat-specify"]}, project_dir
         )
 
         assert (skill_dir / "SKILL.md").read_text(encoding="utf-8") == (
-            "---\nname: speckit-specify\n---\n\nuser-owned content\n"
+            "---\nname: specdat-specify\n---\n\nuser-owned content\n"
         )
 
     def test_unregister_legacy_fallback_skips_non_owned_skill(
@@ -9564,7 +9564,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
         skill_dir = self._create_skill(
-            skills_dir, "speckit-specify", "user-owned content"
+            skills_dir, "specdat-specify", "user-owned content"
         )
         core_commands = project_dir / ".specify" / "templates" / "commands"
         (core_commands / "specify.md").write_text(
@@ -9574,11 +9574,11 @@ class TestPresetSkills:
 
         manager = PresetManager(project_dir)
         manager._unregister_skills(
-            ["speckit-specify"], "removed-preset"
+            ["specdat-specify"], "removed-preset"
         )
 
         assert (skill_dir / "SKILL.md").read_text(encoding="utf-8") == (
-            "---\nname: speckit-specify\n---\n\nuser-owned content\n"
+            "---\nname: specdat-specify\n---\n\nuser-owned content\n"
         )
 
     def test_unregister_skills_in_dir_unreadable_core_template_skips(
@@ -9599,7 +9599,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
         skill_dir = self._create_skill(
-            skills_dir, "speckit-specify", "installed content"
+            skills_dir, "specdat-specify", "installed content"
         )
         core_commands = project_dir / ".specify" / "templates" / "commands"
         core_commands.mkdir(parents=True, exist_ok=True)
@@ -9608,9 +9608,9 @@ class TestPresetSkills:
         )
 
         manager = PresetManager(project_dir)
-        with pytest.warns(UserWarning, match="speckit-specify"):
+        with pytest.warns(UserWarning, match="specdat-specify"):
             mutated = manager._unregister_skills_in_dir(
-                ["speckit-specify"], skills_dir, "claude"
+                ["specdat-specify"], skills_dir, "claude"
             )
 
         assert mutated == [], (
@@ -9618,7 +9618,7 @@ class TestPresetSkills:
             "restored, so it must not be reported as mutated"
         )
         assert (skill_dir / "SKILL.md").read_text(encoding="utf-8") == (
-            "---\nname: speckit-specify\n---\n\ninstalled content\n"
+            "---\nname: specdat-specify\n---\n\ninstalled content\n"
         ), (
             "an unreadable core template must leave the skill untouched — "
             "falling through to the rmtree branch would delete it exactly "
@@ -9636,7 +9636,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
         skill_dir = self._create_skill(
-            skills_dir, "speckit-specify", "installed content"
+            skills_dir, "specdat-specify", "installed content"
         )
         core_commands = project_dir / ".specify" / "templates" / "commands"
         core_commands.mkdir(parents=True, exist_ok=True)
@@ -9656,16 +9656,16 @@ class TestPresetSkills:
         monkeypatch.setattr(Path, "read_text", failing_read_text)
 
         manager = PresetManager(project_dir)
-        with pytest.warns(UserWarning, match="speckit-specify"):
+        with pytest.warns(UserWarning, match="specdat-specify"):
             mutated = manager._unregister_skills_in_dir(
-                ["speckit-specify"], skills_dir, "claude"
+                ["specdat-specify"], skills_dir, "claude"
             )
 
         monkeypatch.undo()
 
         assert mutated == []
         assert (skill_dir / "SKILL.md").read_text(encoding="utf-8") == (
-            "---\nname: speckit-specify\n---\n\ninstalled content\n"
+            "---\nname: specdat-specify\n---\n\ninstalled content\n"
         )
 
     def test_unregister_skills_in_dir_unreadable_extension_source_skips(
@@ -9682,7 +9682,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="claude", ai_skills=True)
         skills_dir = project_dir / ".claude" / "skills"
         skill_dir = self._create_skill(
-            skills_dir, "speckit-fakeext-cmd", "installed content"
+            skills_dir, "specdat-fakeext-cmd", "installed content"
         )
 
         extension_dir = project_dir / ".specify" / "extensions" / "fakeext"
@@ -9698,11 +9698,11 @@ class TestPresetSkills:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -9713,9 +9713,9 @@ class TestPresetSkills:
             yaml.dump(extension_manifest, f)
 
         manager = PresetManager(project_dir)
-        with pytest.warns(UserWarning, match="speckit-fakeext-cmd"):
+        with pytest.warns(UserWarning, match="specdat-fakeext-cmd"):
             mutated = manager._unregister_skills_in_dir(
-                ["speckit-fakeext-cmd"], skills_dir, "claude"
+                ["specdat-fakeext-cmd"], skills_dir, "claude"
             )
 
         assert mutated == [], (
@@ -9723,7 +9723,7 @@ class TestPresetSkills:
             "not restored, so it must not be reported as mutated"
         )
         assert (skill_dir / "SKILL.md").read_text(encoding="utf-8") == (
-            "---\nname: speckit-fakeext-cmd\n---\n\ninstalled content\n"
+            "---\nname: specdat-fakeext-cmd\n---\n\ninstalled content\n"
         ), (
             "an unreadable extension source must leave the skill untouched — "
             "falling through to the rmtree branch would delete it exactly "
@@ -9826,17 +9826,17 @@ class TestPresetSkills:
             encoding="utf-8",
         )
         copilot_skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(copilot_skills_dir, "speckit-specify")
+        self._create_skill(copilot_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "copilot-fresh-process-preset", "speckit.specify",
+            temp_dir, "copilot-fresh-process-preset", "specdat.specify",
             "Copilot fresh process test", "preset body",
         )
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_file = copilot_skills_dir / "speckit-specify" / "SKILL.md"
+        skill_file = copilot_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:copilot-fresh-process-preset" in skill_file.read_text()
 
         metadata = manager.registry.get("copilot-fresh-process-preset")
@@ -9881,13 +9881,13 @@ class TestPresetSkills:
         (project_dir / ".augment" / "commands").mkdir(parents=True)
         (project_dir / ".opencode" / "commands").mkdir(parents=True)
         preset_dir = self._create_command_preset(
-            temp_dir, "switch-cleanup-preset", "speckit.specify",
+            temp_dir, "switch-cleanup-preset", "specdat.specify",
             "Custom preset command", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        auggie_cmd = project_dir / ".augment" / "commands" / "speckit.specify.md"
+        auggie_cmd = project_dir / ".augment" / "commands" / "specdat.specify.md"
         assert auggie_cmd.exists(), "sanity: preset command registered for auggie"
 
         # Simulate a later `integration use opencode` rescaffold that also
@@ -9897,7 +9897,7 @@ class TestPresetSkills:
         self._write_init_options(project_dir, ai="opencode", ai_skills=False)
         manager.register_enabled_presets_for_agent("opencode")
 
-        opencode_cmd = project_dir / ".opencode" / "commands" / "speckit.specify.md"
+        opencode_cmd = project_dir / ".opencode" / "commands" / "specdat.specify.md"
         assert opencode_cmd.exists(), "sanity: preset command registered for opencode"
 
         metadata = manager.registry.get("switch-cleanup-preset")
@@ -9935,18 +9935,18 @@ class TestPresetSkills:
             encoding="utf-8",
         )
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
         preset_dir = self._create_command_preset(
             temp_dir,
             "deactivated-skill-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Deactivation cleanup",
             "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        skill_dir = skills_dir / "speckit-specify"
+        skill_dir = skills_dir / "specdat-specify"
         assert "preset:deactivated-skill-preset" in (
             skill_dir / "SKILL.md"
         ).read_text()
@@ -9960,11 +9960,11 @@ class TestPresetSkills:
     ):
         self._write_init_options(project_dir, ai="copilot", ai_skills=True)
         skills_dir = project_dir / ".github" / "skills"
-        self._create_skill(skills_dir, "speckit-specify")
+        self._create_skill(skills_dir, "specdat-specify")
         preset_dir = self._create_command_preset(
             temp_dir,
             "deactivated-override-preset",
-            "speckit.specify",
+            "specdat.specify",
             "Deactivation override cleanup",
             "preset body",
         )
@@ -9975,7 +9975,7 @@ class TestPresetSkills:
             project_dir / ".specify" / "templates" / "overrides"
         )
         overrides_dir.mkdir(parents=True)
-        (overrides_dir / "speckit.specify.md").write_text(
+        (overrides_dir / "specdat.specify.md").write_text(
             "---\ndescription: Project override\n---\n\nOverride body\n",
             encoding="utf-8",
         )
@@ -9983,12 +9983,12 @@ class TestPresetSkills:
             manager.presets_dir
             / "deactivated-override-preset"
             / "commands"
-            / "speckit.specify.md"
+            / "specdat.specify.md"
         ).unlink()
         manager.register_enabled_presets_for_agent("copilot")
 
-        skill_dir = skills_dir / "speckit-specify"
-        assert "override:speckit.specify" in (
+        skill_dir = skills_dir / "specdat-specify"
+        assert "override:specdat.specify" in (
             skill_dir / "SKILL.md"
         ).read_text(encoding="utf-8")
 
@@ -10006,7 +10006,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "native-metadata-cleanup-preset",
-            "speckit.shared-cleanup",
+            "specdat.shared-cleanup",
             "Shared cleanup",
             "preset body",
         )
@@ -10017,7 +10017,7 @@ class TestPresetSkills:
         assert "agy" in metadata.get("registered_commands", {})
         manager.registry.update(
             "native-metadata-cleanup-preset",
-            {"registered_skills": {"agy": ["speckit-shared-cleanup"]}},
+            {"registered_skills": {"agy": ["specdat-shared-cleanup"]}},
         )
 
         manager.unregister_agent_artifacts("agy")
@@ -10034,7 +10034,7 @@ class TestPresetSkills:
         preset_dir = self._create_command_preset(
             temp_dir,
             "shared-native-output-preset",
-            "speckit.shared-owner",
+            "specdat.shared-owner",
             "Shared owner",
             "preset body",
         )
@@ -10047,7 +10047,7 @@ class TestPresetSkills:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-shared-owner"
+            / "specdat-shared-owner"
             / "SKILL.md"
         )
         assert skill_file.exists()
@@ -10092,26 +10092,26 @@ class TestPresetSkills:
 
         copilot_skills_dir = project_dir / ".github" / "skills"
         claude_skills_dir = project_dir / ".claude" / "skills"
-        self._create_skill(copilot_skills_dir, "speckit-specify")
-        self._create_skill(claude_skills_dir, "speckit-specify")
+        self._create_skill(copilot_skills_dir, "specdat-specify")
+        self._create_skill(claude_skills_dir, "specdat-specify")
 
         preset_dir = self._create_command_preset(
-            temp_dir, "switch-legacy-skill-preset", "speckit.specify",
+            temp_dir, "switch-legacy-skill-preset", "specdat.specify",
             "Legacy skill switch test", "preset body",
         )
         manager = PresetManager(project_dir)
         manager.install_from_directory(preset_dir, "0.1.5")
 
-        copilot_skill = copilot_skills_dir / "speckit-specify" / "SKILL.md"
+        copilot_skill = copilot_skills_dir / "specdat-specify" / "SKILL.md"
         assert "preset:switch-legacy-skill-preset" in copilot_skill.read_text(), (
             "sanity: install wrote the override under copilot"
         )
 
         # A separate activation under claude (before provenance tracking
         # existed) also left a live, marker-verified mirror there.
-        claude_skill = claude_skills_dir / "speckit-specify" / "SKILL.md"
+        claude_skill = claude_skills_dir / "specdat-specify" / "SKILL.md"
         claude_skill.write_text(
-            "---\nname: speckit-specify\nmetadata:\n  source: preset:switch-legacy-skill-preset\n"
+            "---\nname: specdat-specify\nmetadata:\n  source: preset:switch-legacy-skill-preset\n"
             "---\n\npreset body\n",
             encoding="utf-8",
         )
@@ -10120,7 +10120,7 @@ class TestPresetSkills:
         # provenance for either writer.
         manager.registry.update(
             "switch-legacy-skill-preset",
-            {"registered_skills": ["speckit-specify"]},
+            {"registered_skills": ["specdat-specify"]},
         )
 
         manager.unregister_agent_artifacts("copilot")
@@ -10142,17 +10142,17 @@ class TestPresetSkills:
             "legacy flat-list value must migrate to per-agent form"
         )
         assert "copilot" not in registered_skills
-        assert "claude" in registered_skills and "speckit-specify" in registered_skills["claude"], (
+        assert "claude" in registered_skills and "specdat-specify" in registered_skills["claude"], (
             "claude's real ownership must be preserved in the migrated tracking"
         )
 
     def test_short_and_namespaced_commands_scaffold_consistently(
         self, project_dir, temp_dir
     ):
-        """A preset's ``speckit.<cmd>`` and ``speckit.<ns>.<cmd>`` commands must
+        """A preset's ``specdat.<cmd>`` and ``specdat.<ns>.<cmd>`` commands must
         scaffold identically in command mode, with no installed extension.
 
-        Regression: the 3-part (``speckit.<ns>.<cmd>``) form was silently
+        Regression: the 3-part (``specdat.<ns>.<cmd>``) form was silently
         dropped by a name-shape guard whenever ``.specify/extensions/<ns>/``
         was absent, even though the preset ships the command body itself. The
         2-part form always scaffolded. Both are self-contained and must behave
@@ -10163,18 +10163,18 @@ class TestPresetSkills:
         gemini_commands_dir.mkdir(parents=True)
 
         short_preset = self._create_command_preset(
-            temp_dir, "short-cmd", "speckit.newcmd", "Short", "short body",
+            temp_dir, "short-cmd", "specdat.newcmd", "Short", "short body",
         )
         ns_preset = self._create_command_preset(
-            temp_dir, "ns-cmd", "speckit.fakeext.newcmd", "Namespaced", "ns body",
+            temp_dir, "ns-cmd", "specdat.fakeext.newcmd", "Namespaced", "ns body",
         )
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(short_preset, "0.1.5")
         manager.install_from_directory(ns_preset, "0.1.5")
 
-        short_file = gemini_commands_dir / "speckit.newcmd.toml"
-        ns_file = gemini_commands_dir / "speckit.fakeext.newcmd.toml"
+        short_file = gemini_commands_dir / "specdat.newcmd.toml"
+        ns_file = gemini_commands_dir / "specdat.fakeext.newcmd.toml"
         assert short_file.exists(), "2-part command should scaffold"
         assert ns_file.exists(), (
             "3-part namespaced command must scaffold too, even without the "
@@ -10656,11 +10656,11 @@ CORE_CONSTITUTION_COMMAND = (
 )
 
 LEAN_COMMAND_NAMES = [
-    "speckit.specify",
-    "speckit.plan",
-    "speckit.tasks",
-    "speckit.implement",
-    "speckit.constitution",
+    "specdat.specify",
+    "specdat.plan",
+    "specdat.tasks",
+    "specdat.implement",
+    "specdat.constitution",
 ]
 
 
@@ -10668,7 +10668,7 @@ LEAN_COMMAND_NAMES = [
     "command_path",
     [
         CORE_CONSTITUTION_COMMAND,
-        LEAN_PRESET_DIR / "commands" / "speckit.constitution.md",
+        LEAN_PRESET_DIR / "commands" / "specdat.constitution.md",
     ],
     ids=["core", "lean"],
 )
@@ -10684,7 +10684,7 @@ def test_constitution_commands_guard_against_non_governance_work(command_path):
     assert "application source files" in content
     assert "non-governance intent" in content
     assert "`Next Actions`" in content
-    assert "__SPECKIT_COMMAND_SPECIFY__" in content
+    assert "__SPECDAT_COMMAND_SPECIFY__" in content
     assert "omit" in lower_content
     assert "do not invoke it" in normalized_content or "without invoking it" in normalized_content
 
@@ -10747,7 +10747,7 @@ class TestLeanPreset:
         from specify_cli.agents import CommandRegistrar
 
         for name in LEAN_COMMAND_NAMES:
-            cmd_path = LEAN_PRESET_DIR / "commands" / f"speckit.{name.split('.')[-1]}.md"
+            cmd_path = LEAN_PRESET_DIR / "commands" / f"specdat.{name.split('.')[-1]}.md"
             content = cmd_path.read_text()
             frontmatter, _ = CommandRegistrar.parse_frontmatter(content)
             assert "scripts" not in frontmatter, f"{name} should not have scripts in frontmatter"
@@ -10755,7 +10755,7 @@ class TestLeanPreset:
     def test_lean_commands_have_no_hooks(self):
         """Verify lean commands do not contain extension hook boilerplate."""
         for name in LEAN_COMMAND_NAMES:
-            cmd_path = LEAN_PRESET_DIR / "commands" / f"speckit.{name.split('.')[-1]}.md"
+            cmd_path = LEAN_PRESET_DIR / "commands" / f"specdat.{name.split('.')[-1]}.md"
             content = cmd_path.read_text()
             assert "hooks." not in content, f"{name} should not reference extension hooks"
             assert "extensions.yml" not in content, f"{name} should not reference extensions.yml"
@@ -10808,14 +10808,14 @@ class TestBundledPresetLocator:
         assert _locate_bundled_preset("has spaces") is None
 
     def test_bundled_preset_add_via_cli(self, project_dir):
-        """Test that 'specify preset add lean' installs the bundled preset."""
+        """Test that 'specdat preset add lean' installs the bundled preset."""
         from typer.testing import CliRunner
         from unittest.mock import patch
         from specify_cli import app
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir), \
-             patch("specify_cli.get_speckit_version", return_value="0.6.0"):
+             patch("specify_cli.get_specdat_version", return_value="0.6.0"):
             result = runner.invoke(app, ["preset", "add", "lean"])
 
         assert result.exit_code == 0, result.output
@@ -10838,7 +10838,7 @@ class TestBundledPresetLocator:
                 return "http://example.com/preset.zip"
 
         monkeypatch.setattr("specify_cli._require_specify_project", lambda: project_dir)
-        monkeypatch.setattr("specify_cli.get_speckit_version", lambda: "0.6.0")
+        monkeypatch.setattr("specify_cli.get_specdat_version", lambda: "0.6.0")
         def fake_open_url(url, timeout=None, extra_headers=None, redirect_validator=None):
             assert redirect_validator is not None
             redirect_validator(url, "http://example.com/preset.zip")
@@ -10848,7 +10848,7 @@ class TestBundledPresetLocator:
 
         installed = False
 
-        def fake_install_from_zip(self, zip_path, speckit_version, priority=10):
+        def fake_install_from_zip(self, zip_path, specdat_version, priority=10):
             nonlocal installed
             installed = True
 
@@ -11042,7 +11042,7 @@ class TestBundledPresetLocator:
                 return "https:///preset.zip"
 
         monkeypatch.setattr("specify_cli._require_specify_project", lambda: project_dir)
-        monkeypatch.setattr("specify_cli.get_speckit_version", lambda: "0.6.0")
+        monkeypatch.setattr("specify_cli.get_specdat_version", lambda: "0.6.0")
         monkeypatch.setattr(
             "specify_cli.authentication.http.open_url",
             lambda url, timeout=None, extra_headers=None, redirect_validator=None: FakeResponse(b"zip"),
@@ -11083,14 +11083,14 @@ class TestBundledPresetLocator:
         response = FakeResponse(b"PK\x05\x06" + b"\x00" * 18)
         installed = {}
 
-        def fake_install_from_zip(self, zip_path, speckit_version, priority=10):
+        def fake_install_from_zip(self, zip_path, specdat_version, priority=10):
             installed["zip_bytes"] = Path(zip_path).read_bytes()
-            installed["speckit_version"] = speckit_version
+            installed["specdat_version"] = specdat_version
             installed["priority"] = priority
             return SimpleNamespace(name="Test Preset", version="1.0.0")
 
         monkeypatch.setattr("specify_cli._require_specify_project", lambda: project_dir)
-        monkeypatch.setattr("specify_cli.get_speckit_version", lambda: "0.6.0")
+        monkeypatch.setattr("specify_cli.get_specdat_version", lambda: "0.6.0")
         monkeypatch.setattr(
             "specify_cli.authentication.http.open_url",
             lambda url, timeout=None, extra_headers=None, redirect_validator=None: response,
@@ -11102,7 +11102,7 @@ class TestBundledPresetLocator:
         assert response.read_sizes
         assert installed == {
             "zip_bytes": b"PK\x05\x06" + b"\x00" * 18,
-            "speckit_version": "0.6.0",
+            "specdat_version": "0.6.0",
             "priority": 7,
         }
 
@@ -11145,7 +11145,7 @@ class TestBundledPresetLocator:
             "specify_cli._require_specify_project",
             lambda: project_dir,
         )
-        monkeypatch.setattr("specify_cli.get_speckit_version", lambda: "0.6.0")
+        monkeypatch.setattr("specify_cli.get_specdat_version", lambda: "0.6.0")
         monkeypatch.setattr(
             "specify_cli.authentication.http.open_url",
             lambda *_args, **_kwargs: FakeResponse(b"12345"),
@@ -11231,7 +11231,7 @@ class TestPresetAddFromUrlResolution:
         manifest_content = yaml.dump({
             "schema_version": "1.0",
             "preset": {"id": "my-preset", "name": "My Preset", "version": "1.0.0", "description": "Test preset", "author": "Test", "license": "MIT"},
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"templates": [{"type": "template", "name": "t", "file": "templates/t.md", "description": "t"}]},
         })
         zip_buf = __import__("io").BytesIO()
@@ -11251,7 +11251,7 @@ class TestPresetAddFromUrlResolution:
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir), \
-             patch("specify_cli.get_speckit_version", return_value="1.0.0"), \
+             patch("specify_cli.get_specdat_version", return_value="1.0.0"), \
              patch("specify_cli.authentication.http.open_url", side_effect=fake_open_url):
             result = runner.invoke(app, [
                 "preset", "add",
@@ -11276,7 +11276,7 @@ class TestPresetAddFromUrlResolution:
         manifest_content = yaml.dump({
             "schema_version": "1.0",
             "preset": {"id": "my-preset", "name": "My Preset", "version": "1.0.0", "description": "Test preset", "author": "Test", "license": "MIT"},
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"templates": [{"type": "template", "name": "t", "file": "templates/t.md", "description": "t"}]},
         })
         zip_buf = __import__("io").BytesIO()
@@ -11292,7 +11292,7 @@ class TestPresetAddFromUrlResolution:
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir), \
-             patch("specify_cli.get_speckit_version", return_value="1.0.0"), \
+             patch("specify_cli.get_specdat_version", return_value="1.0.0"), \
              patch("specify_cli.authentication.http.open_url", side_effect=fake_open_url):
             result = runner.invoke(app, [
                 "preset", "add",
@@ -11320,7 +11320,7 @@ class TestPresetAddFromUrlResolution:
         manifest_content = yaml.dump({
             "schema_version": "1.0",
             "preset": {"id": "my-preset", "name": "My Preset", "version": "1.0.0", "description": "Test preset", "author": "Test", "license": "MIT"},
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"templates": [{"type": "template", "name": "t", "file": "templates/t.md", "description": "t"}]},
         })
         zip_buf = io.BytesIO()
@@ -11340,7 +11340,7 @@ class TestPresetAddFromUrlResolution:
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir), \
-             patch("specify_cli.get_speckit_version", return_value="1.0.0"), \
+             patch("specify_cli.get_specdat_version", return_value="1.0.0"), \
              patch("specify_cli.authentication.http.open_url", side_effect=fake_open_url):
             result = runner.invoke(app, [
                 "preset", "add",
@@ -11451,12 +11451,12 @@ class TestWrapStrategy:
         # Create a preset command dir with a wrap-strategy command
         cmd_dir = project_dir / "preset" / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
-        (cmd_dir / "speckit.specify.md").write_text(
+        (cmd_dir / "specdat.specify.md").write_text(
             "---\ndescription: wrap test\nstrategy: wrap\n---\n\n"
             "## Pre\n\n{CORE_TEMPLATE}\n\n## Post\n"
         )
 
-        commands = [{"name": "speckit.specify", "file": "commands/speckit.specify.md"}]
+        commands = [{"name": "specdat.specify", "file": "commands/specdat.specify.md"}]
         registrar = CommandRegistrar()
 
         # Use a generic agent that writes markdown to commands/
@@ -11482,7 +11482,7 @@ class TestWrapStrategy:
             CommandRegistrar.AGENT_CONFIGS.clear()
             CommandRegistrar.AGENT_CONFIGS.update(original)
 
-        written = (agent_dir / "speckit.specify.md").read_text()
+        written = (agent_dir / "specdat.specify.md").read_text()
         assert "{CORE_TEMPLATE}" not in written
         assert "# Core Specify" in written
         assert "## Pre" in written
@@ -11502,9 +11502,9 @@ class TestWrapStrategy:
         # Set up skills dir (simulating --integration claude)
         skills_dir = project_dir / ".claude" / "skills"
         skills_dir.mkdir(parents=True, exist_ok=True)
-        skill_subdir = skills_dir / "speckit-wrap-test"
+        skill_subdir = skills_dir / "specdat-wrap-test"
         skill_subdir.mkdir()
-        (skill_subdir / "SKILL.md").write_text("---\nname: speckit-wrap-test\n---\n\nold content\n")
+        (skill_subdir / "SKILL.md").write_text("---\nname: specdat-wrap-test\n---\n\nold content\n")
 
         # Write init-options so _register_skills finds the claude skills dir
         import json
@@ -11556,9 +11556,9 @@ class TestWrapStrategy:
         # Skills dir for claude
         skills_dir = project_dir / ".claude" / "skills"
         skills_dir.mkdir(parents=True, exist_ok=True)
-        skill_subdir = skills_dir / "speckit-wrap-test"
+        skill_subdir = skills_dir / "specdat-wrap-test"
         skill_subdir.mkdir()
-        (skill_subdir / "SKILL.md").write_text("---\nname: speckit-wrap-test\n---\n\nold\n")
+        (skill_subdir / "SKILL.md").write_text("---\nname: specdat-wrap-test\n---\n\nold\n")
 
         (project_dir / ".specify" / "init-options.json").write_text(
             json.dumps({"ai": "claude", "ai_skills": True})
@@ -11610,7 +11610,7 @@ class TestWrapStrategy:
         cmd_dir = project_dir / "preset" / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
         # Preset has strategy: wrap but no scripts of its own
-        (cmd_dir / "speckit.specify.md").write_text(
+        (cmd_dir / "specdat.specify.md").write_text(
             "---\ndescription: wrap no scripts\nstrategy: wrap\n---\n\n"
             "## Pre\n\n{CORE_TEMPLATE}\n\n## Post\n"
         )
@@ -11630,7 +11630,7 @@ class TestWrapStrategy:
         try:
             registrar.register_commands(
                 "test-agent",
-                [{"name": "speckit.specify", "file": "commands/speckit.specify.md"}],
+                [{"name": "specdat.specify", "file": "commands/specdat.specify.md"}],
                 "test-preset",
                 project_dir / "preset",
                 project_dir,
@@ -11639,7 +11639,7 @@ class TestWrapStrategy:
             CommandRegistrar.AGENT_CONFIGS.clear()
             CommandRegistrar.AGENT_CONFIGS.update(original)
 
-        written = (agent_dir / "speckit.specify.md").read_text()
+        written = (agent_dir / "specdat.specify.md").read_text()
         assert "{CORE_TEMPLATE}" not in written
         assert "Run:" in written
         assert "scripts:" in written
@@ -11659,7 +11659,7 @@ class TestWrapStrategy:
 
         cmd_dir = project_dir / "preset" / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
-        (cmd_dir / "speckit.specify.md").write_text(
+        (cmd_dir / "specdat.specify.md").write_text(
             "---\ndescription: toml wrap\nstrategy: wrap\n---\n\n"
             "## Pre\n\n{CORE_TEMPLATE}\n\n## Post\n"
         )
@@ -11679,7 +11679,7 @@ class TestWrapStrategy:
         try:
             registrar.register_commands(
                 "test-toml-agent",
-                [{"name": "speckit.specify", "file": "commands/speckit.specify.md"}],
+                [{"name": "specdat.specify", "file": "commands/specdat.specify.md"}],
                 "test-preset",
                 project_dir / "preset",
                 project_dir,
@@ -11688,7 +11688,7 @@ class TestWrapStrategy:
             CommandRegistrar.AGENT_CONFIGS.clear()
             CommandRegistrar.AGENT_CONFIGS.update(original)
 
-        written = (toml_dir / "speckit.specify.toml").read_text()
+        written = (toml_dir / "specdat.specify.toml").read_text()
         assert "{CORE_TEMPLATE}" not in written
         assert "{SCRIPT}" not in written
         assert "run.sh" in written
@@ -11710,7 +11710,7 @@ class TestWrapStrategy:
 
         cmd_dir = project_dir / "preset" / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
-        (cmd_dir / "speckit.specify.md").write_text(
+        (cmd_dir / "specdat.specify.md").write_text(
             "---\ndescription: markdown wrap\nstrategy: wrap\n---\n\n"
             "## Pre\n\n{CORE_TEMPLATE}\n\n## Post\n"
         )
@@ -11730,7 +11730,7 @@ class TestWrapStrategy:
         try:
             registrar.register_commands(
                 "test-md-agent",
-                [{"name": "speckit.specify", "file": "commands/speckit.specify.md"}],
+                [{"name": "specdat.specify", "file": "commands/specdat.specify.md"}],
                 "test-preset",
                 project_dir / "preset",
                 project_dir,
@@ -11739,7 +11739,7 @@ class TestWrapStrategy:
             CommandRegistrar.AGENT_CONFIGS.clear()
             CommandRegistrar.AGENT_CONFIGS.update(original)
 
-        written = (agent_dir / "speckit.specify.md").read_text()
+        written = (agent_dir / "specdat.specify.md").read_text()
         assert "{CORE_TEMPLATE}" not in written
         assert "{SCRIPT}" not in written
         assert "run.sh" in written
@@ -11763,7 +11763,7 @@ class TestWrapStrategy:
 
         cmd_dir = project_dir / "preset" / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
-        (cmd_dir / "speckit.specify.md").write_text(
+        (cmd_dir / "specdat.specify.md").write_text(
             "---\ndescription: forge wrap\nstrategy: wrap\n---\n\n"
             "## Pre\n\n{CORE_TEMPLATE}\n\n## Post\n"
         )
@@ -11783,7 +11783,7 @@ class TestWrapStrategy:
         try:
             registrar.register_commands(
                 "test-forge-agent",
-                [{"name": "speckit.specify", "file": "commands/speckit.specify.md"}],
+                [{"name": "specdat.specify", "file": "commands/specdat.specify.md"}],
                 "test-preset",
                 project_dir / "preset",
                 project_dir,
@@ -11792,7 +11792,7 @@ class TestWrapStrategy:
             CommandRegistrar.AGENT_CONFIGS.clear()
             CommandRegistrar.AGENT_CONFIGS.update(original)
 
-        written = (agent_dir / "speckit.specify.md").read_text()
+        written = (agent_dir / "specdat.specify.md").read_text()
         assert "{SCRIPT}" not in written
         assert "run.sh" in written
         # $ARGUMENTS injected by resolve_skill_placeholders must be re-converted
@@ -11800,11 +11800,11 @@ class TestWrapStrategy:
         assert "{{parameters}}" in written
 
     def test_extension_command_resolves_via_extension_directory(self, project_dir):
-        """Extension commands (e.g. speckit.git.feature) resolve from the extension directory.
+        """Extension commands (e.g. specdat.git.feature) resolve from the extension directory.
 
         Both _register_skills and register_commands pass the full cmd_name to
         _substitute_core_template, which tries the full name first via PresetResolver
-        and finds speckit.git.feature.md in the extension commands directory.
+        and finds specdat.git.feature.md in the extension commands directory.
         """
         from specify_cli.presets import _substitute_core_template
         from specify_cli.agents import CommandRegistrar
@@ -11812,7 +11812,7 @@ class TestWrapStrategy:
         # Place the template where a real extension would install it
         ext_cmd_dir = project_dir / ".specify" / "extensions" / "git" / "commands"
         ext_cmd_dir.mkdir(parents=True, exist_ok=True)
-        (ext_cmd_dir / "speckit.git.feature.md").write_text(
+        (ext_cmd_dir / "specdat.git.feature.md").write_text(
             "---\ndescription: git feature core\n---\n\n# Git Feature Core\n"
         )
         # Ensure a hyphenated or dot-separated fallback does NOT exist
@@ -11823,7 +11823,7 @@ class TestWrapStrategy:
         body = "## Wrapper\n\n{CORE_TEMPLATE}\n"
 
         # Both call sites now pass the full cmd_name
-        result, _ = _substitute_core_template(body, "speckit.git.feature", project_dir, registrar)
+        result, _ = _substitute_core_template(body, "specdat.git.feature", project_dir, registrar)
 
         assert "# Git Feature Core" in result
         assert "{CORE_TEMPLATE}" not in result
@@ -11831,8 +11831,8 @@ class TestWrapStrategy:
     def test_extension_command_resolves_via_manifest_when_filename_differs(self, project_dir):
         """Extension commands whose filename differs from the command name resolve via extension.yml.
 
-        The selftest extension maps speckit.selftest.extension → commands/selftest.md.
-        Name-based lookup would look for commands/speckit.selftest.extension.md and fail;
+        The selftest extension maps specdat.selftest.extension → commands/selftest.md.
+        Name-based lookup would look for commands/specdat.selftest.extension.md and fail;
         manifest-based lookup must find the actual file declared in the manifest.
         """
         from specify_cli.presets import _substitute_core_template
@@ -11842,7 +11842,7 @@ class TestWrapStrategy:
         cmd_dir = ext_dir / "commands"
         cmd_dir.mkdir(parents=True, exist_ok=True)
 
-        # File is named selftest.md, NOT speckit.selftest.extension.md
+        # File is named selftest.md, NOT specdat.selftest.extension.md
         (cmd_dir / "selftest.md").write_text(
             "---\ndescription: selftest core\n---\n\n# Selftest Core\n"
         )
@@ -11852,17 +11852,17 @@ class TestWrapStrategy:
             "extension:\n  id: selftest\n  name: Self-Test\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  commands:\n"
-            "    - name: speckit.selftest.extension\n"
+            "    - name: specdat.selftest.extension\n"
             "      file: commands/selftest.md\n"
             "      description: Selftest command\n"
         )
 
         registrar = CommandRegistrar()
         body = "## Wrapper\n\n{CORE_TEMPLATE}\n"
-        result, _ = _substitute_core_template(body, "speckit.selftest.extension", project_dir, registrar)
+        result, _ = _substitute_core_template(body, "specdat.selftest.extension", project_dir, registrar)
 
         assert "# Selftest Core" in result
         assert "{CORE_TEMPLATE}" not in result
@@ -11887,7 +11887,7 @@ class TestWrapStrategy:
             "extension:\n  id: reportext\n  name: Report Ext\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  templates:\n"
             "    - name: report-scaffold\n"
@@ -11916,7 +11916,7 @@ class TestWrapStrategy:
             "extension:\n  id: collectext\n  name: Collect Ext\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  scripts:\n"
             "    - name: myext-collect\n"
@@ -11962,7 +11962,7 @@ class TestWrapStrategy:
             "extension:\n  id: bothpathsext\n  name: Both Paths Ext\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  templates:\n"
             "    - name: report-scaffold\n"
@@ -11997,7 +11997,7 @@ class TestWrapStrategy:
             "extension:\n  id: missingfileext\n  name: Missing File Ext\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  scripts:\n"
             "    - name: myext-collect\n"
@@ -12023,7 +12023,7 @@ class TestWrapStrategy:
             "extension:\n  id: collectext2\n  name: Collect Ext 2\n  version: 1.0.0\n"
             "  description: test\n  author: test\n  repository: https://example.com\n"
             "  license: MIT\n"
-            "requires:\n  speckit_version: '>=0.2.0'\n"
+            "requires:\n  specdat_version: '>=0.2.0'\n"
             "provides:\n"
             "  scripts:\n"
             "    - name: myext-collect2\n"
@@ -12078,7 +12078,7 @@ def _make_wrap_preset_dir(
             "repository": "https://example.com",
             "license": "MIT",
         },
-        "requires": {"speckit_version": ">=0.1.0"},
+        "requires": {"specdat_version": ">=0.1.0"},
         "provides": {
             "templates": [template]
         },
@@ -12220,8 +12220,8 @@ class TestCompositionStrategyValidation:
         """Test that prepend strategy is accepted for commands."""
         valid_pack_data["provides"]["templates"] = [{
             "type": "command",
-            "name": "speckit.specify",
-            "file": "commands/speckit.specify.md",
+            "name": "specdat.specify",
+            "file": "commands/specdat.specify.md",
             "strategy": "prepend",
         }]
         manifest_path = temp_dir / "preset.yml"
@@ -12254,13 +12254,13 @@ class TestResolveContent:
         layer (with its ``replace`` default) so unrelated commands still
         resolve. ``resolve_content`` then read that same file without a
         boundary, so the tolerated layer crashed with ``UnicodeDecodeError``
-        at composition time — reachable from ``specify preset add`` via
+        at composition time — reachable from ``specdat preset add`` via
         ``_register_commands``. The documented contract is "Composed content
         string, or None if not found".
         """
         presets_dir = project_dir / ".specify" / "presets"
         command_path = (
-            presets_dir / "legacy-pack" / "commands" / "speckit.legacy.md"
+            presets_dir / "legacy-pack" / "commands" / "specdat.legacy.md"
         )
         command_path.parent.mkdir(parents=True)
         command_path.write_bytes(b"\xff\xfe")
@@ -12269,7 +12269,7 @@ class TestResolveContent:
         )
 
         resolver = PresetResolver(project_dir)
-        content = resolver.resolve_content("speckit.legacy", "command")
+        content = resolver.resolve_content("specdat.legacy", "command")
         assert content is None
 
     def test_resolve_content_unreadable_base_under_composing_layer(
@@ -12588,7 +12588,7 @@ class TestResolveContent:
 
     def test_resolve_content_command_type(self, project_dir, temp_dir, valid_pack_data):
         """Test resolve_content with command template type."""
-        # Create core command using stem naming (matches real layout: plan.md, not speckit.plan.md)
+        # Create core command using stem naming (matches real layout: plan.md, not specdat.plan.md)
         commands_dir = project_dir / ".specify" / "templates" / "commands"
         commands_dir.mkdir(parents=True, exist_ok=True)
         (commands_dir / "plan.md").write_text("# Core Plan Command\n")
@@ -12598,8 +12598,8 @@ class TestResolveContent:
         pack_data["provides"] = {
             "templates": [{
                 "type": "command",
-                "name": "speckit.plan",
-                "file": "commands/speckit.plan.md",
+                "name": "specdat.plan",
+                "file": "commands/specdat.plan.md",
                 "strategy": "append",
             }]
         }
@@ -12608,13 +12608,13 @@ class TestResolveContent:
         with open(pack_dir / "preset.yml", 'w') as f:
             yaml.dump(pack_data, f)
         (pack_dir / "commands").mkdir()
-        (pack_dir / "commands" / "speckit.plan.md").write_text("## Additional Instructions\n")
+        (pack_dir / "commands" / "specdat.plan.md").write_text("## Additional Instructions\n")
 
         manager = PresetManager(project_dir)
         manager.install_from_directory(pack_dir, "0.1.5")
 
         resolver = PresetResolver(project_dir)
-        content = resolver.resolve_content("speckit.plan", "command")
+        content = resolver.resolve_content("specdat.plan", "command")
         assert content is not None
         assert "Core Plan Command" in content
         assert "Additional Instructions" in content
@@ -12634,8 +12634,8 @@ class TestResolveContent:
         pack_data["provides"] = {
             "templates": [{
                 "type": "command",
-                "name": "speckit.check",
-                "file": "commands/speckit.check.md",
+                "name": "specdat.check",
+                "file": "commands/specdat.check.md",
                 "strategy": "append",
             }]
         }
@@ -12644,7 +12644,7 @@ class TestResolveContent:
         with open(pack_dir / "preset.yml", 'w') as f:
             yaml.dump(pack_data, f)
         (pack_dir / "commands").mkdir()
-        (pack_dir / "commands" / "speckit.check.md").write_text(
+        (pack_dir / "commands" / "specdat.check.md").write_text(
             "---\ndescription: Preset check override\n---\nPreset body content\n"
         )
 
@@ -12652,7 +12652,7 @@ class TestResolveContent:
         manager.install_from_directory(pack_dir, "0.1.5")
 
         resolver = PresetResolver(project_dir)
-        content = resolver.resolve_content("speckit.check", "command")
+        content = resolver.resolve_content("specdat.check", "command")
         assert content is not None
         # Should have the preset (highest-priority) frontmatter
         assert "Preset check override" in content
@@ -12760,11 +12760,11 @@ class TestResolveContent:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -12780,7 +12780,7 @@ class TestResolveContent:
         overlay_body = (
             "{CORE_TEMPLATE}\n## Extra\n" if strategy == "wrap" else "## Extra\n"
         )
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             f"---\ndescription: Preset overlay\n---\n\n{overlay_body}"
         )
         preset_manifest = {
@@ -12791,13 +12791,13 @@ class TestResolveContent:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                         "strategy": strategy,
                     }
                 ]
@@ -12810,7 +12810,7 @@ class TestResolveContent:
         manager.install_from_directory(preset_dir, "0.1.5")
 
         resolver = PresetResolver(project_dir)
-        content = resolver.resolve_content("speckit.fakeext.cmd", "command")
+        content = resolver.resolve_content("specdat.fakeext.cmd", "command")
         assert content is not None
         assert ".specify/extensions/fakeext/agents/control/commander.md" in content
         assert "Read agents/control" not in content
@@ -12823,7 +12823,7 @@ class TestCollectAllLayers:
     def test_non_utf8_legacy_command_keeps_replace_strategy(self, project_dir):
         presets_dir = project_dir / ".specify" / "presets"
         command_path = (
-            presets_dir / "legacy-pack" / "commands" / "speckit.legacy.md"
+            presets_dir / "legacy-pack" / "commands" / "specdat.legacy.md"
         )
         command_path.parent.mkdir(parents=True)
         command_path.write_bytes(b"\xff\xfe")
@@ -12832,7 +12832,7 @@ class TestCollectAllLayers:
         )
 
         layers = PresetResolver(project_dir).collect_all_layers(
-            "speckit.legacy", "command"
+            "specdat.legacy", "command"
         )
 
         assert layers[0]["path"] == command_path
@@ -12940,11 +12940,11 @@ class TestRemoveReconciliation:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -12959,7 +12959,7 @@ class TestRemoveReconciliation:
         preset_dir = temp_dir / "ext-cmd-override"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Override fakeext cmd\n---\n\npreset override content\n"
         )
         preset_manifest = {
@@ -12970,13 +12970,13 @@ class TestRemoveReconciliation:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                     }
                 ]
             },
@@ -13007,7 +13007,7 @@ class TestRemoveReconciliation:
         extension's own subdir references rewritten to their installed
         location (#2101), matching the live repro: extension body
         'Read agents/control/commander.md', preset appends to
-        speckit.fakeext.cmd, generated Gemini content retains the bare path."""
+        specdat.fakeext.cmd, generated Gemini content retains the bare path."""
         gemini_dir = project_dir / ".gemini" / "commands"
         gemini_dir.mkdir(parents=True)
 
@@ -13027,11 +13027,11 @@ class TestRemoveReconciliation:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.fakeext.cmd",
+                        "name": "specdat.fakeext.cmd",
                         "file": "commands/cmd.md",
                         "description": "Fake extension command",
                     }
@@ -13044,7 +13044,7 @@ class TestRemoveReconciliation:
         preset_dir = temp_dir / "ext-cmd-append"
         preset_dir.mkdir()
         (preset_dir / "commands").mkdir()
-        (preset_dir / "commands" / "speckit.fakeext.cmd.md").write_text(
+        (preset_dir / "commands" / "specdat.fakeext.cmd.md").write_text(
             "---\ndescription: Append fakeext cmd\n---\n\n## Extra\n"
         )
         preset_manifest = {
@@ -13055,13 +13055,13 @@ class TestRemoveReconciliation:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "templates": [
                     {
                         "type": "command",
-                        "name": "speckit.fakeext.cmd",
-                        "file": "commands/speckit.fakeext.cmd.md",
+                        "name": "specdat.fakeext.cmd",
+                        "file": "commands/specdat.fakeext.cmd.md",
                         "strategy": "append",
                     }
                 ]
@@ -13101,8 +13101,8 @@ class TestRemoveReconciliation:
         lo_data["provides"] = {
             "templates": [{
                 "type": "command",
-                "name": "speckit.specify",
-                "file": "commands/speckit.specify.md",
+                "name": "specdat.specify",
+                "file": "commands/specdat.specify.md",
             }]
         }
         lo_dir = temp_dir / "lo-preset"
@@ -13110,7 +13110,7 @@ class TestRemoveReconciliation:
         with open(lo_dir / "preset.yml", "w") as f:
             yaml.dump(lo_data, f)
         (lo_dir / "commands").mkdir()
-        (lo_dir / "commands" / "speckit.specify.md").write_text(
+        (lo_dir / "commands" / "specdat.specify.md").write_text(
             "---\ndescription: lo\n---\nLo content\n"
         )
         manager.install_from_directory(lo_dir, "0.1.5", priority=10)
@@ -13125,8 +13125,8 @@ class TestRemoveReconciliation:
         hi_data["provides"] = {
             "templates": [{
                 "type": "command",
-                "name": "speckit.specify",
-                "file": "commands/speckit.specify.md",
+                "name": "specdat.specify",
+                "file": "commands/specdat.specify.md",
             }]
         }
         hi_dir = temp_dir / "hi-preset"
@@ -13134,7 +13134,7 @@ class TestRemoveReconciliation:
         with open(hi_dir / "preset.yml", "w") as f:
             yaml.dump(hi_data, f)
         (hi_dir / "commands").mkdir()
-        (hi_dir / "commands" / "speckit.specify.md").write_text(
+        (hi_dir / "commands" / "specdat.specify.md").write_text(
             "---\ndescription: hi\n---\nHi content\n"
         )
         manager.install_from_directory(hi_dir, "0.1.5", priority=1)
@@ -13149,7 +13149,7 @@ class TestRemoveReconciliation:
 
         # The low-priority preset's command should now be in the resolution stack
         resolver = PresetResolver(project_dir)
-        layers = resolver.collect_all_layers("speckit.specify", "command")
+        layers = resolver.collect_all_layers("specdat.specify", "command")
         assert len(layers) >= 1
         assert "lo-preset" in layers[0]["source"]
 
@@ -13269,7 +13269,7 @@ class TestEnsureConstitutionResolverAware:
                         "version": "1.0.0",
                         "description": "Wrap strategy for ensure() coverage",
                     },
-                    "requires": {"speckit_version": ">=0.1.0"},
+                    "requires": {"specdat_version": ">=0.1.0"},
                     "provides": {
                         "templates": [
                             {
@@ -13658,7 +13658,7 @@ class TestInstalledPresetRichMarkup:
         (src / "preset.yml").write_text(yaml.dump({
             "schema_version": "1.0",
             "preset": preset_section,
-            "requires": {"speckit_version": ">=0.0.1"},
+            "requires": {"specdat_version": ">=0.0.1"},
             "provides": {"templates": [tmpl]},
             "tags": ["[italic]markup-tag[/italic]"],
         }))
@@ -13738,7 +13738,7 @@ class TestInstalledPresetRichMarkup:
         """Documented dotted command identifiers use command resolution."""
         result = self._invoke(
             project_dir,
-            ["preset", "resolve", "speckit.constitution"],
+            ["preset", "resolve", "specdat.constitution"],
         )
 
         assert result.exit_code == 0, (result.output, result.exception)
@@ -13748,7 +13748,7 @@ class TestInstalledPresetRichMarkup:
         """Dotted command identifiers cannot contain empty path-like segments."""
         result = self._invoke(
             project_dir,
-            ["preset", "resolve", "speckit..constitution"],
+            ["preset", "resolve", "specdat..constitution"],
         )
 
         assert result.exit_code == 1
@@ -13871,7 +13871,7 @@ class TestPresetListOrdering:
                 "version": "1.0.0",
                 "description": "plain description",
             },
-            "requires": {"speckit_version": ">=0.0.1"},
+            "requires": {"specdat_version": ">=0.0.1"},
             "provides": {"templates": [{
                 "type": "template",
                 "name": "spec-template",
@@ -13931,13 +13931,13 @@ class TestConstitutionSyncPreset:
         assert len(entries) == 1
         entry = entries[0]
         assert entry["type"] == "command"
-        assert entry["name"] == "speckit.constitution"
+        assert entry["name"] == "specdat.constitution"
         assert entry["strategy"] == "wrap"
         # Must target the post-#3790 baseline so propagation is not double-applied.
-        assert manifest["requires"]["speckit_version"] == ">=0.14.4"
+        assert manifest["requires"]["specdat_version"] == ">=0.14.4"
 
     def test_wrapper_uses_core_template_and_propagates(self):
-        text = (self.PRESET_DIR / "commands" / "speckit.constitution.md").read_text()
+        text = (self.PRESET_DIR / "commands" / "specdat.constitution.md").read_text()
 
         # Parse the Markdown frontmatter as YAML rather than substring-matching,
         # so `strategy: wrap` is asserted structurally (not as text that could
@@ -13971,7 +13971,7 @@ class TestConstitutionSyncPreset:
         manager.install_from_directory(self.PRESET_DIR, "0.15.0")
 
         resolver = PresetResolver(project_dir)
-        layers = resolver.collect_all_layers("speckit.constitution", "command")
+        layers = resolver.collect_all_layers("specdat.constitution", "command")
         assert len(layers) >= 2, "expected preset wrap layer plus a core base"
         assert layers[0]["strategy"] == "wrap"
         assert any("constitution-sync" in str(layer["path"]) for layer in layers)
@@ -13984,7 +13984,7 @@ class TestConstitutionSyncPreset:
         manager.install_from_directory(self.PRESET_DIR, "0.15.0")
 
         resolver = PresetResolver(project_dir)
-        content = resolver.resolve_content("speckit.constitution", "command")
+        content = resolver.resolve_content("specdat.constitution", "command")
         assert content is not None
         # {CORE_TEMPLATE} must be replaced, not left literal.
         assert "{CORE_TEMPLATE}" not in content

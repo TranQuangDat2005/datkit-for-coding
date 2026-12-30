@@ -70,7 +70,7 @@ def test_default_installer_threads_allow_network(tmp_path: Path):
 
 
 def test_offline_workflow_allows_bundled(tmp_path: Path, monkeypatch):
-    # A workflow that ships with Spec Kit must install even with --offline.
+    # A workflow that ships with SpecDat must install even with --offline.
     import specify_cli
     import specify_cli._assets as assets
 
@@ -121,7 +121,7 @@ def test_preset_install_preserves_explicit_zero_priority(tmp_path: Path, monkeyp
     calls = {}
 
     class _FakeManager:
-        def install_from_directory(self, directory, speckit_version, priority):
+        def install_from_directory(self, directory, specdat_version, priority):
             calls["priority"] = priority
 
     monkeypatch.setattr(assets, "_locate_bundled_preset", lambda cid: tmp_path)
@@ -302,7 +302,7 @@ def test_refresh_succeeds_and_passes_force_true(tmp_path: Path, monkeypatch):
             "version": "1.0.0",
             "role": "developer",
             "description": "Test bundle",
-            "author": "Spec Kit",
+            "author": "SpecDat",
             "license": "MIT",
         },
         provides={

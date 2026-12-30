@@ -1,6 +1,6 @@
 """Codex CLI integration — skills-based agent.
 
-Codex uses the ``.agents/skills/speckit-<name>/SKILL.md`` layout.
+Codex uses the ``.agents/skills/specdat-<name>/SKILL.md`` layout.
 Commands are deprecated; ``--skills`` defaults to ``True``.
 """
 
@@ -49,7 +49,7 @@ class CodexIntegration(SkillsIntegration):
     ) -> list[str] | None:
         # Codex uses ``codex exec "prompt"`` for non-interactive mode.
         # Resolve argv[0] via the shared executable resolver so operators can
-        # override the binary with SPECKIT_INTEGRATION_CODEX_EXECUTABLE.
+        # override the binary with SPECDAT_INTEGRATION_CODEX_EXECUTABLE.
         args: list[str] = [self._resolve_executable(), "exec", prompt]
         self._apply_extra_args_env_var(args)
         if model:

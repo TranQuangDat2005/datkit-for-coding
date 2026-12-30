@@ -60,8 +60,8 @@ class TestGrokInitFlow:
         )
 
         assert result.exit_code == 0, f"init --integration grok failed: {result.output}"
-        assert (target / ".grok" / "skills" / "speckit-plan" / "SKILL.md").exists()
-        assert (target / ".grok" / "skills" / "speckit-specify" / "SKILL.md").exists()
+        assert (target / ".grok" / "skills" / "specdat-plan" / "SKILL.md").exists()
+        assert (target / ".grok" / "skills" / "specdat-specify" / "SKILL.md").exists()
 
     def test_plan_skill_has_no_context_placeholder(self, tmp_path):
         """Core skills must not carry a context-file placeholder."""
@@ -72,7 +72,7 @@ class TestGrokInitFlow:
         manifest = IntegrationManifest("grok", target)
         integration.setup(target, manifest, script_type="sh")
 
-        plan_skill = target / ".grok" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_skill = target / ".grok" / "skills" / "specdat-plan" / "SKILL.md"
         content = plan_skill.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content
 
@@ -94,7 +94,7 @@ class TestGrokNextSteps:
     """CLI output tests for Grok next-steps display."""
 
     def test_init_next_steps_show_grok_skill_guidance(self, tmp_path):
-        """init --integration grok should guide users to .grok/skills and /speckit-*."""
+        """init --integration grok should guide users to .grok/skills and /specdat-*."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -121,11 +121,11 @@ class TestGrokNextSteps:
         assert ".grok/skills" in result.output, (
             f"Expected .grok/skills install path in next steps but got:\n{result.output}"
         )
-        assert "/speckit-plan" in result.output, (
-            f"Expected /speckit-plan in next steps but got:\n{result.output}"
+        assert "/specdat-plan" in result.output, (
+            f"Expected /specdat-plan in next steps but got:\n{result.output}"
         )
-        assert "/speckit.plan" not in result.output, (
-            f"Should not show /speckit.plan for Grok skills mode:\n{result.output}"
+        assert "/specdat.plan" not in result.output, (
+            f"Should not show /specdat.plan for Grok skills mode:\n{result.output}"
         )
 
 
@@ -133,7 +133,7 @@ class TestGrokInitOptions:
     """Init-options persistence for always-skills Grok."""
 
     def test_init_persists_ai_skills_for_grok(self, tmp_path, monkeypatch):
-        """specify init --integration grok must persist ai_skills: true,
+        """specdat init --integration grok must persist ai_skills: true,
         so HookExecutor renders slash-skill invocations without manual
         init-options manipulation.
         """
@@ -176,12 +176,12 @@ class TestGrokInitOptions:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.plan",
+                    "command": "specdat.plan",
                     "optional": False,
                 }
             ],
         )
-        assert "Executing: `/speckit-plan`" in message, (
-            "Hook rendering must produce /speckit-plan for Grok without hint injection"
+        assert "Executing: `/specdat-plan`" in message, (
+            "Hook rendering must produce /specdat-plan for Grok without hint injection"
         )
-        assert "EXECUTE_COMMAND_INVOCATION: /speckit-plan" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /specdat-plan" in message

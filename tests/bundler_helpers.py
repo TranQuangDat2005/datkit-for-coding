@@ -25,10 +25,10 @@ def valid_manifest_dict(**overrides) -> dict:
             "version": "1.2.0",
             "role": "developer",
             "description": "A demo bundle for tests.",
-            "author": "Spec Kit",
+            "author": "SpecDat",
             "license": "MIT",
         },
-        "requires": {"speckit_version": ">=0.1.0"},
+        "requires": {"specdat_version": ">=0.1.0"},
         "provides": {
             "extensions": [{"id": "ext-a", "version": "1.0.0"}],
             "presets": [
@@ -54,7 +54,7 @@ def write_manifest(directory: Path, data: dict | None = None) -> Path:
 
 
 def make_project(root: Path) -> Path:
-    """Create a minimal Spec Kit project skeleton under *root*."""
+    """Create a minimal SpecDat project skeleton under *root*."""
     (root / ".specify").mkdir(parents=True, exist_ok=True)
     return root
 
@@ -75,10 +75,10 @@ def catalog_entry_dict(bundle_id: str = "demo-bundle", **overrides) -> dict:
         "version": "1.2.0",
         "role": "developer",
         "description": "A demo bundle.",
-        "author": "Spec Kit",
+        "author": "SpecDat",
         "license": "MIT",
         "download_url": "",
-        "requires": {"speckit_version": ">=0.1.0"},
+        "requires": {"specdat_version": ">=0.1.0"},
         "provides": {"extensions": 1, "presets": 1, "steps": 1, "workflows": 1},
         "verified": True,
     }

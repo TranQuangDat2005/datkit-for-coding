@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-07-27T00:00:00Z",
-  "catalog_url": "https://raw.githubusercontent.com/github/spec-kit/main/integrations/catalog.json",
+  "catalog_url": "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/integrations/catalog.json",
   "integrations": {
     "alquimia": {
       "id": "alquimia",
@@ -9,7 +9,7 @@
       "version": "1.0.0",
       "description": "Alquimia AI CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["alquimia"]
     },
     "claude": {
@@ -18,7 +18,7 @@
       "version": "1.0.0",
       "description": "Anthropic Claude Code CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "anthropic"]
     },
     "cline": {
@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "description": "Cline IDE integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide"]
     },
     "copilot": {
@@ -36,7 +36,7 @@
       "version": "1.0.0",
       "description": "GitHub Copilot IDE integration with agent commands and prompt files",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide", "github"]
     },
     "gemini": {
@@ -45,7 +45,7 @@
       "version": "1.0.0",
       "description": "Google Gemini CLI integration with TOML command format",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "google"]
     },
     "cursor-agent": {
@@ -54,7 +54,7 @@
       "version": "1.0.0",
       "description": "Cursor IDE integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide"]
     },
     "droid": {
@@ -63,7 +63,7 @@
       "version": "1.0.0",
       "description": "Factory Droid CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills", "factory"]
     },
     "amp": {
@@ -72,7 +72,7 @@
       "version": "1.0.0",
       "description": "Amp CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "codex": {
@@ -81,7 +81,7 @@
       "version": "1.0.0",
       "description": "Codex CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills"]
     },
     "command-code": {
@@ -90,7 +90,7 @@
       "version": "1.0.0",
       "description": "Command Code CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills"]
     },
     "devin": {
@@ -99,7 +99,7 @@
       "version": "1.0.0",
       "description": "Devin for Terminal CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills"]
     },
     "qwen": {
@@ -108,7 +108,7 @@
       "version": "1.0.0",
       "description": "Alibaba Qwen Code CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "alibaba"]
     },
     "opencode": {
@@ -117,7 +117,7 @@
       "version": "1.0.0",
       "description": "opencode CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "firebender": {
@@ -126,7 +126,7 @@
       "version": "1.0.0",
       "description": "Firebender IDE integration for Android Studio / IntelliJ",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide"]
     },
     "forge": {
@@ -135,7 +135,7 @@
       "version": "1.0.0",
       "description": "Forge CLI integration with parameter-based commands",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "kiro-cli": {
@@ -144,7 +144,7 @@
       "version": "1.0.0",
       "description": "Kiro CLI prompt-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "junie": {
@@ -153,7 +153,7 @@
       "version": "1.0.0",
       "description": "Junie by JetBrains CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "jetbrains"]
     },
     "auggie": {
@@ -162,7 +162,7 @@
       "version": "1.0.0",
       "description": "Auggie CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "shai": {
@@ -171,7 +171,7 @@
       "version": "1.0.0",
       "description": "SHAI CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "tabnine": {
@@ -180,7 +180,7 @@
       "version": "1.0.0",
       "description": "Tabnine CLI integration with TOML command format",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "kilocode": {
@@ -189,7 +189,7 @@
       "version": "1.0.0",
       "description": "Kilo Code IDE workflow integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide"]
     },
     "rovodev": {
@@ -198,7 +198,7 @@
       "version": "1.0.0",
       "description": "Atlassian RovoDev integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "atlassian"]
     },
     "bob": {
@@ -207,7 +207,7 @@
       "version": "2.0.0",
       "description": "IBM Bob 2.0 IDE skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide", "ibm", "skills"]
     },
     "trae": {
@@ -216,7 +216,7 @@
       "version": "1.0.0",
       "description": "Trae IDE rules-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide"]
     },
     "codebuddy": {
@@ -225,7 +225,7 @@
       "version": "1.0.0",
       "description": "CodeBuddy CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "qodercli": {
@@ -234,7 +234,7 @@
       "version": "1.0.0",
       "description": "Qoder CLI integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "kimi": {
@@ -243,7 +243,7 @@
       "version": "1.0.0",
       "description": "Kimi Code CLI skills-based integration by Moonshot AI",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills"]
     },
     "lingma": {
@@ -252,7 +252,7 @@
       "version": "1.0.0",
       "description": "Lingma IDE skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide", "skills"]
     },
     "pi": {
@@ -261,7 +261,7 @@
       "version": "1.0.0",
       "description": "Pi terminal coding agent prompt-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "omp": {
@@ -270,7 +270,7 @@
       "version": "1.0.0",
       "description": "Oh My Pi (omp) terminal coding agent prompt-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "vibe": {
@@ -279,7 +279,7 @@
       "version": "1.0.0",
       "description": "Mistral Vibe CLI prompt-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "mistral"]
     },
     "agy": {
@@ -288,7 +288,7 @@
       "version": "1.0.0",
       "description": "Antigravity IDE skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide", "skills"]
     },
     "generic": {
@@ -297,7 +297,7 @@
       "version": "1.0.0",
       "description": "Generic integration for any agent via --integration-options=\"--commands-dir <dir>\"",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["generic"]
     },
     "goose": {
@@ -306,7 +306,7 @@
       "version": "1.0.0",
       "description": "Goose CLI integration with YAML recipe format",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli"]
     },
     "grok": {
@@ -315,7 +315,7 @@
       "version": "1.0.0",
       "description": "xAI Grok Build CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills", "xai"]
     },
     "hermes": {
@@ -324,7 +324,7 @@
       "version": "1.0.0",
       "description": "Hermes Agent skills-based integration by Nous Research",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills"]
     },
     "zcode": {
@@ -333,7 +333,7 @@
       "version": "1.0.0",
       "description": "Z.AI ZCode CLI skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["cli", "skills", "z-ai"]
     },
     "zed": {
@@ -342,7 +342,7 @@
       "version": "1.0.0",
       "description": "Zed editor skills-based integration",
       "author": "spec-kit-core",
-      "repository": "https://github.com/github/spec-kit",
+      "repository": "https://github.com/TranQuangDat2005/datkit-for-coding",
       "tags": ["ide", "skills"]
     }
   }

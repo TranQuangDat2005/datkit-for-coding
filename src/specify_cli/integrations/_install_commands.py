@@ -1,4 +1,4 @@
-"""specify integration install / uninstall command handlers."""
+"""specdat integration install / uninstall command handlers."""
 from __future__ import annotations
 
 import os
@@ -24,9 +24,9 @@ from ._helpers import (
     _clear_init_options_for_integration,
     _cli_error_detail,
     _cli_phase_label,
-    _get_speckit_version,
+    _get_specdat_version,
     _read_integration_json,
-    _refresh_init_options_speckit_version,
+    _refresh_init_options_specdat_version,
     _remove_integration_json,
     _resolve_integration_options,
     _resolve_script_type,
@@ -67,11 +67,11 @@ def integration_install(
         else:
             console.print(
                 f"To make it the default integration, run "
-                f"[cyan]specify integration use {key}[/cyan]."
+                f"[cyan]specdat integration use {key}[/cyan]."
             )
         console.print(
             f"To refresh its managed files or options, run "
-            f"[cyan]specify integration upgrade {key}[/cyan]."
+            f"[cyan]specdat integration upgrade {key}[/cyan]."
         )
         console.print("No files were changed.")
         raise typer.Exit(0)
@@ -94,7 +94,7 @@ def integration_install(
             )
             console.print(
                 f"To replace the default integration, run "
-                f"[cyan]specify integration switch {key}[/cyan]."
+                f"[cyan]specdat integration switch {key}[/cyan]."
             )
             console.print(
                 f"To install '{key}' alongside the existing integrations anyway, "
@@ -140,7 +140,7 @@ def integration_install(
         ensure_executable_scripts(project_root)
 
     manifest = IntegrationManifest(
-        integration.key, project_root, version=_get_speckit_version()
+        integration.key, project_root, version=_get_specdat_version()
     )
 
     from ..events import resolve_events
@@ -180,7 +180,7 @@ def integration_install(
                 parsed_options=parsed_options,
             )
         else:
-            _refresh_init_options_speckit_version(project_root)
+            _refresh_init_options_specdat_version(project_root)
 
     except Exception as exc:
         # Attempt rollback of any files written by setup
@@ -277,8 +277,8 @@ def integration_uninstall(
         console.print(f"Manifest: {manifest_path}")
         console.print(
             f"To recover, delete the unreadable manifest, run "
-            f"[cyan]specify integration uninstall {key}[/cyan] to clear stale metadata, "
-            f"then run [cyan]specify integration install {key}[/cyan] to regenerate."
+            f"[cyan]specdat integration uninstall {key}[/cyan] to clear stale metadata, "
+            f"then run [cyan]specdat integration install {key}[/cyan] to regenerate."
         )
         console.print(f"[dim]Details:[/dim] {exc}")
         raise typer.Exit(1)

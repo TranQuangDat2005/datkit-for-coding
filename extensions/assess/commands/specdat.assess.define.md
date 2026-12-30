@@ -32,7 +32,7 @@ $ARGUMENTS
 3. **Set goals** — the outcomes that would make solving this worthwhile.
 4. **Set non-goals** — what is explicitly out of scope, to bound the work and prevent creep.
 5. **Define success metrics** — how you would know it worked. Prefer measurable signals; use qualitative ones only when necessary, and label them as such.
-6. **Establish a baseline** — what happens if nothing is built (the cost of inaction). This is what `__SPECKIT_COMMAND_ASSESS_DECIDE__` weighs against.
+6. **Establish a baseline** — what happens if nothing is built (the cost of inaction). This is what `__SPECDAT_COMMAND_ASSESS_DECIDE__` weighs against.
 7. **Carry forward open questions** from intake/research that must be resolved before or during specification.
 
 Write `ASSESS_DIR/problem.md`:
@@ -74,7 +74,7 @@ Write `ASSESS_DIR/problem.md`:
 - [NEEDS CLARIFICATION: …]
 ```
 
-**Report back** with the slug (own line), the path to `problem.md`, the count of open questions, and the next step: `__SPECKIT_COMMAND_ASSESS_SHAPE__ slug=<ASSESS_SLUG>`.
+**Report back** with the slug (own line), the path to `problem.md`, the count of open questions, and the next step: `__SPECDAT_COMMAND_ASSESS_SHAPE__ slug=<ASSESS_SLUG>`.
 
 ## Guardrails
 
@@ -82,4 +82,4 @@ Write `ASSESS_DIR/problem.md`:
 - Never slip into the solution space: no features, APIs, data models, or tasks.
 - Never invent users, metrics, or goals unsupported by intake/research — mark them `[NEEDS CLARIFICATION: …]`.
 - Never overwrite an existing `problem.md` without confirmation.
-- If the problem cannot be articulated at all, say so and recommend re-running `__SPECKIT_COMMAND_ASSESS_INTAKE__` or `__SPECKIT_COMMAND_ASSESS_RESEARCH__` rather than forcing a statement.
+- If the problem cannot be articulated at all, say so and recommend re-running `__SPECDAT_COMMAND_ASSESS_INTAKE__` or `__SPECDAT_COMMAND_ASSESS_RESEARCH__` rather than forcing a statement.

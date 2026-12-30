@@ -9,17 +9,17 @@ This command drives a self-test simulating the developer experience with the `$A
 ## Goal
 
 Validate the end-to-end lifecycle (discovery, installation, registration) for the extension: `$ARGUMENTS`.
-If `$ARGUMENTS` is empty, you must tell the user to provide an extension name, for example: `/speckit.selftest.extension linear`.
+If `$ARGUMENTS` is empty, you must tell the user to provide an extension name, for example: `/specdat.selftest.extension linear`.
 
 ## Steps
 
 ### Step 1: Catalog Discovery Validation
 
-Check if the extension exists in the Spec Kit catalog.
+Check if the extension exists in the SpecDat catalog.
 Execute this command and verify that it completes successfully and that the returned extension ID exactly matches `$ARGUMENTS`. If the command fails or the ID does not match `$ARGUMENTS`, fail the test.
 
 ```bash
-specify extension info "$ARGUMENTS"
+specdat extension info "$ARGUMENTS"
 ```
 
 ### Step 2: Simulate Installation
@@ -27,14 +27,14 @@ specify extension info "$ARGUMENTS"
 First, try to add the extension to the current workspace configuration directly. If the catalog provides the extension as `install_allowed: false` (discovery-only), this step is *expected* to fail.
 
 ```bash
-specify extension add "$ARGUMENTS"
+specdat extension add "$ARGUMENTS"
 ```
 
 Then, simulate adding the extension by installing it from its catalog download URL, which should bypass the restriction.
 Obtain the extension's `download_url` from the catalog metadata (for example, via a catalog info command or UI), then run:
 
 ```bash
-specify extension add "$ARGUMENTS" --from "<download_url>"
+specdat extension add "$ARGUMENTS" --from "<download_url>"
 ```
 
 ### Step 3: Registration Verification
@@ -57,10 +57,10 @@ Example output format:
 collected 3 items
 
 test_selftest_discovery.py::test_catalog_search [PASS/FAIL]
-  Details: [Provide execution result of specify extension search]
+  Details: [Provide execution result of specdat extension search]
 
 test_selftest_installation.py::test_extension_add [PASS/FAIL]
-  Details: [Provide execution result of specify extension add]
+  Details: [Provide execution result of specdat extension add]
 
 test_selftest_registration.py::test_config_verification [PASS/FAIL]
   Details: [Provide execution result of registry record verification]

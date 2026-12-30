@@ -48,7 +48,7 @@ class TestBobIntegrationRegistration:
 
     def test_invoke_separator_is_hyphen(self):
         """Class-level invoke_separator must be '-' so CommandRegistrar.AGENT_CONFIGS
-        generates correct /speckit-<name> refs without calling effective_invoke_separator."""
+        generates correct /specdat-<name> refs without calling effective_invoke_separator."""
         bob = get_integration("bob")
         assert bob.invoke_separator == "-"
 
@@ -94,7 +94,7 @@ class TestBobIsSkillsModeHook:
 
     def test_existing_commands_layout_preserved_on_use(self, tmp_path):
         """Regression (review #3415): an existing Bob 1.x project (managed
-        ``.bob/commands/speckit.*.md`` on disk, no stored ``legacy_commands``)
+        ``.bob/commands/specdat.*.md`` on disk, no stored ``legacy_commands``)
         must NOT be treated as skills mode when re-resolved with a
         project_root, so ``use``/``switch``/``upgrade`` never silently migrate
         it to skills.
@@ -102,43 +102,43 @@ class TestBobIsSkillsModeHook:
         bob = get_integration("bob")
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
         # No parsed options at all — the pre-existing-install scenario.
         assert bob.is_skills_mode(None, project_root=tmp_path) is False
         assert bob.is_skills_mode({}, project_root=tmp_path) is False
 
     def test_existing_skills_layout_stays_skills_on_use(self, tmp_path):
-        """A project with managed ``speckit-*`` skills resolves to skills mode."""
+        """A project with managed ``specdat-*`` skills resolves to skills mode."""
         bob = get_integration("bob")
-        (tmp_path / ".bob" / "skills" / "speckit-plan").mkdir(parents=True)
+        (tmp_path / ".bob" / "skills" / "specdat-plan").mkdir(parents=True)
         assert bob.is_skills_mode(None, project_root=tmp_path) is True
 
     def test_managed_commands_with_unrelated_skills_dir_stays_legacy(
         self, tmp_path
     ):
-        """Regression (review #3415, 4723246468): a legacy Spec Kit install
-        (managed ``.bob/commands/speckit.*.md``) that *also* carries unrelated
-        Bob 2 skills (a ``.bob/skills/`` dir with no managed ``speckit-*``
+        """Regression (review #3415, 4723246468): a legacy SpecDat install
+        (managed ``.bob/commands/specdat.*.md``) that *also* carries unrelated
+        Bob 2 skills (a ``.bob/skills/`` dir with no managed ``specdat-*``
         skills) must stay in command mode — the mere presence of a skills
-        directory is not evidence that Spec Kit is skills-based.
+        directory is not evidence that SpecDat is skills-based.
         """
         bob = get_integration("bob")
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
         # An unrelated (non-Spec-Kit) skill the user authored.
         (tmp_path / ".bob" / "skills" / "my-own-skill").mkdir(parents=True)
         assert bob.is_skills_mode(None, project_root=tmp_path) is False
         assert bob.effective_invoke_separator(None, project_root=tmp_path) == "."
 
     def test_managed_skills_win_when_both_layouts_present(self, tmp_path):
-        """When managed Spec Kit skills exist, skills mode wins even if a stale
+        """When managed SpecDat skills exist, skills mode wins even if a stale
         managed command file is still on disk (upgrade leftover)."""
         bob = get_integration("bob")
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
-        (tmp_path / ".bob" / "skills" / "speckit-plan").mkdir(parents=True)
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
+        (tmp_path / ".bob" / "skills" / "specdat-plan").mkdir(parents=True)
         assert bob.is_skills_mode(None, project_root=tmp_path) is True
 
     def test_fresh_project_defaults_to_skills_with_project_root(self, tmp_path):
@@ -149,7 +149,7 @@ class TestBobIsSkillsModeHook:
     def test_explicit_legacy_flag_wins_over_disk_layout(self, tmp_path):
         """An explicit ``--legacy-commands`` overrides on-disk detection."""
         bob = get_integration("bob")
-        (tmp_path / ".bob" / "skills" / "speckit-plan").mkdir(parents=True)
+        (tmp_path / ".bob" / "skills" / "specdat-plan").mkdir(parents=True)
         assert (
             bob.is_skills_mode({"legacy_commands": True}, project_root=tmp_path)
             is False
@@ -169,7 +169,7 @@ class TestBobIsSkillsModeHook:
         bob = get_integration("bob")
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
         assert bob.is_skills_mode({"skills": True}, project_root=tmp_path) is True
         assert (
             bob.effective_invoke_separator({"skills": True}, project_root=tmp_path)
@@ -203,7 +203,7 @@ class TestBobIsSkillsModeHook:
 
 
 class TestBobDefaultSkillsMode:
-    """Default mode: .bob/skills/speckit-<name>/SKILL.md layout."""
+    """Default mode: .bob/skills/specdat-<name>/SKILL.md layout."""
 
     def test_setup_creates_skill_files(self, tmp_path):
         bob = get_integration("bob")
@@ -213,7 +213,7 @@ class TestBobDefaultSkillsMode:
         for f in created:
             assert f.exists()
             assert f.name == "SKILL.md"
-            assert f.parent.name.startswith("speckit-")
+            assert f.parent.name.startswith("specdat-")
 
     def test_setup_writes_to_correct_directory(self, tmp_path):
         bob = get_integration("bob")
@@ -239,7 +239,7 @@ class TestBobDefaultSkillsMode:
         assert not (tmp_path / ".bob" / "commands").exists()
 
     def test_skill_directory_structure(self, tmp_path):
-        """Each command produces speckit-<name>/SKILL.md."""
+        """Each command produces specdat-<name>/SKILL.md."""
         bob = get_integration("bob")
         m = IntegrationManifest("bob", tmp_path)
         created = bob.setup(tmp_path, m)
@@ -248,7 +248,7 @@ class TestBobDefaultSkillsMode:
             "analyze", "clarify", "constitution", "converge", "implement",
             "plan", "checklist", "specify", "tasks", "taskstoissues",
         }
-        actual_commands = {f.parent.name.removeprefix("speckit-") for f in created}
+        actual_commands = {f.parent.name.removeprefix("specdat-") for f in created}
         assert actual_commands == expected_commands
 
     def test_skill_frontmatter_structure(self, tmp_path):
@@ -265,7 +265,7 @@ class TestBobDefaultSkillsMode:
             assert "description" in fm
             assert "compatibility" in fm
             assert "metadata" in fm
-            assert fm["metadata"]["author"] == "github-spec-kit"
+            assert fm["metadata"]["author"] == "specdat"
 
     def test_templates_are_processed(self, tmp_path):
         bob = get_integration("bob")
@@ -276,18 +276,18 @@ class TestBobDefaultSkillsMode:
             assert "{SCRIPT}" not in content, f"{f.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{f.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{f.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECDAT_COMMAND_*__"
 
     def test_command_refs_use_hyphen_separator(self, tmp_path):
-        """Default skills layout must use /speckit-<name>, not /speckit.<name>."""
+        """Default skills layout must use /specdat-<name>, not /specdat.<name>."""
         bob = get_integration("bob")
         m = IntegrationManifest("bob", tmp_path)
         created = bob.setup(tmp_path, m)
         for f in created:
             content = f.read_text(encoding="utf-8")
-            assert "/speckit." not in content, (
-                f"{f.name} contains dot-notation /speckit. reference; "
-                "skills must use /speckit-<name>"
+            assert "/specdat." not in content, (
+                f"{f.name} contains dot-notation /specdat. reference; "
+                "skills must use /specdat-<name>"
             )
 
     def test_all_files_tracked_in_manifest(self, tmp_path):
@@ -312,7 +312,7 @@ class TestBobDefaultSkillsMode:
 
 
 class TestBobLegacyCommandsMode:
-    """Legacy opt-in mode: .bob/commands/speckit.<name>.md layout."""
+    """Legacy opt-in mode: .bob/commands/specdat.<name>.md layout."""
 
     def test_setup_legacy_creates_markdown_files(self, tmp_path):
         from specify_cli.integrations.bob import BobIntegration
@@ -323,7 +323,7 @@ class TestBobLegacyCommandsMode:
         for f in created:
             assert f.exists()
             assert f.suffix == ".md"
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.parent == tmp_path / ".bob" / "commands"
 
     def test_setup_legacy_warns_deprecated(self, tmp_path):
@@ -346,12 +346,12 @@ class TestBobLegacyCommandsMode:
         m = IntegrationManifest("bob", tmp_path)
         bob.setup(tmp_path, m, parsed_options={"legacy_commands": True})
         commands_dir = tmp_path / ".bob" / "commands"
-        for md_file in commands_dir.glob("speckit.*.md"):
+        for md_file in commands_dir.glob("specdat.*.md"):
             content = md_file.read_text(encoding="utf-8")
             assert "{SCRIPT}" not in content
             assert "__AGENT__" not in content
             assert "{ARGS}" not in content
-            assert "__SPECKIT_COMMAND_" not in content
+            assert "__SPECDAT_COMMAND_" not in content
 
     def test_setup_legacy_all_files_tracked(self, tmp_path):
         from specify_cli.integrations.bob import BobIntegration
@@ -387,7 +387,7 @@ class TestBobInitFlowDefault:
             "--ignore-agent-tools", "--script", "sh",
         ])
         assert result.exit_code == 0, f"init --integration bob failed: {result.output}"
-        assert (target / ".bob" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (target / ".bob" / "skills" / "specdat-plan" / "SKILL.md").exists()
         assert not (target / ".bob" / "commands").exists()
 
     def test_init_default_complete_file_inventory_sh(self, tmp_path):
@@ -412,8 +412,8 @@ class TestBobInitFlowDefault:
             "plan", "checklist", "specify", "tasks", "taskstoissues",
         ]
         for cmd in commands:
-            assert (project / ".bob" / "skills" / f"speckit-{cmd}" / "SKILL.md").exists(), (
-                f"Missing .bob/skills/speckit-{cmd}/SKILL.md"
+            assert (project / ".bob" / "skills" / f"specdat-{cmd}" / "SKILL.md").exists(), (
+                f"Missing .bob/skills/specdat-{cmd}/SKILL.md"
             )
 
 
@@ -431,7 +431,7 @@ class TestBobInitFlowLegacy:
             "--ignore-agent-tools", "--script", "sh",
         ])
         assert result.exit_code == 0, f"init --integration bob --legacy-commands failed: {result.output}"
-        assert (target / ".bob" / "commands" / "speckit.plan.md").exists()
+        assert (target / ".bob" / "commands" / "specdat.plan.md").exists()
         assert not (target / ".bob" / "skills").exists()
 
     def test_init_legacy_does_not_set_ai_skills(self, tmp_path):
@@ -493,7 +493,7 @@ class TestBobRegistrarConfig:
 
         registrar = CommandRegistrar()
         results = registrar.register_commands_for_all_agents(
-            commands=[{"name": "speckit.test-cmd", "file": "test.md"}],
+            commands=[{"name": "specdat.test-cmd", "file": "test.md"}],
             source_id="test",
             source_dir=tmp_path,
             project_root=tmp_path,
@@ -524,18 +524,18 @@ class TestBobRegistrarConfig:
 
         registrar = CommandRegistrar()
         results = registrar.register_commands_for_all_agents(
-            commands=[{"name": "speckit.test-cmd", "file": "test.md"}],
+            commands=[{"name": "specdat.test-cmd", "file": "test.md"}],
             source_id="test",
             source_dir=tmp_path,
             project_root=tmp_path,
         )
         assert "bob" in results, "bob must appear in results for legacy-mode project"
-        registered_file = commands_dir / "speckit.test-cmd.md"
+        registered_file = commands_dir / "specdat.test-cmd.md"
         assert registered_file.exists(), f"Expected {registered_file} to be written"
 
     def test_legacy_extension_command_refs_use_dot_separator(self, tmp_path):
         """Regression (review #3415): legacy .bob/commands/ extension commands must
-        render Bob 1.x ``/speckit.<cmd>`` refs, not the skills-layout ``/speckit-<cmd>``.
+        render Bob 1.x ``/specdat.<cmd>`` refs, not the skills-layout ``/specdat-<cmd>``.
 
         The single static AGENT_CONFIGS["bob"]["invoke_separator"] is "-" (the
         default skills layout); register_commands must instead resolve the
@@ -554,23 +554,23 @@ class TestBobRegistrarConfig:
                 ---
                 description: "Test command"
                 ---
-                See __SPECKIT_COMMAND_SPECIFY__ for details.
+                See __SPECDAT_COMMAND_SPECIFY__ for details.
             """),
             encoding="utf-8",
         )
 
         registrar = CommandRegistrar()
         registrar.register_commands_for_all_agents(
-            commands=[{"name": "speckit.test-cmd", "file": "test.md"}],
+            commands=[{"name": "specdat.test-cmd", "file": "test.md"}],
             source_id="test",
             source_dir=tmp_path,
             project_root=tmp_path,
         )
-        rendered = (commands_dir / "speckit.test-cmd.md").read_text(encoding="utf-8")
-        assert "/speckit.specify" in rendered, (
-            "legacy Bob extension commands must render /speckit.specify (dot)"
+        rendered = (commands_dir / "specdat.test-cmd.md").read_text(encoding="utf-8")
+        assert "/specdat.specify" in rendered, (
+            "legacy Bob extension commands must render /specdat.specify (dot)"
         )
-        assert "/speckit-specify" not in rendered
+        assert "/specdat-specify" not in rendered
 
 
 class TestBobUseFlowPreservesLegacyLayout:
@@ -590,7 +590,7 @@ class TestBobUseFlowPreservesLegacyLayout:
         # Existing Bob 1.x project: legacy commands dir on disk, no ai_skills.
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
         bob = get_integration("bob")
 
         # Simulate the use/switch path: no parsed options were stored.
@@ -609,7 +609,7 @@ class TestBobUseFlowPreservesLegacyLayout:
         )
         from specify_cli import load_init_options
 
-        (tmp_path / ".bob" / "skills" / "speckit-plan").mkdir(parents=True)
+        (tmp_path / ".bob" / "skills" / "specdat-plan").mkdir(parents=True)
         bob = get_integration("bob")
 
         _update_init_options_for_integration(tmp_path, bob, parsed_options=None)
@@ -623,13 +623,13 @@ class TestBobUseFlowPreservesLegacyLayout:
         rewritten, via ``effective_invoke_separator``.  For an existing
         ``.bob/commands`` project with no stored options this must resolve to
         ``"."`` (project-aware), not the skills-layout ``"-"``; otherwise core
-        command references get rewritten to ``/speckit-*``.
+        command references get rewritten to ``/specdat-*``.
         """
         from specify_cli.integration_runtime import with_integration_setting
 
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
         bob = get_integration("bob")
 
         # Simulate the use/switch path: no parsed options stored.
@@ -638,14 +638,14 @@ class TestBobUseFlowPreservesLegacyLayout:
         )
         assert settings["bob"]["invoke_separator"] == ".", (
             "legacy .bob/commands project must persist the dot separator so "
-            "shared templates render Bob 1.x /speckit.<cmd> references"
+            "shared templates render Bob 1.x /specdat.<cmd> references"
         )
 
     def test_use_force_keeps_legacy_command_refs_in_shared_templates(self, tmp_path):
         """End-to-end (review #3415): ``integration use bob --force`` on an
         existing Bob 1.x project (legacy layout on disk, stored options
         stripped as a pre-PR install would be) must re-render shared templates
-        with ``/speckit.<cmd>`` (dot), not ``/speckit-<cmd>``.
+        with ``/specdat.<cmd>`` (dot), not ``/specdat-<cmd>``.
         """
         import json
         from typer.testing import CliRunner
@@ -663,7 +663,7 @@ class TestBobUseFlowPreservesLegacyLayout:
 
         template = target / ".specify" / "templates" / "plan-template.md"
         assert template.is_file(), "expected a rendered shared plan template"
-        assert "/speckit.plan" in template.read_text(encoding="utf-8")
+        assert "/specdat.plan" in template.read_text(encoding="utf-8")
 
         # Simulate a pre-PR Bob 1.x install: no stored options/separator.
         integ_json = target / ".specify" / "integration.json"
@@ -686,11 +686,11 @@ class TestBobUseFlowPreservesLegacyLayout:
         assert result.exit_code == 0, f"use failed: {result.output}"
 
         rendered = template.read_text(encoding="utf-8")
-        assert "/speckit.plan" in rendered, (
-            "legacy Bob project must keep /speckit.plan (dot) after refresh"
+        assert "/specdat.plan" in rendered, (
+            "legacy Bob project must keep /specdat.plan (dot) after refresh"
         )
-        assert "/speckit-plan" not in rendered, (
-            "shared templates must not be rewritten to the skills /speckit-plan"
+        assert "/specdat-plan" not in rendered, (
+            "shared templates must not be rewritten to the skills /specdat-plan"
         )
         # And the persisted separator must reflect the legacy layout.
         data = json.loads(integ_json.read_text(encoding="utf-8"))
@@ -705,18 +705,18 @@ class TestBobCommandRefScopedToActiveAgent:
     (``opts["ai"]``).  When another agent (e.g. Copilot) is active in skills
     mode while a legacy ``.bob/commands`` layout is also present, Bob's command
     references must still render with the ``.`` separator (Bob 1.x
-    ``/speckit.<cmd>``) rather than inheriting Copilot's ``ai_skills=True`` and
-    rendering ``/speckit-<cmd>``.
+    ``/specdat.<cmd>``) rather than inheriting Copilot's ``ai_skills=True`` and
+    rendering ``/specdat-<cmd>``.
     """
 
     def _write_command_ref_ext(self, source_dir):
         source_dir.mkdir(parents=True, exist_ok=True)
         cmd = source_dir / "run.md"
         cmd.write_text(
-            "---\ndescription: Run\n---\n\nUse __SPECKIT_COMMAND_PLAN__ first.\n",
+            "---\ndescription: Run\n---\n\nUse __SPECDAT_COMMAND_PLAN__ first.\n",
             encoding="utf-8",
         )
-        return [{"name": "speckit.ext.run", "file": "run.md"}]
+        return [{"name": "specdat.ext.run", "file": "run.md"}]
 
     def test_legacy_bob_ref_not_rewritten_when_other_agent_active_in_skills(
         self, tmp_path
@@ -736,17 +736,17 @@ class TestBobCommandRefScopedToActiveAgent:
         registered = registrar.register_commands(
             "bob", commands, "ext", source_dir, tmp_path,
         )
-        assert "speckit.ext.run" in registered
+        assert "specdat.ext.run" in registered
 
         written = list((tmp_path / ".bob" / "commands").glob("*.md"))
         assert written, "expected a rendered Bob command file"
         content = written[0].read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_PLAN__" not in content
-        assert "/speckit.plan" in content, (
+        assert "__SPECDAT_COMMAND_PLAN__" not in content
+        assert "/specdat.plan" in content, (
             "legacy Bob command refs must use the dot separator even when "
             "another agent is active in skills mode"
         )
-        assert "/speckit-plan" not in content
+        assert "/specdat-plan" not in content
 
     def test_active_bob_skills_command_output_uses_dot(self, tmp_path):
         """Regression (review #3415, 4724160183, comment 2).
@@ -754,8 +754,8 @@ class TestBobCommandRefScopedToActiveAgent:
         The separator must match the *output layout* the registrar writes, not
         the project's persisted ``ai_skills`` flag.  Even when Bob itself is the
         active agent in skills mode, a ``.bob/commands/*.md`` file is a
-        command-layout artifact and must render Bob 1.x ``/speckit.<cmd>``.
-        Rendering ``/speckit-<cmd>`` into a command file (as the old
+        command-layout artifact and must render Bob 1.x ``/specdat.<cmd>``.
+        Rendering ``/specdat-<cmd>`` into a command file (as the old
         ``ai_skills``-driven active-agent branch did) produced an invocation the
         command layout can't resolve.  Bob skills are written via its own
         skills path, so ``register_commands`` only ever emits command-layout
@@ -776,12 +776,12 @@ class TestBobCommandRefScopedToActiveAgent:
         written = list((tmp_path / ".bob" / "commands").glob("*.md"))
         assert written, "expected a rendered Bob command file"
         content = written[0].read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_PLAN__" not in content
-        assert "/speckit.plan" in content, (
+        assert "__SPECDAT_COMMAND_PLAN__" not in content
+        assert "/specdat.plan" in content, (
             "a .bob/commands/*.md command-layout file must use the dot "
             "separator even when Bob is the active agent in skills mode"
         )
-        assert "/speckit-plan" not in content
+        assert "/specdat-plan" not in content
 
     def test_inactive_bob_command_output_uses_dot_even_with_skills_dir(
         self, tmp_path
@@ -789,15 +789,15 @@ class TestBobCommandRefScopedToActiveAgent:
         """Regression (review #3415, 4723246468): for an inactive Bob install
         the registrar's separator must match the layout it is actually writing
         (``.bob/commands/*.md`` — command layout), not on-disk sibling dirs.
-        Even when a ``.bob/skills/`` directory (with managed ``speckit-*``
-        skills) coexists, command-layout files must keep ``/speckit.<cmd>``.
+        Even when a ``.bob/skills/`` directory (with managed ``specdat-*``
+        skills) coexists, command-layout files must keep ``/specdat.<cmd>``.
         """
         from specify_cli._init_options import save_init_options
         from specify_cli.agents import CommandRegistrar
 
         # Both layouts on disk; the active agent is something else entirely.
         (tmp_path / ".bob" / "commands").mkdir(parents=True)
-        (tmp_path / ".bob" / "skills" / "speckit-plan").mkdir(parents=True)
+        (tmp_path / ".bob" / "skills" / "specdat-plan").mkdir(parents=True)
         save_init_options(tmp_path, {"ai": "claude", "ai_skills": True})
 
         source_dir = tmp_path / "ext-src"
@@ -809,12 +809,12 @@ class TestBobCommandRefScopedToActiveAgent:
         written = list((tmp_path / ".bob" / "commands").glob("*.md"))
         assert written, "expected a rendered Bob command file"
         content = written[0].read_text(encoding="utf-8")
-        assert "__SPECKIT_COMMAND_PLAN__" not in content
-        assert "/speckit.plan" in content, (
+        assert "__SPECDAT_COMMAND_PLAN__" not in content
+        assert "/specdat.plan" in content, (
             "Bob command-layout output must use the dot separator regardless "
             "of a coexisting .bob/skills directory"
         )
-        assert "/speckit-plan" not in content
+        assert "/specdat-plan" not in content
 
 
 class TestBobSetupPreservesLegacyOnUpgrade:
@@ -822,7 +822,7 @@ class TestBobSetupPreservesLegacyOnUpgrade:
 
     ``setup()`` must apply the same managed-artifact detection as ``use`` so
     that ``integration upgrade bob`` on a Bob 1.x install (managed
-    ``.bob/commands/speckit.*.md`` on disk, no stored options) preserves the
+    ``.bob/commands/specdat.*.md`` on disk, no stored options) preserves the
     command layout instead of silently generating skills and stale-deleting
     the legacy commands.
     """
@@ -835,7 +835,7 @@ class TestBobSetupPreservesLegacyOnUpgrade:
         # Pre-existing Bob 1.x install: managed command files, no options.
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
 
         bob = BobIntegration()
         m = IntegrationManifest("bob", tmp_path)
@@ -875,7 +875,7 @@ class TestBobSetupPreservesLegacyOnUpgrade:
         # Pre-existing Bob 1.x install on disk.
         cmds = tmp_path / ".bob" / "commands"
         cmds.mkdir(parents=True)
-        (cmds / "speckit.plan.md").write_text("# plan", encoding="utf-8")
+        (cmds / "specdat.plan.md").write_text("# plan", encoding="utf-8")
 
         bob = BobIntegration()
         m = IntegrationManifest("bob", tmp_path)
@@ -891,7 +891,7 @@ class TestBobSetupPreservesLegacyOnUpgrade:
         assert created
         for f in created:
             assert f.name == "SKILL.md"
-            assert f.parent.name.startswith("speckit-")
+            assert f.parent.name.startswith("specdat-")
 
 
 class TestBobPostProcessSkillContent:
@@ -911,8 +911,8 @@ class TestBobPostProcessSkillContent:
     def test_post_process_is_noop_no_hook_note_injected(self):
         bob = get_integration("bob")
         sample = (
-            "---\nname: speckit-plan\n---\n\n"
-            "Run /speckit.plan then /speckit.tasks.\n"
+            "---\nname: specdat-plan\n---\n\n"
+            "Run /specdat.plan then /specdat.tasks.\n"
         )
         assert bob.post_process_skill_content(sample) == sample
 
@@ -920,7 +920,7 @@ class TestBobPostProcessSkillContent:
         from specify_cli.integrations.bob import _BobSkillsHelper
 
         bob = get_integration("bob")
-        sample = "---\nname: speckit-analyze\n---\n\nSome body with /speckit.plan.\n"
+        sample = "---\nname: specdat-analyze\n---\n\nSome body with /specdat.plan.\n"
         assert (
             bob.post_process_skill_content(sample)
             == _BobSkillsHelper().post_process_skill_content(sample)

@@ -1,4 +1,4 @@
-"""``specify bundle`` command group — discover, install, author Spec Kit bundles.
+"""``specdat bundle`` command group — discover, install, author SpecDat bundles.
 
 This module is the CLI/UX layer only (Principle I: thin commands over services).
 Each command resolves a project, builds a catalog stack, delegates to a bundler
@@ -26,7 +26,7 @@ from ...bundler.models.records import load_records
 
 bundle_app = typer.Typer(
     name="bundle",
-    help="Discover, install, and author Spec Kit bundles",
+    help="Discover, install, and author SpecDat bundles",
     add_completion=False,
 )
 
@@ -55,7 +55,7 @@ def _fail(message: str) -> None:
 
 
 def _user_config_dir() -> Path:
-    # User-scope Spec Kit config lives under ~/.specify (same convention as
+    # User-scope SpecDat config lives under ~/.specify (same convention as
     # auth.json, extension/preset catalogs). Passing this through to the source
     # stack is what makes the documented project > user > built-in precedence
     # reachable from the CLI.
@@ -70,10 +70,10 @@ def _build_stack(project_root: Path, *, offline: bool):
     return CatalogStack.load(project_root, fetcher, user_config_dir=_user_config_dir())
 
 
-def _speckit_version() -> str:
-    from ..._assets import get_speckit_version
+def _specdat_version() -> str:
+    from ..._assets import get_specdat_version
 
-    return get_speckit_version()
+    return get_specdat_version()
 
 
 def _trust_level(verified: bool) -> str:
@@ -97,9 +97,9 @@ def _default_script_type() -> str:
 
 
 def _run_init(integration: str, *, script_type: str, offline: bool = False) -> None:
-    """Idempotently scaffold a Spec Kit project here via the existing ``init`` machinery.
+    """Idempotently scaffold a SpecDat project here via the existing ``init`` machinery.
 
-    Reuses the real ``specify init`` command callback in-process (Principle I)
+    Reuses the real ``specdat init`` command callback in-process (Principle I)
     with ``--here --force`` so it is non-interactive and merges into the current
     directory.
     """
@@ -130,7 +130,7 @@ def _run_init(integration: str, *, script_type: str, offline: bool = False) -> N
     except typer.Exit as exc:
         if exc.exit_code:
             raise BundlerError(
-                f"Failed to initialize a Spec Kit project (integration '{integration}')."
+                f"Failed to initialize a SpecDat project (integration '{integration}')."
             ) from exc
 
 
@@ -245,7 +245,7 @@ def bundle_info(
             "source": resolved.source.id,
             "install_policy": resolved.source.install_policy.value,
             "provides": entry.provides,
-            "requires": {"speckit_version": entry.requires_speckit_version},
+            "requires": {"specdat_version": entry.requires_specdat_version},
             "verified": entry.verified,
             "trust": _trust_level(entry.verified),
             "integration": (manifest.integration.id if manifest and manifest.integration else None),
@@ -271,10 +271,10 @@ def bundle_info(
         f"({resolved.source.install_policy.value})"
     )
     console.print(f"  Trust: {_trust_badge(entry.verified)}")
-    if entry.requires_speckit_version:
+    if entry.requires_specdat_version:
         console.print(
-            f"  Requires Spec Kit: "
-            f"{_escape_markup(str(entry.requires_speckit_version))}"
+            f"  Requires SpecDat: "
+            f"{_escape_markup(str(entry.requires_specdat_version))}"
         )
     if manifest and manifest.integration:
         console.print(
@@ -331,7 +331,7 @@ def bundle_list(
 
     if not records:
         console.print("[yellow]No bundles installed.[/yellow]")
-        console.print("\nInstall one with: [cyan]specify bundle install <id>[/cyan]")
+        console.print("\nInstall one with: [cyan]specdat bundle install <id>[/cyan]")
         return
 
     console.print("\n[bold cyan]Installed bundles:[/bold cyan]\n")
@@ -388,18 +388,18 @@ def bundle_install(
 
         if project_root is None:
             init_integration = _resolve_init_integration(integration, manifest)
-            # Resolve all hard compatibility gates before ``specify init``.
+            # Resolve all hard compatibility gates before ``specdat init``.
             # Otherwise an incompatible but structurally valid bundle would
             # initialize a project and only then fail its version/integration
             # checks, leaving state behind after a failed install.
             resolve_install_plan(
                 manifest,
-                speckit_version=_speckit_version(),
+                specdat_version=_specdat_version(),
                 active_integration=init_integration,
                 integration_explicit=True,
             )
             console.print(
-                f"[cyan]No Spec Kit project here; initializing with integration "
+                f"[cyan]No SpecDat project here; initializing with integration "
                 f"'{_escape_markup(str(init_integration))}'…[/cyan]"
             )
             _run_init(init_integration, script_type=_default_script_type(), offline=offline)
@@ -416,7 +416,7 @@ def bundle_install(
         detected = active_integration(project_root)
         plan = resolve_install_plan(
             manifest,
-            speckit_version=_speckit_version(),
+            specdat_version=_specdat_version(),
             active_integration=detected if detected is not None else integration,
             integration_explicit=bool(integration) and detected is None,
         )
@@ -481,7 +481,7 @@ def bundle_update(
             detected = active_integration(project_root)
             plan = resolve_install_plan(
                 manifest,
-                speckit_version=_speckit_version(),
+                specdat_version=_specdat_version(),
                 active_integration=detected if detected is not None else integration,
                 integration_explicit=bool(integration) and detected is None,
             )
@@ -603,7 +603,7 @@ def bundle_init(
         if project_root is None:
             init_integration = _resolve_init_integration(integration, None)
             console.print(
-                f"[cyan]Initializing a Spec Kit project with integration "
+                f"[cyan]Initializing a SpecDat project with integration "
                 f"'{_escape_markup(str(init_integration))}'…[/cyan]"
             )
             _run_init(init_integration, script_type=_default_script_type(), offline=offline)
@@ -613,7 +613,7 @@ def bundle_init(
         return
 
     console.print(
-        f"[green]✓[/green] Spec Kit project ready at "
+        f"[green]✓[/green] SpecDat project ready at "
         f"{_escape_markup(str(project_root))}."
     )
     if bundle:
@@ -842,7 +842,7 @@ def _download_manifest(resolved, *, offline: bool):
 
     Local and ``file://`` sources are intentionally not resolved here: to
     install a bundle from disk, pass the path positionally
-    (``specify bundle install ./path/to/bundle.yml`` — a bundle directory or a
+    (``specdat bundle install ./path/to/bundle.yml`` — a bundle directory or a
     ``.zip`` artifact also works), which :func:`_local_manifest_source` handles
     before catalog resolution and which never touches ``download_url``.
     """
@@ -879,7 +879,7 @@ def _download_manifest(resolved, *, offline: bool):
             "a file:// URL, a local filesystem path, or a scheme-less value "
             "(e.g. 'example.com/bundle.zip') is not accepted. "
             "To install a bundle from disk, pass the path directly: "
-            "'specify bundle install <path-to-bundle.yml | bundle-dir | .zip>'."
+            "'specdat bundle install <path-to-bundle.yml | bundle-dir | .zip>'."
         )
 
     # Validate the scheme/host *before* the offline gate so an invalid or

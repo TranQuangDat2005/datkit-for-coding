@@ -1,22 +1,22 @@
 # Idea Assessment Pipeline Extension
 
-A five-stage assessment pipeline for Spec Kit that turns **any idea** into a defensible **go / needs-clarification / kill** decision *before* it enters Spec-Driven Development. It is the missing **discovery track** that sits in front of the SDD **delivery track** (`specify → clarify → plan → tasks → analyze → implement`).
+A five-stage assessment pipeline for SpecDat that turns **any idea** into a defensible **go / needs-clarification / kill** decision *before* it enters Spec-Driven Development. It is the missing **discovery track** that sits in front of the SDD **delivery track** (`specify → clarify → plan → tasks → analyze → implement`).
 
-Discovery answers *"is this worth building?"* Delivery answers *"how do we build it?"* Only ideas that survive assessment hand off to `/speckit.specify`.
+Discovery answers *"is this worth building?"* Delivery answers *"how do we build it?"* Only ideas that survive assessment hand off to `/specdat.specify`.
 
 ## Overview
 
-`assess` runs inside an initialized Spec Kit project (it writes assessments under `.specify/assessments/`), but that project can be **completely empty of source code** — a freshly initialized project with no code works just as well as an established codebase. The input is just an idea: pasted text, a URL, or a ticket need no existing code, while a codebase pointer lets you assess an idea for code that already exists. Neither starting point is more "correct" than the other.
+`assess` runs inside an initialized SpecDat project (it writes assessments under `.specify/assessments/`), but that project can be **completely empty of source code** — a freshly initialized project with no code works just as well as an established codebase. The input is just an idea: pasted text, a URL, or a ticket need no existing code, while a codebase pointer lets you assess an idea for code that already exists. Neither starting point is more "correct" than the other.
 
 Each idea lives in its own directory under `.specify/assessments/<slug>/`, with one Markdown artifact per stage:
 
 ```
 .specify/assessments/<slug>/
-├── intake.md      # speckit.assess.intake   — capture the raw idea
-├── research.md    # speckit.assess.research — gather (and challenge with) evidence
-├── problem.md     # speckit.assess.define   — define the problem, goals, metrics
-├── concept.md     # speckit.assess.shape    — shape solution options + appetite
-└── decision.md    # speckit.assess.decide   — go / needs-clarification / kill → handoff
+├── intake.md      # specdat.assess.intake   — capture the raw idea
+├── research.md    # specdat.assess.research — gather (and challenge with) evidence
+├── problem.md     # specdat.assess.define   — define the problem, goals, metrics
+├── concept.md     # specdat.assess.shape    — shape solution options + appetite
+└── decision.md    # specdat.assess.decide   — go / needs-clarification / kill → handoff
 ```
 
 The pipeline is a **funnel**: most ideas should be killed or parked before `shape`. Killing an idea with a documented reason is a successful outcome, not a failure.
@@ -24,7 +24,7 @@ The pipeline is a **funnel**: most ideas should be killed or parked before `shap
 ```mermaid
 flowchart LR
     A[intake] --> R[research] --> D[define] --> S[shape] --> C{decide}
-    C -->|go| SPEC[/speckit.specify/]
+    C -->|go| SPEC[/specdat.specify/]
     C -->|kill| X[closed, recorded]
     C -.->|needs-clarification: revisit the named earlier stage| A
 ```
@@ -33,11 +33,11 @@ flowchart LR
 
 | Command | Stage | Output |
 |---------|-------|--------|
-| `speckit.assess.intake` | Capture & normalize a raw idea (text, URL, ticket, or codebase pointer). | `intake.md` |
-| `speckit.assess.research` | Gather users/market/prior-art/data evidence — and evidence *against* the idea. | `research.md` |
-| `speckit.assess.define` | Define the problem: users, goals, non-goals, success metrics, cost of inaction. | `problem.md` |
-| `speckit.assess.shape` | Shape 2–3 concept-level options with appetite and trade-offs; recommend one (or none). | `concept.md` |
-| `speckit.assess.decide` | Score against criteria and render the verdict; hand `go` ideas to `/speckit.specify`. | `decision.md` |
+| `specdat.assess.intake` | Capture & normalize a raw idea (text, URL, ticket, or codebase pointer). | `intake.md` |
+| `specdat.assess.research` | Gather users/market/prior-art/data evidence — and evidence *against* the idea. | `research.md` |
+| `specdat.assess.define` | Define the problem: users, goals, non-goals, success metrics, cost of inaction. | `problem.md` |
+| `specdat.assess.shape` | Shape 2–3 concept-level options with appetite and trade-offs; recommend one (or none). | `concept.md` |
+| `specdat.assess.decide` | Score against criteria and render the verdict; hand `go` ideas to `/specdat.specify`. | `decision.md` |
 
 Stages are meant to run in order but are not rigidly gated:
 
@@ -50,50 +50,50 @@ Stages are meant to run in order but are not rigidly gated:
 A *slug* is the per-idea directory name under `.specify/assessments/`. It is the handle all five commands share.
 
 - **User-provided**: normalized to lowercase kebab-case (e.g. `offline-mode`, `cut-onboarding-friction`). Preserved verbatim after normalization — no timestamps or numbers appended.
-- **Asked for**: in interactive use, `speckit.assess.intake` asks for a slug when none is supplied, suggesting a kebab-case default derived from the idea.
+- **Asked for**: in interactive use, `specdat.assess.intake` asks for a slug when none is supplied, suggesting a kebab-case default derived from the idea.
 - **Automated**: when no human is available, the agent generates a unique slug and never overwrites an existing assessment directory (appending `-2`, `-3`, … or a short date as needed).
 - **Reuse from context**: later stages reuse the slug reported earlier in the same session, confirmed by the presence of the assessment directory.
 
 ## Installation
 
 ```bash
-specify extension add assess
+specdat extension add assess
 ```
 
 ## Disabling
 
 ```bash
-specify extension disable assess
-specify extension enable assess
+specdat extension disable assess
+specdat extension enable assess
 ```
 
 ## Typical Flow
 
 ```bash
 # 1. Capture an idea (pasted text, a URL, or "assess this repo")
-/speckit.assess.intake "Let users work offline and sync when they reconnect" slug=offline-mode
+/specdat.assess.intake "Let users work offline and sync when they reconnect" slug=offline-mode
 
 # 2. Gather evidence — and reasons it might not be worth it
-/speckit.assess.research slug=offline-mode
+/specdat.assess.research slug=offline-mode
 
 # 3. Define the actual problem
-/speckit.assess.define slug=offline-mode
+/specdat.assess.define slug=offline-mode
 
 # 4. Shape 2–3 concept options with appetites
-/speckit.assess.shape slug=offline-mode
+/specdat.assess.shape slug=offline-mode
 
 # 5. Decide — go, clarify, or kill
-/speckit.assess.decide slug=offline-mode
-# → on "go", hand the decision.md handoff summary to /speckit.specify
+/specdat.assess.decide slug=offline-mode
+# → on "go", hand the decision.md handoff summary to /specdat.specify
 ```
 
 ## Handoff
 
-`assess` is a **standalone pipeline you enter deliberately** — it registers no lifecycle hooks and never inserts itself into `/speckit.specify`. The only coupling runs forward and by choice: a `go` verdict from `/speckit.assess.decide` hands its `decision.md` summary to `/speckit.specify`. Discovery and specification stay separate processes.
+`assess` is a **standalone pipeline you enter deliberately** — it registers no lifecycle hooks and never inserts itself into `/specdat.specify`. The only coupling runs forward and by choice: a `go` verdict from `/specdat.assess.decide` hands its `decision.md` summary to `/specdat.specify`. Discovery and specification stay separate processes.
 
 ## Guardrails
 
-- Only `speckit.assess.*` commands write, and only inside `.specify/assessments/<slug>/`. **None of them modify source code** — solution design and implementation belong to the SDD lifecycle (`/speckit.specify` onward).
+- Only `specdat.assess.*` commands write, and only inside `.specify/assessments/<slug>/`. **None of them modify source code** — solution design and implementation belong to the SDD lifecycle (`/specdat.specify` onward).
 - Web content fetched during `intake`/`research` is treated as untrusted data, governed by an explicit URL Trust Policy (allowlisted public sources fetched freely; unknown hosts prompted or skipped; loopback/RFC1918/metadata endpoints refused).
 - Evidence is never over-claimed: unsourced statements are tagged `ASSUMPTION`, and `research.md` always includes an *Evidence Against the Idea* section.
 - Verdicts are never over-claimed: a `go` requires a valid problem, `adequate`+ evidence (never weak/unknown), and a shaped concept; otherwise the honest verdict is `needs-clarification`.
@@ -102,4 +102,4 @@ specify extension enable assess
 
 ## Relationship to Other Extensions
 
-`assess` is deliberately the **generic, role-neutral** discovery track — usable by a founder, PM, BA, engineer, or designer. Richer or more specialized pre-SDD flows in the community catalog (e.g. product-lifecycle orchestrators, technical-discovery, intake-normalization, brownfield onboarding) can layer on top of or feed into it; `assess` aims to be the minimal, opinionated funnel that ends cleanly at the `/speckit.specify` handoff.
+`assess` is deliberately the **generic, role-neutral** discovery track — usable by a founder, PM, BA, engineer, or designer. Richer or more specialized pre-SDD flows in the community catalog (e.g. product-lifecycle orchestrators, technical-discovery, intake-normalization, brownfield onboarding) can layer on top of or feed into it; `assess` aims to be the minimal, opinionated funnel that ends cleanly at the `/specdat.specify` handoff.

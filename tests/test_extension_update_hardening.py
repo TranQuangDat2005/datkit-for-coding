@@ -9,7 +9,7 @@ from specify_cli import app
 runner = CliRunner()
 
 
-def _valid_update_manifest(version="1.1.0", command_name="speckit.test-ext.run"):
+def _valid_update_manifest(version="1.1.0", command_name="specdat.test-ext.run"):
     """Return a manifest accepted by normal install preflight validation."""
     return {
         "schema_version": "1.0",
@@ -19,7 +19,7 @@ def _valid_update_manifest(version="1.1.0", command_name="speckit.test-ext.run")
             "version": version,
             "description": "Update hardening test extension",
         },
-        "requires": {"speckit_version": ">=0"},
+        "requires": {"specdat_version": ">=0"},
         "provides": {
             "commands": [
                 {
@@ -83,7 +83,7 @@ def _update_backup_dirs(project_dir):
 
 @pytest.fixture
 def project_dir(tmp_path):
-    """Create a mock spec-kit project directory."""
+    """Create a mock SpecDat project directory."""
     proj_dir = tmp_path / "project"
     proj_dir.mkdir()
     (proj_dir / ".specify").mkdir()
@@ -211,8 +211,8 @@ def test_extension_update_skills_backup_no_collision(project_dir, monkeypatch):
     # Two skill command files with DISTINCT content, mirroring the claude
     # skills layout (.claude/skills/<name>/SKILL.md).
     skills_root = project_dir / ".claude" / "skills"
-    plan_file = skills_root / "speckit-plan" / "SKILL.md"
-    tasks_file = skills_root / "speckit-tasks" / "SKILL.md"
+    plan_file = skills_root / "specdat-plan" / "SKILL.md"
+    tasks_file = skills_root / "specdat-tasks" / "SKILL.md"
     plan_file.parent.mkdir(parents=True)
     tasks_file.parent.mkdir(parents=True)
     plan_file.write_text("PLAN CONTENT")
@@ -222,7 +222,7 @@ def test_extension_update_skills_backup_no_collision(project_dir, monkeypatch):
     monkeypatch.setattr(ExtensionRegistry, "get", lambda self, ext_id: {
         "version": "1.0.0",
         "enabled": True,
-        "registered_commands": {"claude": ["speckit.plan", "speckit.tasks"]},
+        "registered_commands": {"claude": ["specdat.plan", "specdat.tasks"]},
     })
     monkeypatch.setattr(ExtensionCatalog, "get_extension_info", lambda self, ext_id: {"id": "test-ext", "name": "Test Ext", "version": "1.1.0", "download_url": "https://example.com/ext.zip"})
 
@@ -446,8 +446,8 @@ def test_extension_update_partial_command_backup_preserves_live_commands(
         yaml.safe_dump({"installed": ["test-ext"], "hooks": {}})
     )
     skills_root = project_dir / ".claude" / "skills"
-    plan_file = skills_root / "speckit-plan" / "SKILL.md"
-    tasks_file = skills_root / "speckit-tasks" / "SKILL.md"
+    plan_file = skills_root / "specdat-plan" / "SKILL.md"
+    tasks_file = skills_root / "specdat-tasks" / "SKILL.md"
     plan_file.parent.mkdir(parents=True)
     tasks_file.parent.mkdir(parents=True)
     plan_file.write_text("PLAN ORIGINAL")
@@ -457,7 +457,7 @@ def test_extension_update_partial_command_backup_preserves_live_commands(
         "version": "1.0.0",
         "enabled": True,
         "registered_commands": {
-            "claude": ["speckit.plan", "speckit.tasks"]
+            "claude": ["specdat.plan", "specdat.tasks"]
         },
     }
     _stub_available_update(monkeypatch, registry_entry)
@@ -851,9 +851,9 @@ def test_extension_update_preserves_install_error_when_zip_cleanup_fails(
         (
             {
                 **_valid_update_manifest(),
-                "requires": {"speckit_version": ">=9999"},
+                "requires": {"specdat_version": ">=9999"},
             },
-            "Extension requires spec-kit >=9999",
+            "Extension requires SpecDat >=9999",
         ),
     ],
 )
@@ -962,7 +962,7 @@ def test_extension_update_rejects_command_conflicts_before_removal(
     _write_update_zip(
         mock_zip,
         manifest=_valid_update_manifest(
-            command_name="speckit.other.run"
+            command_name="specdat.other.run"
         ),
     )
     monkeypatch.setattr(
@@ -993,7 +993,7 @@ def test_extension_update_rejects_command_conflicts_before_removal(
     assert result.exit_code == 1
     normalized_output = " ".join(result.output.split())
     assert (
-        "Command 'speckit.other.run' must use extension namespace 'test-ext'"
+        "Command 'specdat.other.run' must use extension namespace 'test-ext'"
         in normalized_output
     )
     assert "Rolling back" not in result.output
@@ -1299,12 +1299,12 @@ def test_extension_update_rolls_back_commands_written_before_registry_add(
     }
     _stub_available_update(monkeypatch, registry_entry)
 
-    command_name = "speckit.test-ext.new"
+    command_name = "specdat.test-ext.new"
     alias_names = [
-        "speckit.test-ext.group-a/shared",
-        "speckit.test-ext.group-b/shared",
+        "specdat.test-ext.group-a/shared",
+        "specdat.test-ext.group-b/shared",
     ]
-    new_nested_alias = "speckit.test-ext/new-group/deep"
+    new_nested_alias = "specdat.test-ext/new-group/deep"
     manifest = _valid_update_manifest(command_name=command_name)
     manifest["provides"]["commands"][0]["aliases"] = [
         *alias_names,
@@ -1383,8 +1383,8 @@ def test_extension_update_rolls_back_commands_written_before_registry_add(
     assert not new_prompt.exists()
     assert not new_nested_command.exists()
     assert not new_nested_prompt.exists()
-    assert not (agents_dir / "speckit.test-ext").exists()
-    assert not (prompts_dir / "speckit.test-ext").exists()
+    assert not (agents_dir / "specdat.test-ext").exists()
+    assert not (prompts_dir / "specdat.test-ext").exists()
     for index, alias_file in enumerate(existing_aliases):
         assert (
             alias_file.read_text(encoding="utf-8")
@@ -1410,7 +1410,7 @@ def test_extension_update_restores_canonical_and_legacy_commands(
     canonical_dir.mkdir(parents=True)
     legacy_dir.mkdir(parents=True)
 
-    old_command = "speckit.test-ext.old"
+    old_command = "specdat.test-ext.old"
     canonical_file = canonical_dir / f"{old_command}.md"
     legacy_file = legacy_dir / f"{old_command}.md"
     canonical_file.write_text("CANONICAL USER COMMAND", encoding="utf-8")
@@ -1507,7 +1507,7 @@ def test_extension_update_removes_new_active_skills_root_on_rollback(
         project_dir
         / ".claude"
         / "skills"
-        / "speckit-test-ext-run"
+        / "specdat-test-ext-run"
     )
 
     def fail_after_creating_skill(*args, **kwargs):
@@ -1576,7 +1576,7 @@ def test_extension_update_removes_new_hermes_marker_on_rollback(
         fake_home
         / ".hermes"
         / "skills"
-        / "speckit-test-ext-run"
+        / "specdat-test-ext-run"
     )
 
     def fail_after_creating_hermes_skill(*args, **kwargs):
@@ -1631,8 +1631,8 @@ def test_extension_update_restores_command_symlinks(
     )
 
     alias_names = [
-        "speckit.test-ext.valid-link",
-        "speckit.test-ext.dangling-link",
+        "specdat.test-ext.valid-link",
+        "specdat.test-ext.dangling-link",
     ]
     manifest = _valid_update_manifest()
     manifest["provides"]["commands"][0]["aliases"] = alias_names
@@ -1659,7 +1659,7 @@ def test_extension_update_restores_command_symlinks(
         for alias_name in alias_names
     ]
     generated_prompt = (
-        prompts_dir / "speckit.test-ext.run.prompt.md"
+        prompts_dir / "specdat.test-ext.run.prompt.md"
     )
     command_link_texts = []
     try:
@@ -1744,7 +1744,7 @@ def test_extension_update_rejects_symlinked_copilot_prompt_before_removal(
         },
     )
 
-    command_name = "speckit.test-ext.linked-prompt"
+    command_name = "specdat.test-ext.linked-prompt"
     mock_zip = project_dir / "mock.zip"
     _write_update_zip(
         mock_zip,
@@ -1832,7 +1832,7 @@ def test_extension_update_ignores_inactive_copilot_artifacts(
         },
     )
 
-    command_name = "speckit.test-ext.inactive-copilot"
+    command_name = "specdat.test-ext.inactive-copilot"
     mock_zip = project_dir / "mock.zip"
     _write_update_zip(
         mock_zip,
@@ -1921,7 +1921,7 @@ def test_extension_update_ignores_unreachable_global_hermes_target(
         },
     )
 
-    command_name = "speckit.test-ext.unmarked-hermes"
+    command_name = "specdat.test-ext.unmarked-hermes"
     mock_zip = project_dir / "mock.zip"
     _write_update_zip(
         mock_zip,
@@ -2009,7 +2009,7 @@ def test_extension_update_rejects_hard_linked_artifacts_before_removal(
         },
     )
 
-    command_name = "speckit.test-ext.hard-link"
+    command_name = "specdat.test-ext.hard-link"
     mock_zip = project_dir / "mock.zip"
     _write_update_zip(
         mock_zip,
@@ -2094,8 +2094,8 @@ def test_extension_update_rolls_back_registered_skill_artifacts(
     )
 
     skills_root = project_dir / ".claude" / "skills"
-    old_skill = skills_root / "speckit-test-ext-old"
-    new_skill = skills_root / "speckit-test-ext-new"
+    old_skill = skills_root / "specdat-test-ext-old"
+    new_skill = skills_root / "specdat-test-ext-new"
     _write_owned_extension_skill(old_skill, "test-ext", "OLD SKILL")
     (old_skill / "support.txt").write_text("OLD SUPPORT", encoding="utf-8")
 
@@ -2110,7 +2110,7 @@ def test_extension_update_rolls_back_registered_skill_artifacts(
     _write_update_zip(
         mock_zip,
         manifest=_valid_update_manifest(
-            command_name="speckit.test-ext.new"
+            command_name="specdat.test-ext.new"
         ),
     )
     monkeypatch.setattr(
@@ -2163,10 +2163,10 @@ def test_extension_update_partial_skill_backup_preserves_live_skills(
     )
 
     first_skill = (
-        project_dir / ".claude" / "skills" / "speckit-test-ext-old"
+        project_dir / ".claude" / "skills" / "specdat-test-ext-old"
     )
     second_skill = (
-        project_dir / ".claude" / "skills" / "speckit-test-ext-second"
+        project_dir / ".claude" / "skills" / "specdat-test-ext-second"
     )
     _write_owned_extension_skill(first_skill, "test-ext", "FIRST SKILL")
     _write_owned_extension_skill(second_skill, "test-ext", "SECOND SKILL")

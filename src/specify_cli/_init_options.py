@@ -20,7 +20,7 @@ MISSING_INIT_OPTIONS_FILE = _MissingInitOptionsFile()
 
 
 def save_init_options(project_path: Path, options: dict[str, Any]) -> None:
-    """Persist the CLI options used during ``specify init``."""
+    """Persist the CLI options used during ``specdat init``."""
     dest = project_path / INIT_OPTIONS_FILE
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(

@@ -1,6 +1,6 @@
-"""Spec Kit bundler — importable, Typer-free logic for the ``specify bundle`` group.
+"""SpecDat bundler — importable, Typer-free logic for the ``specdat bundle`` group.
 
-This package holds the models, services, and helpers behind the ``specify bundle``
+This package holds the models, services, and helpers behind the ``specdat bundle``
 subcommand. It is intentionally free of any Typer/CLI imports so the orchestration
 logic can be unit-tested independently of the command surface (Constitution
 Principle I). The CLI wiring lives in ``specify_cli.commands.bundle``.

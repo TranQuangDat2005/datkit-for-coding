@@ -137,7 +137,7 @@ class TestGenericIntegration:
         cmd_files = [f for f in created if "scripts" not in f.parts]
         assert len(cmd_files) > 0
         for f in cmd_files:
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.name.endswith(".md")
 
     def test_templates_are_processed(self, tmp_path):
@@ -153,7 +153,7 @@ class TestGenericIntegration:
             assert "{SCRIPT}" not in content, f"{f.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{f.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{f.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECDAT_COMMAND_*__"
 
     def test_all_files_tracked_in_manifest(self, tmp_path):
         i = get_integration("generic")
@@ -220,7 +220,7 @@ class TestGenericIntegration:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text
+                assert "<!-- SPECDAT START -->" not in text
 
     def test_plan_command_has_no_context_placeholder(self, tmp_path):
         """The core plan command must not carry a context-file placeholder —
@@ -228,7 +228,7 @@ class TestGenericIntegration:
         i = get_integration("generic")
         m = IntegrationManifest("generic", tmp_path)
         i.setup(tmp_path, m, parsed_options={"commands_dir": ".custom/cmds"})
-        plan_file = tmp_path / ".custom" / "cmds" / "speckit.plan.md"
+        plan_file = tmp_path / ".custom" / "cmds" / "specdat.plan.md"
         assert plan_file.exists()
         content = plan_file.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content
@@ -238,7 +238,7 @@ class TestGenericIntegration:
         i = get_integration("generic")
         m = IntegrationManifest("generic", tmp_path)
         i.setup(tmp_path, m, parsed_options={"commands_dir": ".custom/cmds"})
-        plan_file = tmp_path / ".custom" / "cmds" / "speckit.plan.md"
+        plan_file = tmp_path / ".custom" / "cmds" / "specdat.plan.md"
         assert plan_file.exists()
         content = plan_file.read_text(encoding="utf-8")
 
@@ -252,7 +252,7 @@ class TestGenericIntegration:
         i = get_integration("generic")
         m = IntegrationManifest("generic", tmp_path)
         i.setup(tmp_path, m, parsed_options={"commands_dir": ".custom/cmds"})
-        implement_file = tmp_path / ".custom" / "cmds" / "speckit.implement.md"
+        implement_file = tmp_path / ".custom" / "cmds" / "specdat.implement.md"
         assert implement_file.exists()
         content = implement_file.read_text(encoding="utf-8")
         assert ".specify/memory/constitution.md" in content
@@ -279,11 +279,11 @@ class TestGenericIntegration:
         i = get_integration("generic")
         m = IntegrationManifest("generic", tmp_path)
         i.setup(tmp_path, m, parsed_options={"commands_dir": ".custom/cmds"})
-        cmd_file = tmp_path / ".custom" / "cmds" / f"speckit.{command_stem}.md"
+        cmd_file = tmp_path / ".custom" / "cmds" / f"specdat.{command_stem}.md"
         assert cmd_file.exists(), f"Command file missing: {cmd_file.name}"
         content = cmd_file.read_text(encoding="utf-8")
         assert "constitution.md" in content, (
-            f"speckit.{command_stem}.md must reference constitution.md"
+            f"specdat.{command_stem}.md must reference constitution.md"
         )
 
     def test_constitution_command_exists(self, tmp_path):
@@ -291,7 +291,7 @@ class TestGenericIntegration:
         i = get_integration("generic")
         m = IntegrationManifest("generic", tmp_path)
         i.setup(tmp_path, m, parsed_options={"commands_dir": ".custom/cmds"})
-        cmd_file = tmp_path / ".custom" / "cmds" / "speckit.constitution.md"
+        cmd_file = tmp_path / ".custom" / "cmds" / "specdat.constitution.md"
         assert cmd_file.exists()
 
     # -- CLI --------------------------------------------------------------
@@ -309,7 +309,7 @@ class TestGenericIntegration:
 
 
     def test_complete_file_inventory_sh(self, tmp_path):
-        """Every file produced by specify init --integration generic --integration-options=--commands-dir ... --script sh."""
+        """Every file produced by specdat init --integration generic --integration-options=--commands-dir ... --script sh."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -331,20 +331,20 @@ class TestGenericIntegration:
             for p in project.rglob("*") if p.is_file() and ".git" not in p.parts
         )
         expected = sorted([
-            ".myagent/commands/speckit.analyze.md",
-            ".myagent/commands/speckit.checklist.md",
-            ".myagent/commands/speckit.clarify.md",
-            ".myagent/commands/speckit.constitution.md",
-            ".myagent/commands/speckit.converge.md",
-            ".myagent/commands/speckit.implement.md",
-            ".myagent/commands/speckit.plan.md",
-            ".myagent/commands/speckit.specify.md",
-            ".myagent/commands/speckit.tasks.md",
-            ".myagent/commands/speckit.taskstoissues.md",
+            ".myagent/commands/specdat.analyze.md",
+            ".myagent/commands/specdat.checklist.md",
+            ".myagent/commands/specdat.clarify.md",
+            ".myagent/commands/specdat.constitution.md",
+            ".myagent/commands/specdat.converge.md",
+            ".myagent/commands/specdat.implement.md",
+            ".myagent/commands/specdat.plan.md",
+            ".myagent/commands/specdat.specify.md",
+            ".myagent/commands/specdat.tasks.md",
+            ".myagent/commands/specdat.taskstoissues.md",
             ".specify/init-options.json",
             ".specify/integration.json",
             ".specify/integrations/generic.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
@@ -359,7 +359,7 @@ class TestGenericIntegration:
             ".specify/templates/plan-template.md",
             ".specify/templates/spec-template.md",
             ".specify/templates/tasks-template.md",
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ])
         assert actual == expected, (
@@ -368,7 +368,7 @@ class TestGenericIntegration:
         )
 
     def test_complete_file_inventory_ps(self, tmp_path):
-        """Every file produced by specify init --integration generic --integration-options=--commands-dir ... --script ps."""
+        """Every file produced by specdat init --integration generic --integration-options=--commands-dir ... --script ps."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -390,20 +390,20 @@ class TestGenericIntegration:
             for p in project.rglob("*") if p.is_file() and ".git" not in p.parts
         )
         expected = sorted([
-            ".myagent/commands/speckit.analyze.md",
-            ".myagent/commands/speckit.checklist.md",
-            ".myagent/commands/speckit.clarify.md",
-            ".myagent/commands/speckit.constitution.md",
-            ".myagent/commands/speckit.converge.md",
-            ".myagent/commands/speckit.implement.md",
-            ".myagent/commands/speckit.plan.md",
-            ".myagent/commands/speckit.specify.md",
-            ".myagent/commands/speckit.tasks.md",
-            ".myagent/commands/speckit.taskstoissues.md",
+            ".myagent/commands/specdat.analyze.md",
+            ".myagent/commands/specdat.checklist.md",
+            ".myagent/commands/specdat.clarify.md",
+            ".myagent/commands/specdat.constitution.md",
+            ".myagent/commands/specdat.converge.md",
+            ".myagent/commands/specdat.implement.md",
+            ".myagent/commands/specdat.plan.md",
+            ".myagent/commands/specdat.specify.md",
+            ".myagent/commands/specdat.tasks.md",
+            ".myagent/commands/specdat.taskstoissues.md",
             ".specify/init-options.json",
             ".specify/integration.json",
             ".specify/integrations/generic.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
@@ -418,7 +418,7 @@ class TestGenericIntegration:
             ".specify/templates/plan-template.md",
             ".specify/templates/spec-template.md",
             ".specify/templates/tasks-template.md",
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ])
         assert actual == expected, (

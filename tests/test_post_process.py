@@ -71,12 +71,12 @@ class TestMarkdownAgentPostProcess:
             opencode.__class__, "post_process_command_content", _inject_marker
         )
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         registrar.register_commands(
             "opencode", commands, "test-ext", ext, tmp_path
         )
 
-        cmd_output = tmp_path / ".opencode" / "commands" / "speckit.test.review.md"
+        cmd_output = tmp_path / ".opencode" / "commands" / "specdat.test.review.md"
         assert cmd_output.exists()
         content = cmd_output.read_text(encoding="utf-8")
         assert marker in content
@@ -101,12 +101,12 @@ class TestTomlAgentPostProcess:
             gemini.__class__, "post_process_command_content", _inject_marker
         )
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         registrar.register_commands(
             "gemini", commands, "test-ext", ext, tmp_path
         )
 
-        cmd_output = tmp_path / ".gemini" / "commands" / "speckit.test.review.toml"
+        cmd_output = tmp_path / ".gemini" / "commands" / "specdat.test.review.toml"
         assert cmd_output.exists()
         content = cmd_output.read_text(encoding="utf-8")
         assert marker in content
@@ -131,12 +131,12 @@ class TestYamlAgentPostProcess:
             goose.__class__, "post_process_command_content", _inject_marker
         )
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         registrar.register_commands(
             "goose", commands, "test-ext", ext, tmp_path
         )
 
-        cmd_output = tmp_path / ".goose" / "recipes" / "speckit.test.review.yaml"
+        cmd_output = tmp_path / ".goose" / "recipes" / "specdat.test.review.yaml"
         assert cmd_output.exists()
         content = cmd_output.read_text(encoding="utf-8")
         assert marker in content
@@ -161,13 +161,13 @@ class TestSkillsAgentExcluded:
             claude.__class__, "post_process_command_content", _inject_marker
         )
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         registrar.register_commands(
             "claude", commands, "test-ext", ext, tmp_path
         )
 
         skill_file = (
-            tmp_path / ".claude" / "skills" / "speckit-test-review" / "SKILL.md"
+            tmp_path / ".claude" / "skills" / "specdat-test-review" / "SKILL.md"
         )
         assert skill_file.exists()
         content = skill_file.read_text(encoding="utf-8")
@@ -182,7 +182,7 @@ class TestSkillsAgentExcluded:
         from specify_cli.integrations import get_integration
 
         claude = get_integration("claude")
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
 
         with patch.object(
             claude.__class__, "post_process_command_content", wraps=claude.post_process_command_content
@@ -211,7 +211,7 @@ class TestExceptionPropagation:
             opencode.__class__, "post_process_command_content", _raise
         )
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         with pytest.raises(RuntimeError, match="Hook failed"):
             registrar.register_commands(
                 "opencode", commands, "test-ext", ext, tmp_path
@@ -222,8 +222,8 @@ class TestRegressionPlainTemplate:
     @pytest.mark.parametrize(
         "agent,path_pattern",
         [
-            ("claude", ".claude/skills/speckit-test-plain/SKILL.md"),
-            ("opencode", ".opencode/commands/speckit.test.plain.md"),
+            ("claude", ".claude/skills/specdat-test-plain/SKILL.md"),
+            ("opencode", ".opencode/commands/specdat.test.plain.md"),
         ],
         ids=["skills", "markdown"],
     )
@@ -234,7 +234,7 @@ class TestRegressionPlainTemplate:
         body_text = "This is a plain command with no special content.\n"
         _write_cmd(cmd_dir, name="plain.md", body=body_text)
 
-        commands = [{"name": "speckit.test.plain", "file": "commands/plain.md"}]
+        commands = [{"name": "specdat.test.plain", "file": "commands/plain.md"}]
         registrar.register_commands(
             agent, commands, "test-ext", ext, tmp_path
         )
@@ -258,11 +258,11 @@ class TestClineRealPostProcess:
         ext, cmd_dir = ext_dir
         body = (
             "- For each executable hook, output the following:\n"
-            "agent: speckit.foo\n"
+            "agent: specdat.foo\n"
         )
         _write_cmd(cmd_dir, body=body)
 
-        commands = [{"name": "speckit.test.review", "file": "commands/review.md"}]
+        commands = [{"name": "specdat.test.review", "file": "commands/review.md"}]
         registrar.register_commands("cline", commands, "test-ext", ext, tmp_path)
 
         outputs = list((tmp_path / ".clinerules" / "workflows").rglob("*.md"))
@@ -272,8 +272,8 @@ class TestClineRealPostProcess:
         # _inject_hook_command_note fired (its note text contains "replace dots")
         assert "replace dots" in content
         # _rewrite_handoff_references rewrote the dotted agent handoff
-        assert "agent: speckit-foo" in content
-        assert "agent: speckit.foo" not in content
+        assert "agent: specdat-foo" in content
+        assert "agent: specdat.foo" not in content
 
 
 def test_register_commands_propagates_programming_errors(tmp_path):

@@ -66,10 +66,10 @@ class TestGooseCommandPlaceholderResolution:
         )
 
         registrar = CommandRegistrar()
-        commands = [{"name": "speckit.example", "file": "commands/example.md"}]
+        commands = [{"name": "specdat.example", "file": "commands/example.md"}]
         registrar.register_commands("goose", commands, "test-ext", ext_dir, tmp_path)
 
-        recipe = tmp_path / ".goose" / "recipes" / "speckit.example.yaml"
+        recipe = tmp_path / ".goose" / "recipes" / "specdat.example.yaml"
         assert recipe.exists(), "goose recipe should be generated"
         # Parse the recipe and assert the prompt actually got the correct
         # replacements — not merely that the literal tokens are absent (which
@@ -98,27 +98,27 @@ class TestGooseCliDispatch:
 
     def test_build_exec_args_is_not_none(self):
         integration = get_integration("goose")
-        assert integration.build_exec_args("/speckit.specify") is not None
+        assert integration.build_exec_args("/specdat.specify") is not None
 
     def test_slash_command_maps_to_recipe(self):
         integration = get_integration("goose")
-        args = integration.build_exec_args("/speckit.specify", output_json=False)
+        args = integration.build_exec_args("/specdat.specify", output_json=False)
         assert args[1] == "run"
         assert "--recipe" in args
-        assert args[args.index("--recipe") + 1] == ".goose/recipes/speckit.specify.yaml"
+        assert args[args.index("--recipe") + 1] == ".goose/recipes/specdat.specify.yaml"
         # No trailing args -> no --params
         assert "--params" not in args
 
     def test_slash_command_arguments_map_to_params(self):
         integration = get_integration("goose")
-        args = integration.build_exec_args("/speckit.specify add auth", output_json=False)
+        args = integration.build_exec_args("/specdat.specify add auth", output_json=False)
         assert args[args.index("--params") + 1] == "args=add auth"
 
     def test_dotted_extension_command_maps_to_recipe(self):
         integration = get_integration("goose")
-        args = integration.build_exec_args("/speckit.git.commit msg", output_json=False)
+        args = integration.build_exec_args("/specdat.git.commit msg", output_json=False)
         assert args[args.index("--recipe") + 1] == (
-            ".goose/recipes/speckit.git.commit.yaml"
+            ".goose/recipes/specdat.git.commit.yaml"
         )
 
     def test_free_form_prompt_uses_text_flag(self):
@@ -128,14 +128,14 @@ class TestGooseCliDispatch:
         assert args[-2:] == ["-t", "just do it"]
         assert "--recipe" not in args
 
-    def test_non_speckit_slash_prompt_is_not_treated_as_a_recipe(self):
-        """`/help` is a goose session command, not a Spec Kit recipe.
+    def test_non_specdat_slash_prompt_is_not_treated_as_a_recipe(self):
+        """`/help` is a goose session command, not a SpecDat recipe.
 
         `PromptStep` passes arbitrary `prompt:` strings to `build_exec_args`,
         and the recipe branch synthesizes a *file path*, so slash text outside
-        the `speckit.` namespace must not become
-        `--recipe .goose/recipes/speckit.help.yaml` — `setup()` only ever
-        writes `command_filename(stem)` = `speckit.<name>.yaml`.
+        the `specdat.` namespace must not become
+        `--recipe .goose/recipes/specdat.help.yaml` — `setup()` only ever
+        writes `command_filename(stem)` = `specdat.<name>.yaml`.
         """
         integration = get_integration("goose")
         args = integration.build_exec_args("/help", output_json=False)
@@ -143,13 +143,13 @@ class TestGooseCliDispatch:
         assert "--params" not in args
         assert args[-2:] == ["-t", "/help"]
 
-    def test_non_speckit_slash_prompt_is_not_promoted_to_a_recipe(self):
-        """`/plan` is goose's own command and must not run speckit.plan.
+    def test_non_specdat_slash_prompt_is_not_promoted_to_a_recipe(self):
+        """`/plan` is goose's own command and must not run specdat.plan.
 
-        `command_filename()` re-adds the `speckit.` prefix, so the old
+        `command_filename()` re-adds the `specdat.` prefix, so the old
         unconditional call silently promoted the free-form goose command
-        `/plan` into a real Spec Kit recipe run. Dispatch always spells
-        commands `/speckit.plan` (`IntegrationBase.build_command_invocation`),
+        `/plan` into a real SpecDat recipe run. Dispatch always spells
+        commands `/specdat.plan` (`IntegrationBase.build_command_invocation`),
         so no reachable recipe is lost.
         """
         integration = get_integration("goose")
@@ -157,12 +157,12 @@ class TestGooseCliDispatch:
         assert "--recipe" not in args
         assert args[-2:] == ["-t", "/plan the sprint"]
 
-    def test_bare_speckit_prefix_falls_through_to_text(self):
-        """`/speckit.` alone has no stem and must not yield `speckit..yaml`."""
+    def test_bare_specdat_prefix_falls_through_to_text(self):
+        """`/specdat.` alone has no stem and must not yield `specdat..yaml`."""
         integration = get_integration("goose")
-        args = integration.build_exec_args("/speckit.", output_json=False)
+        args = integration.build_exec_args("/specdat.", output_json=False)
         assert "--recipe" not in args
-        assert args[-2:] == ["-t", "/speckit."]
+        assert args[-2:] == ["-t", "/specdat."]
 
     def test_model_and_output_format_flags(self):
         integration = get_integration("goose")
@@ -178,6 +178,6 @@ class TestGooseCliDispatch:
         created = integration.setup(tmp_path, manifest, script_type="sh")
         assert created
 
-        args = integration.build_exec_args("/speckit.specify hello")
+        args = integration.build_exec_args("/specdat.specify hello")
         recipe = args[args.index("--recipe") + 1]
         assert (tmp_path / recipe).is_file(), f"{recipe} was not installed by setup()"

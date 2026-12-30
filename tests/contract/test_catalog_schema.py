@@ -117,7 +117,7 @@ def test_load_source_stack_rejects_unknown_schema_version(tmp_path: Path):
     """A bundle-catalogs.yml with an unsupported MAJOR schema_version must raise
     on the resolution path (load_source_stack -> _merge_config), matching the
     sibling reader commands_impl/catalog_config._read. Without this a file
-    written by a newer/incompatible Spec Kit was silently parsed under v1
+    written by a newer/incompatible SpecDat was silently parsed under v1
     assumptions on the install/search path, while the other reader rejected it."""
     make_project(tmp_path)
     config = {
@@ -286,7 +286,7 @@ def test_catalog_entry_rejects_non_mapping_requires():
     from specify_cli.bundler.models.catalog import CatalogEntry
 
     data = catalog_entry_dict("demo")
-    data["requires"] = "speckit>=0.1"
+    data["requires"] = "specdat>=0.1"
     with pytest.raises(BundlerError, match="'requires' must be a mapping"):
         CatalogEntry.from_dict(data)
 

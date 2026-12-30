@@ -1,25 +1,25 @@
-# Spec Kit Extensions
+# SpecDat Extensions
 
-Extension system for [Spec Kit](https://github.com/github/spec-kit) - add new functionality without bloating the core framework.
+Extension system for [SpecDat](https://github.com/github/spec-kit) - add new functionality without bloating the core framework.
 
 ## Extension Catalogs
 
-Spec Kit provides two catalog files with different purposes:
+SpecDat provides two catalog files with different purposes:
 
 ### Your Catalog (`catalog.json`)
 
-- **Purpose**: Default upstream catalog of extensions used by the Spec Kit CLI
+- **Purpose**: Default upstream catalog of extensions used by the SpecDat CLI
 - **Default State**: Empty by design in the upstream project - you or your organization populate a fork/copy with extensions you trust
 - **Location (upstream)**: `extensions/catalog.json` in the GitHub-hosted spec-kit repo
-- **CLI Default**: The `specify extension` commands use the upstream catalog URL by default, unless overridden
-- **Org Catalog**: Point `SPECKIT_CATALOG_URL` at your organization's fork or hosted catalog JSON to use it instead of the upstream default
+- **CLI Default**: The `specdat extension` commands use the upstream catalog URL by default, unless overridden
+- **Org Catalog**: Point `SPECDAT_CATALOG_URL` at your organization's fork or hosted catalog JSON to use it instead of the upstream default
 - **Customization**: Copy entries from the community catalog into your org catalog, or add your own extensions directly
 
 **Example override:**
 ```bash
 # Override the default upstream catalog with your organization's catalog
-export SPECKIT_CATALOG_URL="https://your-org.com/spec-kit/catalog.json"
-specify extension search  # Now uses your organization's catalog instead of the upstream default
+export SPECDAT_CATALOG_URL="https://your-org.com/spec-kit/catalog.json"
+specdat extension search  # Now uses your organization's catalog instead of the upstream default
 ```
 
 ### Community Reference Catalog (`catalog.community.json`)
@@ -50,8 +50,8 @@ Populate your `catalog.json` with approved extensions:
 2. **Review** extensions and choose which ones you want to make available
 3. **Add** those extension entries to your own `catalog.json`
 4. **Team members** can now discover and install them:
-   - `specify extension search` shows your curated catalog
-   - `specify extension add <name>` installs from your catalog
+   - `specdat extension search` shows your curated catalog
+   - `specdat extension add <name>` installs from your catalog
 
 **Benefits**: Full control over available extensions, team consistency, organizational approval workflow
 
@@ -62,12 +62,12 @@ Populate your `catalog.json` with approved extensions:
 Skip catalog curation - team members install directly using URLs:
 
 ```bash
-specify extension add <extension-name> --from https://github.com/org/spec-kit-ext/archive/refs/tags/v1.0.0.zip
+specdat extension add <extension-name> --from https://github.com/org/spec-kit-ext/archive/refs/tags/v1.0.0.zip
 ```
 
 **Benefits**: Quick for one-off testing or private extensions
 
-**Tradeoff**: Extensions installed this way won't appear in `specify extension search` for other team members unless you also add them to your `catalog.json`.
+**Tradeoff**: Extensions installed this way won't appear in `specdat extension search` for other team members unless you also add them to your `catalog.json`.
 
 ## Available Community Extensions
 
@@ -110,14 +110,14 @@ Once extensions are available (either in your catalog or via direct URL), instal
 
 ```bash
 # From your curated catalog (by name)
-specify extension search                  # See what's in your catalog
-specify extension add <extension-name>    # Install by name
+specdat extension search                  # See what's in your catalog
+specdat extension add <extension-name>    # Install by name
 
 # Direct from URL (bypasses catalog)
-specify extension add <extension-name> --from https://github.com/<org>/<repo>/archive/refs/tags/<version>.zip
+specdat extension add <extension-name> --from https://github.com/<org>/<repo>/archive/refs/tags/<version>.zip
 
 # List installed extensions
-specify extension list
+specdat extension list
 ```
 
 For more information, see the [Extension User Guide](EXTENSION-USER-GUIDE.md).

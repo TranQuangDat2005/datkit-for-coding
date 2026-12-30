@@ -1,4 +1,4 @@
-"""specify workflow * command handlers — app objects and register().
+"""specdat workflow * command handlers — app objects and register().
 
 Moved out of __init__.py (PR-8/8). Handlers reference `_require_specify_project`
 (kept in the package root) through the thin shim below, which re-fetches from
@@ -71,7 +71,7 @@ workflow_app.add_typer(workflow_overlay_app, name="overlay")
 def _error_console(json_output: bool):
     """Console for error text: stderr under ``--json`` so the JSON stdout
     stream stays parseable, the normal console otherwise. Mirrors the
-    stderr-only error routing already used by ``specify bundle``.
+    stderr-only error routing already used by ``specdat bundle``.
     """
     return err_console if json_output else console
 
@@ -109,7 +109,7 @@ def _require_enabled_workflow(
     if isinstance(metadata, dict) and not metadata.get("enabled", True):
         out.print(
             f"[red]Error:[/red] Workflow '{_escape_markup(workflow_id)}' is disabled. "
-            f"Enable with: specify workflow enable {_escape_markup(workflow_id)}"
+            f"Enable with: specdat workflow enable {_escape_markup(workflow_id)}"
         )
         raise typer.Exit(1)
     return metadata is not None
@@ -1449,7 +1449,7 @@ def workflow_run(
         console.print(f"[red]Error:[/red] {_escape_markup(err_msg)}")
 
     if state.status.value == "paused":
-        console.print(f"\nResume with: [cyan]specify workflow resume {state.run_id}[/cyan]")
+        console.print(f"\nResume with: [cyan]specdat workflow resume {state.run_id}[/cyan]")
 
     raise typer.Exit(_run_outcome_exit_code(state.status.value))
 
@@ -1689,7 +1689,7 @@ def workflow_list():
     if not installed:
         console.print("[yellow]No workflows installed.[/yellow]")
         console.print("\nInstall a workflow with:")
-        console.print("  [cyan]specify workflow add <workflow-id>[/cyan]")
+        console.print("  [cyan]specdat workflow add <workflow-id>[/cyan]")
         return
 
     console.print("\n[bold cyan]Installed Workflows:[/bold cyan]\n")
@@ -1898,7 +1898,7 @@ def workflow_add(
             import tempfile
 
             with tempfile.TemporaryDirectory(
-                prefix="speckit-workflow-archive-"
+                prefix="specdat-workflow-archive-"
             ) as tmpdir:
                 extracted_root = Path(tmpdir)
                 try:
@@ -2081,7 +2081,7 @@ def workflow_add(
                 )
             else:
                 with tempfile.TemporaryDirectory(
-                    prefix="speckit-workflow-archive-"
+                    prefix="specdat-workflow-archive-"
                 ) as extract_dir:
                     extracted_root = Path(extract_dir)
                     try:
@@ -2130,12 +2130,12 @@ def workflow_add(
             return
         elif (
             source_path.is_file()
-            and archive_format_from_name(str(source_path)) is not None
+            and archive_format_from_name(source_path.name) is not None
         ):
             import tempfile
 
             with tempfile.TemporaryDirectory(
-                prefix="speckit-workflow-archive-"
+                prefix="specdat-workflow-archive-"
             ) as tmpdir:
                 extracted_root = Path(tmpdir)
                 try:
@@ -2358,7 +2358,7 @@ def _install_workflow_from_catalog(
             from io import BytesIO
 
             with tempfile.TemporaryDirectory(
-                prefix="speckit-workflow-archive-"
+                prefix="specdat-workflow-archive-"
             ) as extract_dir:
                 extracted_root = Path(extract_dir)
                 safe_extract_archive(
@@ -2843,7 +2843,7 @@ def workflow_disable(
 ):
     """Disable a workflow without removing it."""
     _set_workflow_enabled(workflow_id, False)
-    console.print(f"To re-enable: specify workflow enable {_escape_markup(workflow_id)}")
+    console.print(f"To re-enable: specdat workflow enable {_escape_markup(workflow_id)}")
 
 
 @workflow_app.command("search")
@@ -3090,7 +3090,7 @@ def workflow_step_list():
 
     if specify_dir.exists():
         console.print(
-            "  Install a new step type with: [cyan]specify workflow step add <id>[/cyan]"
+            "  Install a new step type with: [cyan]specdat workflow step add <id>[/cyan]"
         )
 
 
@@ -3213,7 +3213,7 @@ def workflow_step_add(
     if registry.is_installed(step_id):
         console.print(
             f"[red]Error:[/red] Step type '{step_id}' is already installed. "
-            "Remove it first with: [cyan]specify workflow step remove "
+            "Remove it first with: [cyan]specdat workflow step remove "
             f"{step_id}[/cyan]"
         )
         raise typer.Exit(1)
@@ -3332,7 +3332,7 @@ def workflow_step_add(
     if step_dir.exists():
         console.print(
             f"[red]Error:[/red] Step directory already exists at '{step_dir}'. "
-            f"Remove it manually or use: [cyan]specify workflow step remove {step_id}[/cyan]"
+            f"Remove it manually or use: [cyan]specdat workflow step remove {step_id}[/cyan]"
         )
         raise typer.Exit(1)
 
@@ -3340,7 +3340,7 @@ def workflow_step_add(
     # enabling a truly atomic os.rename() below.
     try:
         steps_base_dir.mkdir(parents=True, exist_ok=True)
-        tmp_path = Path(tempfile.mkdtemp(prefix="speckit_step_tmp_", dir=steps_base_dir))
+        tmp_path = Path(tempfile.mkdtemp(prefix="specdat_step_tmp_", dir=steps_base_dir))
     except OSError as exc:
         console.print(f"[red]Error:[/red] Failed to create staging directory: {exc}")
         raise typer.Exit(1)
@@ -3506,7 +3506,7 @@ def workflow_step_add(
         f"[green]✓[/green] Step type '{step_name}' ({step_id}) installed"
     )
     console.print(
-        "  Use [cyan]specify workflow step list[/cyan] to verify the installation."
+        "  Use [cyan]specdat workflow step list[/cyan] to verify the installation."
     )
 
 
@@ -3703,7 +3703,7 @@ def workflow_step_info(
             )
         console.print("  [yellow]Not installed[/yellow]")
         console.print(
-            f"\n  Install with: [cyan]specify workflow step add {safe_step_id}[/cyan]"
+            f"\n  Install with: [cyan]specdat workflow step add {safe_step_id}[/cyan]"
         )
     else:
         console.print(f"[red]Error:[/red] Step type '{safe_step_id}' not found")

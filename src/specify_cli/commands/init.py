@@ -1,4 +1,4 @@
-"""specify init command."""
+"""specdat init command."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from .._agent_config import (
 from .._assets import (
     _locate_bundled_preset,
     _locate_bundled_workflow,
-    get_speckit_version,
+    get_specdat_version,
 )
 from .._console import StepTracker, console, select_with_arrows, show_banner
 from .._utils import check_tool
@@ -98,8 +98,8 @@ def _confirm_extension_url_trust(
     return approvals
 
 
-def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_version: str) -> str:
-    """Install a single extension during ``specify init``.
+def _install_extension_during_init(project_path: Path, ext_spec: str, specdat_version: str) -> str:
+    """Install a single extension during ``specdat init``.
 
     Handles bundled extension names, local directory paths, and HTTPS URLs.
     Returns a short status message on success.
@@ -122,7 +122,7 @@ def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_ve
     if parsed.scheme in ("http", "https"):
         try:
             manifest = install_extension_from_url(
-                manager, project_path, ext_spec, speckit_version
+                manager, project_path, ext_spec, specdat_version
             )
         except ExtensionError as exc:
             raise ValueError(str(exc)) from exc
@@ -135,7 +135,7 @@ def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_ve
             raise ValueError(f"Directory not found: {source_path}")
         if not (source_path / "extension.yml").exists():
             raise ValueError(f"No extension.yml found in {source_path}")
-        manifest = manager.install_from_directory(source_path, speckit_version)
+        manifest = manager.install_from_directory(source_path, specdat_version)
         return f"{manifest.name} v{manifest.version} installed"
 
     # --- Bundled extension name or catalog ID ---
@@ -143,7 +143,7 @@ def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_ve
     if bundled_path is not None:
         if manager.registry.is_installed(ext_spec):
             return "already installed"
-        manifest = manager.install_from_directory(bundled_path, speckit_version)
+        manifest = manager.install_from_directory(bundled_path, specdat_version)
         return f"{manifest.name} v{manifest.version} installed"
 
     # Fall back to catalog
@@ -160,15 +160,15 @@ def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_ve
         if bundled_path is not None:
             if manager.registry.is_installed(resolved_id):
                 return "already installed"
-            manifest = manager.install_from_directory(bundled_path, speckit_version)
+            manifest = manager.install_from_directory(bundled_path, specdat_version)
             return f"{manifest.name} v{manifest.version} installed"
 
     if ext_info.get("bundled") and not ext_info.get("download_url"):
         from ..extensions import REINSTALL_COMMAND
 
         raise ValueError(
-            f"Extension '{resolved_id}' is bundled with spec-kit but not found in the installed package. "
-            f"Try reinstalling spec-kit: {REINSTALL_COMMAND}"
+            f"Extension '{resolved_id}' is bundled with SpecDat but not found in the installed package. "
+            f"Try reinstalling SpecDat: {REINSTALL_COMMAND}"
         )
 
     if not ext_info.get("_install_allowed", True):
@@ -179,7 +179,7 @@ def _install_extension_during_init(project_path: Path, ext_spec: str, speckit_ve
 
     zip_path = catalog.download_extension(resolved_id)
     try:
-        manifest = manager.install_from_zip(zip_path, speckit_version)
+        manifest = manager.install_from_zip(zip_path, specdat_version)
     finally:
         zip_path.unlink(missing_ok=True)
     return f"{manifest.name} v{manifest.version} installed"
@@ -189,7 +189,7 @@ def _shell_quote_arg(value: str) -> str:
     """Quote *value* as one argument for the shells of the host OS.
 
     The Next Steps ``cd`` line is copy-pasted into whichever shell ran
-    ``specify init``, so it is quoted for the host the same way
+    ``specdat init``, so it is quoted for the host the same way
     ``_version._render_argv`` renders its copy-pasteable installer command:
     ``list2cmdline`` on Windows, ``shlex.quote`` elsewhere. The Windows branch
     must emit double quotes -- ``cd 'my project'`` is a path-not-found in
@@ -329,7 +329,7 @@ def register(app: typer.Typer) -> None:
         integration: str = typer.Option(
             None,
             "--integration",
-            help="AI coding agent integration to use (e.g. --integration copilot). See 'specify check' for available integrations.",
+            help="AI coding agent integration to use (e.g. --integration copilot). See 'specdat check' for available integrations.",
         ),
         integration_options: str = typer.Option(
             None,
@@ -358,33 +358,33 @@ def register(app: typer.Typer) -> None:
         1. Check that required tools are installed
         2. Let you choose your coding agent integration, or default to Copilot
            in non-interactive sessions (no TTY, or --non-interactive)
-        3. Install bundled Spec Kit templates, scripts, workflow, and shared
+        3. Install bundled SpecDat templates, scripts, workflow, and shared
            project infrastructure
         4. Set up coding agent integration commands and optional presets
 
         Examples:
-            specify init my-project
-            specify init my-project --integration claude
-            specify init --ignore-agent-tools my-project
-            specify init . --integration claude         # Initialize in current directory
-            specify init .                     # Initialize in current directory (interactive integration selection)
-            specify init --here --integration claude    # Alternative syntax for current directory
-            specify init --here --integration codex --integration-options="--skills"
-            specify init --here --integration codebuddy
-            specify init --here --integration vibe      # Initialize with Mistral Vibe support
-            specify init --here
-            specify init --here --force  # Skip confirmation when current directory not empty
-            specify init my-project --non-interactive  # CI/agent: defaults, no prompts
-            specify init --here --force --non-interactive --integration claude  # Scripted init, no hang
-            specify init my-project --integration claude   # Claude installs skills by default
-            specify init my-project --integration claude --specs-dir backend/specs  # Monorepo: specs inside a subproject
-            specify init --here --integration gemini
-            specify init my-project --integration generic --integration-options="--commands-dir .myagent/commands/"  # Bring your own agent; requires --commands-dir
-            specify init my-project --integration claude --preset healthcare-compliance  # With preset
-            specify init my-project --integration copilot --extension git  # With bundled extension
-            specify init my-project --extension git --extension selftest  # Multiple extensions
-            specify init my-project --extension ./my-extensions/custom-ext  # Local path extension
-            specify init my-project --extension https://example.com/extensions/my-ext.zip --trust-extension-urls  # URL extension (non-interactive)
+            specdat init my-project
+            specdat init my-project --integration claude
+            specdat init --ignore-agent-tools my-project
+            specdat init . --integration claude         # Initialize in current directory
+            specdat init .                     # Initialize in current directory (interactive integration selection)
+            specdat init --here --integration claude    # Alternative syntax for current directory
+            specdat init --here --integration codex --integration-options="--skills"
+            specdat init --here --integration codebuddy
+            specdat init --here --integration vibe      # Initialize with Mistral Vibe support
+            specdat init --here
+            specdat init --here --force  # Skip confirmation when current directory not empty
+            specdat init my-project --non-interactive  # CI/agent: defaults, no prompts
+            specdat init --here --force --non-interactive --integration claude  # Scripted init, no hang
+            specdat init my-project --integration claude   # Claude installs skills by default
+            specdat init my-project --integration claude --specs-dir backend/specs  # Monorepo: specs inside a subproject
+            specdat init --here --integration gemini
+            specdat init my-project --integration generic --integration-options="--commands-dir .myagent/commands/"  # Bring your own agent; requires --commands-dir
+            specdat init my-project --integration claude --preset healthcare-compliance  # With preset
+            specdat init my-project --integration copilot --extension git  # With bundled extension
+            specdat init my-project --extension git --extension selftest  # Multiple extensions
+            specdat init my-project --extension ./my-extensions/custom-ext  # Local path extension
+            specdat init my-project --extension https://example.com/extensions/my-ext.zip --trust-extension-urls  # URL extension (non-interactive)
         """
         # Lazy imports to avoid circular dependency — __init__.py imports this module
         from .. import (
@@ -482,7 +482,7 @@ def register(app: typer.Typer) -> None:
                     # users still see the risk as part of the question.
                     #
                     # Call typer.confirm normally so piped y/n is honored — e.g.
-                    # `echo y | specify init --here` keeps reaching the
+                    # `echo y | specdat init --here` keeps reaching the
                     # non-destructive preserve-merge path.
                     try:
                         proceed = typer.confirm(
@@ -576,7 +576,7 @@ def register(app: typer.Typer) -> None:
                 "[red]Error:[/red] --integration generic requires --integration-options with --commands-dir"
             )
             console.print(
-                '[dim]Example: specify init my-project --integration generic --integration-options="--commands-dir .myagent/commands/"[/dim]'
+                '[dim]Example: specdat init my-project --integration generic --integration-options="--commands-dir .myagent/commands/"[/dim]'
             )
             raise typer.Exit(1)
 
@@ -695,7 +695,7 @@ def register(app: typer.Typer) -> None:
                 manifest = IntegrationManifest(
                     resolved_integration.key,
                     project_path,
-                    version=get_speckit_version(),
+                    version=get_specdat_version(),
                 )
 
                 integration_parsed_options: dict[str, Any] = {}
@@ -789,19 +789,19 @@ def register(app: typer.Typer) -> None:
                 )
 
                 try:
-                    bundled_wf = _locate_bundled_workflow("speckit")
+                    bundled_wf = _locate_bundled_workflow("specdat")
                     if bundled_wf:
                         from ..workflows.catalog import WorkflowRegistry
                         from ..workflows.engine import WorkflowDefinition
 
                         wf_registry = WorkflowRegistry(project_path)
-                        if wf_registry.is_installed("speckit"):
+                        if wf_registry.is_installed("specdat"):
                             tracker.complete("workflow", "already installed")
                         else:
                             import shutil as _shutil
 
                             dest_wf = (
-                                project_path / ".specify" / "workflows" / "speckit"
+                                project_path / ".specify" / "workflows" / "specdat"
                             )
                             dest_wf.mkdir(parents=True, exist_ok=True)
                             _shutil.copy2(
@@ -812,7 +812,7 @@ def register(app: typer.Typer) -> None:
                                 dest_wf / "workflow.yml"
                             )
                             wf_registry.add(
-                                "speckit",
+                                "specdat",
                                 {
                                     "name": definition.name,
                                     "version": definition.version,
@@ -820,7 +820,7 @@ def register(app: typer.Typer) -> None:
                                     "source": "bundled",
                                 },
                             )
-                            tracker.complete("workflow", "speckit installed")
+                            tracker.complete("workflow", "specdat installed")
                     else:
                         tracker.skip("workflow", "bundled workflow not found")
                 except Exception as wf_err:
@@ -833,7 +833,7 @@ def register(app: typer.Typer) -> None:
                     "here": here,
                     "script": selected_script,
                     "feature_numbering": "sequential",
-                    "speckit_version": get_speckit_version(),
+                    "specdat_version": get_specdat_version(),
                 }
                 if specs_dir:
                     init_opts["specs_directory"] = specs_dir
@@ -850,18 +850,18 @@ def register(app: typer.Typer) -> None:
                         from ..presets import PresetCatalog, PresetError, PresetManager
 
                         preset_manager = PresetManager(project_path)
-                        speckit_ver = get_speckit_version()
+                        specdat_ver = get_specdat_version()
 
                         local_path = Path(preset).resolve()
                         if local_path.is_dir() and (local_path / "preset.yml").exists():
                             preset_manager.install_from_directory(
-                                local_path, speckit_ver
+                                local_path, specdat_ver
                             )
                         else:
                             bundled_path = _locate_bundled_preset(preset)
                             if bundled_path:
                                 preset_manager.install_from_directory(
-                                    bundled_path, speckit_ver
+                                    bundled_path, specdat_ver
                                 )
                             else:
                                 preset_catalog = PresetCatalog(project_path)
@@ -876,11 +876,11 @@ def register(app: typer.Typer) -> None:
                                     from ..extensions import REINSTALL_COMMAND
 
                                     console.print(
-                                        f"[yellow]Warning:[/yellow] Preset '{preset}' is bundled with spec-kit "
+                                        f"[yellow]Warning:[/yellow] Preset '{preset}' is bundled with SpecDat "
                                         f"but could not be found in the installed package."
                                     )
                                     console.print(
-                                        "This usually means the spec-kit installation is incomplete or corrupted."
+                                        "This usually means the SpecDat installation is incomplete or corrupted."
                                     )
                                     console.print(
                                         f"Try reinstalling: {REINSTALL_COMMAND}"
@@ -890,7 +890,7 @@ def register(app: typer.Typer) -> None:
                                     try:
                                         zip_path = preset_catalog.download_pack(preset)
                                         preset_manager.install_from_zip(
-                                            zip_path, speckit_ver
+                                            zip_path, specdat_ver
                                         )
                                     except PresetError as preset_err:
                                         _print_cli_warning(
@@ -919,7 +919,7 @@ def register(app: typer.Typer) -> None:
                 if extensions:
                     from ..extensions._commands import _refresh_events_and_warn
 
-                    speckit_ver = get_speckit_version()
+                    specdat_ver = get_specdat_version()
                     any_extension_installed = False
                     for i, ext_spec in enumerate(extensions):
                         tracker.start(f"extension-{i}")
@@ -936,7 +936,7 @@ def register(app: typer.Typer) -> None:
                             continue
                         try:
                             status_msg = _install_extension_during_init(
-                                project_path, ext_spec, speckit_ver
+                                project_path, ext_spec, specdat_ver
                             )
                             tracker.complete(f"extension-{i}", status_msg)
                             any_extension_installed = True
@@ -1061,42 +1061,42 @@ def register(app: typer.Typer) -> None:
 
         if codex_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Codex in this project directory; spec-kit skills were installed to [cyan].agents/skills[/cyan]"
+                f"{step_num}. Start Codex in this project directory; SpecDat skills were installed to [cyan].agents/skills[/cyan]"
             )
             step_num += 1
         if zcode_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start ZCode in this project directory; spec-kit skills were installed to [cyan].zcode/skills[/cyan]"
+                f"{step_num}. Start ZCode in this project directory; SpecDat skills were installed to [cyan].zcode/skills[/cyan]"
             )
             step_num += 1
         if claude_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Claude in this project directory; spec-kit skills were installed to [cyan].claude/skills[/cyan]"
+                f"{step_num}. Start Claude in this project directory; SpecDat skills were installed to [cyan].claude/skills[/cyan]"
             )
             step_num += 1
         if cursor_agent_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Cursor Agent in this project directory; spec-kit skills were installed to [cyan].cursor/skills[/cyan]"
+                f"{step_num}. Start Cursor Agent in this project directory; SpecDat skills were installed to [cyan].cursor/skills[/cyan]"
             )
             step_num += 1
         if devin_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Devin in this project directory; spec-kit skills were installed to [cyan].devin/skills[/cyan]"
+                f"{step_num}. Start Devin in this project directory; SpecDat skills were installed to [cyan].devin/skills[/cyan]"
             )
             step_num += 1
         if zed_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Zed in this project directory; spec-kit skills were installed to [cyan].agents/skills[/cyan]"
+                f"{step_num}. Start Zed in this project directory; SpecDat skills were installed to [cyan].agents/skills[/cyan]"
             )
             step_num += 1
         if grok_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Grok Build in this project directory; spec-kit skills were installed to [cyan].grok/skills[/cyan]"
+                f"{step_num}. Start Grok Build in this project directory; SpecDat skills were installed to [cyan].grok/skills[/cyan]"
             )
             step_num += 1
         if bob_skill_mode:
             steps_lines.append(
-                f"{step_num}. Start Bob in this project directory; spec-kit skills were installed to [cyan].bob/skills[/cyan]"
+                f"{step_num}. Start Bob in this project directory; SpecDat skills were installed to [cyan].bob/skills[/cyan]"
             )
             step_num += 1
         usage_label = "skills" if native_skill_mode else "slash commands"
@@ -1113,16 +1113,16 @@ def register(app: typer.Typer) -> None:
 
         def _display_cmd(name: str) -> str:
             if _is_dollar_skills_agent(selected_ai, _ai_skills_enabled):
-                return f"$speckit-{name}"
+                return f"$specdat-{name}"
             if kimi_skill_mode:
-                return f"/skill:speckit-{name}"
+                return f"/skill:specdat-{name}"
             if (
                 _is_slash_skills_agent(selected_ai, _ai_skills_enabled)
                 or cline_skill_mode
                 or forge_skill_mode
             ):
-                return f"/speckit-{name}"
-            return f"/speckit.{name}"
+                return f"/specdat-{name}"
+            return f"/specdat.{name}"
 
         steps_lines.append(
             f"{step_num}. Start using {usage_label} with your coding agent:"

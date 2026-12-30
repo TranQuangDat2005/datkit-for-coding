@@ -1,8 +1,8 @@
 """
-Extension Manager for Spec Kit
+Extension Manager for SpecDat
 
-Handles installation, removal, and management of Spec Kit extensions.
-Extensions are modular packages that add commands and functionality to spec-kit
+Handles installation, removal, and management of SpecDat extensions.
+Extensions are modular packages that add commands and functionality to SpecDat
 without bloating the core framework.
 """
 
@@ -59,7 +59,7 @@ _FALLBACK_CORE_COMMAND_NAMES = frozenset(
         "taskstoissues",
     }
 )
-EXTENSION_COMMAND_NAME_PATTERN = re.compile(r"^speckit\.([a-z0-9-]+)\.([a-z0-9-]+)$")
+EXTENSION_COMMAND_NAME_PATTERN = re.compile(r"^specdat\.([a-z0-9-]+)\.([a-z0-9-]+)$")
 
 # Naming pattern for provides.templates / provides.scripts entries. Unlike
 # commands, these are not namespaced (they aren't invoked via a command
@@ -280,7 +280,7 @@ class ExtensionManifest:
         # AttributeError. Neither is a ValidationError, so both escape the
         # callers that already handle malformed manifests -- list_installed()'s
         # "Corrupted extension" fallback catches ValidationError only, so one bad
-        # extension made ``specify extension list`` exit 1 with a raw
+        # extension made ``specdat extension list`` exit 1 with a raw
         # AttributeError instead of listing the rest. Guard each required
         # section's shape, mirroring the nested guards below ("Invalid
         # provides.commands: expected a list", "Invalid hooks: expected a
@@ -346,8 +346,8 @@ class ExtensionManifest:
             raise ValidationError(
                 f"Invalid requires: expected a mapping, got {type(requires).__name__}"
             )
-        if "speckit_version" not in requires:
-            raise ValidationError("Missing requires.speckit_version")
+        if "specdat_version" not in requires:
+            raise ValidationError("Missing requires.specdat_version")
         # Presence alone is not enough: check_compatibility() feeds this value to
         # ``SpecifierSet(required)``, guarded only by ``except InvalidSpecifier``,
         # which a non-string escapes two different ways. A float/int/bool/None
@@ -356,16 +356,16 @@ class ExtensionManifest:
         # later as ``AttributeError: 'str' object has no attribute 'filter'`` from
         # inside .contains(). Neither is a CompatibilityError, so both bypass the
         # CLI's "Compatibility Error" handler and exit 1 with a raw traceback
-        # naming no field. An unquoted ``speckit_version: 1.0`` is an easy YAML
+        # naming no field. An unquoted ``specdat_version: 1.0`` is an easy YAML
         # slip. Mirrors the sibling IntegrationDescriptor, which already requires
         # a non-empty string here.
         if (
-            not isinstance(requires["speckit_version"], str)
-            or not requires["speckit_version"].strip()
+            not isinstance(requires["specdat_version"], str)
+            or not requires["specdat_version"].strip()
         ):
             raise ValidationError(
-                "Invalid requires.speckit_version: expected a non-empty string, "
-                f"got {type(requires['speckit_version']).__name__}"
+                "Invalid requires.specdat_version: expected a non-empty string, "
+                f"got {type(requires['specdat_version']).__name__}"
             )
 
         # Validate provides section
@@ -476,7 +476,7 @@ class ExtensionManifest:
                 if corrected:
                     self.warnings.append(
                         f"Command name '{cmd['name']}' does not follow the required pattern "
-                        f"'speckit.{{extension}}.{{command}}'. Registering as '{corrected}'. "
+                        f"'specdat.{{extension}}.{{command}}'. Registering as '{corrected}'. "
                         f"The extension author should update the manifest to use this name."
                     )
                     rename_map[cmd["name"]] = corrected
@@ -484,12 +484,12 @@ class ExtensionManifest:
                 else:
                     raise ValidationError(
                         f"Invalid command name '{cmd['name']}': "
-                        "must follow pattern 'speckit.{extension}.{command}'"
+                        "must follow pattern 'specdat.{extension}.{command}'"
                     )
 
             # Validate alias types; no pattern enforcement on aliases — they are
             # intentionally free-form to preserve community extension compatibility
-            # (e.g. 'speckit.verify' short aliases used by existing extensions).
+            # (e.g. 'specdat.verify' short aliases used by existing extensions).
             aliases = cmd.get("aliases")
             if aliases is None:
                 cmd["aliases"] = []
@@ -511,7 +511,7 @@ class ExtensionManifest:
                     )
 
         # Rewrite any hook command references that pointed at a renamed command or
-        # an alias-form ref (ext.cmd → speckit.ext.cmd).  Always emit a warning when
+        # an alias-form ref (ext.cmd → specdat.ext.cmd).  Always emit a warning when
         # the reference is changed so extension authors know to update the manifest.
         for hook_name, hook_data in self.data.get("hooks", {}).items():
             for entry in coerce_hook_entries(hook_data):
@@ -525,10 +525,10 @@ class ExtensionManifest:
                     continue
                 # Step 1: apply any rename from the auto-correction pass.
                 after_rename = rename_map.get(command_ref, command_ref)
-                # Step 2: lift alias-form '{ext_id}.cmd' to canonical 'speckit.{ext_id}.cmd'.
+                # Step 2: lift alias-form '{ext_id}.cmd' to canonical 'specdat.{ext_id}.cmd'.
                 parts = after_rename.split(".")
                 if len(parts) == 2 and parts[0] == ext["id"]:
-                    final_ref = f"speckit.{ext['id']}.{parts[1]}"
+                    final_ref = f"specdat.{ext['id']}.{parts[1]}"
                 else:
                     final_ref = after_rename
                 if final_ref != command_ref:
@@ -541,7 +541,7 @@ class ExtensionManifest:
 
         # C11: apply the same rename + alias-lift canonicalization to event
         # command references. Without this, an event referencing a command
-        # that was auto-corrected (e.g. speckit.boot -> speckit.<id>.boot)
+        # that was auto-corrected (e.g. specdat.boot -> specdat.<id>.boot)
         # keeps the obsolete name, dispatch reports no command, and the event
         # silently no-ops.
         events_data = self.data.get("events", {})
@@ -555,7 +555,7 @@ class ExtensionManifest:
                 after_rename = rename_map.get(command_ref, command_ref)
                 parts = after_rename.split(".")
                 if len(parts) == 2 and parts[0] == ext["id"]:
-                    final_ref = f"speckit.{ext['id']}.{parts[1]}"
+                    final_ref = f"specdat.{ext['id']}.{parts[1]}"
                 else:
                     final_ref = after_rename
                 if final_ref != command_ref:
@@ -645,8 +645,8 @@ class ExtensionManifest:
         """Try to auto-correct a non-conforming command name to the required pattern.
 
         Handles the two legacy formats used by community extensions:
-          - 'speckit.command'  → 'speckit.{ext_id}.command'
-          - '{ext_id}.command' → 'speckit.{ext_id}.command'
+          - 'specdat.command'  → 'specdat.{ext_id}.command'
+          - '{ext_id}.command' → 'specdat.{ext_id}.command'
 
         The 'X.Y' form is only corrected when X matches ext_id to ensure the
         result passes the install-time namespace check. Any other prefix is
@@ -656,8 +656,8 @@ class ExtensionManifest:
         """
         parts = name.split(".")
         if len(parts) == 2:
-            if parts[0] == "speckit" or parts[0] == ext_id:
-                candidate = f"speckit.{ext_id}.{parts[1]}"
+            if parts[0] == "specdat" or parts[0] == ext_id:
+                candidate = f"specdat.{ext_id}.{parts[1]}"
                 if EXTENSION_COMMAND_NAME_PATTERN.match(candidate):
                     return candidate
         return None
@@ -693,9 +693,9 @@ class ExtensionManifest:
         return self.data["extension"].get("effect")
 
     @property
-    def requires_speckit_version(self) -> str:
-        """Get required spec-kit version range."""
-        return self.data["requires"]["speckit_version"]
+    def requires_specdat_version(self) -> str:
+        """Get required SpecDat version range."""
+        return self.data["requires"]["specdat_version"]
 
     @property
     def commands(self) -> List[Dict[str, Any]]:
@@ -1077,7 +1077,7 @@ class ExtensionManager:
         """Collect command and alias names declared by a manifest.
 
         Performs install-time validation for extension-specific constraints:
-        - primary commands must use the canonical `speckit.{extension}.{command}` shape
+        - primary commands must use the canonical `specdat.{extension}.{command}` shape
         - primary commands must use this extension's namespace
         - command namespaces must not shadow core commands
         - duplicate command/alias names inside one manifest are rejected
@@ -1131,7 +1131,7 @@ class ExtensionManager:
                     if match is None:
                         raise ValidationError(
                             f"Invalid {kind} '{name}': "
-                            "must follow pattern 'speckit.{extension}.{command}'"
+                            "must follow pattern 'specdat.{extension}.{command}'"
                         )
 
                     namespace = match.group(1)
@@ -1384,9 +1384,9 @@ class ExtensionManager:
     def _skill_name_for_command(command_name: str) -> str:
         """Return the generated skill directory name for an extension command."""
         short_name = command_name
-        if short_name.startswith("speckit."):
-            short_name = short_name[len("speckit.") :]
-        return f"speckit-{short_name.replace('.', '-')}"
+        if short_name.startswith("specdat."):
+            short_name = short_name[len("specdat.") :]
+        return f"specdat-{short_name.replace('.', '-')}"
 
     def _active_command_registration_scope(self) -> Optional[set[str]]:
         """Return the agents a new extension install may render commands for.
@@ -1580,13 +1580,13 @@ class ExtensionManager:
             """Resolve explicit command-ref tokens with the active skill style."""
 
             def _replacement(match: re.Match[str]) -> str:
-                command_name = "speckit." + match.group(1).lower().replace("_", ".")
+                command_name = "specdat." + match.group(1).lower().replace("_", ".")
                 if is_dollar_skills_agent(selected_ai, ai_skills_enabled):
-                    return "$" + command_name.replace("speckit.", "speckit-").replace(
+                    return "$" + command_name.replace("specdat.", "specdat-").replace(
                         ".", "-"
                     )
                 if is_slash_skills_agent(selected_ai, ai_skills_enabled):
-                    return "/" + command_name.replace("speckit.", "speckit-").replace(
+                    return "/" + command_name.replace("specdat.", "specdat-").replace(
                         ".", "-"
                     )
                 if integration is not None:
@@ -1596,7 +1596,7 @@ class ExtensionManager:
                 )
 
             return re.sub(
-                r"__SPECKIT_COMMAND_([A-Z][A-Z0-9_]*)__", _replacement, body
+                r"__SPECDAT_COMMAND_([A-Z][A-Z0-9_]*)__", _replacement, body
             )
 
         for cmd_info in manifest.commands:
@@ -1698,8 +1698,8 @@ class ExtensionManager:
 
             # Derive a human-friendly title from the command name
             short_name = cmd_name
-            if short_name.startswith("speckit."):
-                short_name = short_name[len("speckit.") :]
+            if short_name.startswith("specdat."):
+                short_name = short_name[len("specdat.") :]
             title_name = short_name.replace(".", " ").replace("-", " ").title()
 
             skill_content = (
@@ -2002,13 +2002,13 @@ class ExtensionManager:
         return [name for name in skill_names if name in owned]
 
     def check_compatibility(
-        self, manifest: ExtensionManifest, speckit_version: str
+        self, manifest: ExtensionManifest, specdat_version: str
     ) -> bool:
-        """Check if extension is compatible with current spec-kit version.
+        """Check if extension is compatible with current SpecDat version.
 
         Args:
             manifest: Extension manifest
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
 
         Returns:
             True if compatible
@@ -2016,11 +2016,11 @@ class ExtensionManager:
         Raises:
             CompatibilityError: If extension is incompatible
         """
-        required = manifest.requires_speckit_version
+        required = manifest.requires_specdat_version
 
         # Parse version specifier (e.g., ">=0.1.0,<2.0.0")
         # Defense in depth: the manifest validator now rejects a non-string
-        # requires.speckit_version, but this method is public and also reachable
+        # requires.specdat_version, but this method is public and also reachable
         # with a hand-built manifest object. ``InvalidSpecifier`` alone does not
         # cover a non-string -- scalars raise TypeError from the constructor, and
         # a list/dict is iterable so it constructs here and only breaks inside
@@ -2035,11 +2035,11 @@ class ExtensionManager:
         except InvalidSpecifier:
             raise CompatibilityError(f"Invalid version specifier: {required}")
 
-        if not version_satisfies(speckit_version, required):
+        if not version_satisfies(specdat_version, required):
             raise CompatibilityError(
-                f"Extension requires spec-kit {required}, "
-                f"but {speckit_version} is installed.\n"
-                f"Upgrade spec-kit with: {REINSTALL_COMMAND}"
+                f"Extension requires SpecDat {required}, "
+                f"but {specdat_version} is installed.\n"
+                f"Upgrade SpecDat with: {REINSTALL_COMMAND}"
             )
 
         return True
@@ -2047,7 +2047,7 @@ class ExtensionManager:
     def install_from_directory(
         self,
         source_dir: Path,
-        speckit_version: str,
+        specdat_version: str,
         register_commands: bool = True,
         priority: int = 10,
         link_commands: bool = False,
@@ -2057,7 +2057,7 @@ class ExtensionManager:
 
         Args:
             source_dir: Path to extension directory
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
             register_commands: If True, register commands with AI agents
             priority: Resolution priority (lower = higher precedence, default 10)
             link_commands: If True, register rendered agent artifacts as
@@ -2081,14 +2081,14 @@ class ExtensionManager:
         manifest = ExtensionManifest(manifest_path)
 
         # Check compatibility
-        self.check_compatibility(manifest, speckit_version)
+        self.check_compatibility(manifest, specdat_version)
 
         # Check if already installed
         if self.registry.is_installed(manifest.id):
             if not force:
                 raise ExtensionError(
                     f"Extension '{manifest.id}' is already installed. "
-                    f"Use 'specify extension remove {manifest.id}' first, "
+                    f"Use 'specdat extension remove {manifest.id}' first, "
                     f"or retry with --force to overwrite."
                 )
 
@@ -2666,7 +2666,7 @@ class ExtensionManager:
     def install_from_archive(
         self,
         archive_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
         *,
@@ -2678,7 +2678,7 @@ class ExtensionManager:
 
         Args:
             archive_path: Path to a .zip, .tar.gz, or .tgz archive
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
             priority: Resolution priority (lower = higher precedence, default 10)
             force: If True and extension is already installed, remove it first
                    before proceeding with installation
@@ -2724,7 +2724,7 @@ class ExtensionManager:
 
             # Install from extracted directory
             return self.install_from_directory(
-                extension_dir, speckit_version, priority=priority, force=force
+                extension_dir, specdat_version, priority=priority, force=force
             )
 
     def _config_root_is_contained(self, specify_dir: Path) -> bool:
@@ -2873,7 +2873,7 @@ class ExtensionManager:
     def install_from_zip(
         self,
         zip_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
         *,
@@ -2884,7 +2884,7 @@ class ExtensionManager:
         """Backward-compatible wrapper for archive installation."""
         return self.install_from_archive(
             zip_path,
-            speckit_version,
+            specdat_version,
             priority=priority,
             force=force,
             archive_file=archive_file,
@@ -3663,9 +3663,9 @@ class ExtensionCatalog(CatalogStackBase):
     """Manages extension catalog fetching, caching, and searching."""
 
     DEFAULT_CATALOG_URL = (
-        "https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.json"
+        "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/extensions/catalog.json"
     )
-    COMMUNITY_CATALOG_URL = "https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.community.json"
+    COMMUNITY_CATALOG_URL = "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/extensions/catalog.community.json"
     CACHE_DURATION = 3600  # 1 hour in seconds
     CONFIG_FILENAME = "extension-catalogs.yml"
     ENTRY_CLASS = CatalogEntry
@@ -3676,7 +3676,7 @@ class ExtensionCatalog(CatalogStackBase):
         """Initialize extension catalog manager.
 
         Args:
-            project_root: Root directory of the spec-kit project
+            project_root: Root directory of the SpecDat project
         """
         self.project_root = project_root
         self.extensions_dir = project_root / ".specify" / "extensions"
@@ -3741,7 +3741,7 @@ class ExtensionCatalog(CatalogStackBase):
         """Validate a parsed catalog payload's shape.
 
         Applied to both network-fetched and cache-loaded payloads so a
-        once-poisoned cache (older spec-kit version, manual edit, upstream
+        once-poisoned cache (older SpecDat version, manual edit, upstream
         served a bad payload before the network-side guards were added)
         cannot re-crash ``_get_merged_extensions`` on subsequent calls.
 
@@ -3778,7 +3778,7 @@ class ExtensionCatalog(CatalogStackBase):
         """Get the ordered list of active catalogs.
 
         Resolution order:
-        1. SPECKIT_CATALOG_URL env var — single catalog replacing all defaults
+        1. SPECDAT_CATALOG_URL env var — single catalog replacing all defaults
         2. Project-level .specify/extension-catalogs.yml
         3. User-level ~/.specify/extension-catalogs.yml
         4. Built-in default stack (default + community)
@@ -3791,8 +3791,8 @@ class ExtensionCatalog(CatalogStackBase):
         """
         import sys
 
-        # 1. SPECKIT_CATALOG_URL env var replaces all defaults for backward compat
-        if env_value := os.environ.get("SPECKIT_CATALOG_URL"):
+        # 1. SPECDAT_CATALOG_URL env var replaces all defaults for backward compat
+        if env_value := os.environ.get("SPECDAT_CATALOG_URL"):
             catalog_url = env_value.strip()
             self._validate_catalog_url(catalog_url)
             if catalog_url != self.DEFAULT_CATALOG_URL:
@@ -3809,7 +3809,7 @@ class ExtensionCatalog(CatalogStackBase):
                     name="custom",
                     priority=1,
                     install_allowed=True,
-                    description="Custom catalog via SPECKIT_CATALOG_URL",
+                    description="Custom catalog via SPECDAT_CATALOG_URL",
                 )
             ]
 
@@ -3918,7 +3918,7 @@ class ExtensionCatalog(CatalogStackBase):
 
         # Use cache if valid. A previously-cached payload must clear the
         # same shape checks as a freshly-fetched one — otherwise a once-
-        # poisoned cache (older spec-kit version, manual edit, upstream
+        # poisoned cache (older SpecDat version, manual edit, upstream
         # served a bad payload before the network-side guards were added)
         # would re-crash on every invocation despite the cache being
         # "valid" by age. If validation fails on the cached read, fall
@@ -4308,7 +4308,7 @@ class ExtensionCatalog(CatalogStackBase):
         # Bundled extensions without a download URL must be installed locally
         if ext_info.get("bundled") and not ext_info.get("download_url"):
             raise ExtensionError(
-                f"Extension '{extension_id}' is bundled with spec-kit and has no download URL. "
+                f"Extension '{extension_id}' is bundled with SpecDat and has no download URL. "
                 f"It should be installed from the local package. "
                 f"Try reinstalling: {REINSTALL_COMMAND}"
             )
@@ -4455,14 +4455,14 @@ class ConfigManager:
     1. Defaults (from extension.yml)
     2. Project config (.specify/extensions/{ext-id}/{ext-id}-config.yml)
     3. Local config (.specify/extensions/{ext-id}/local-config.yml) - gitignored
-    4. Environment variables (SPECKIT_{EXT_ID}_{KEY})
+    4. Environment variables (SPECDAT_{EXT_ID}_{KEY})
     """
 
     def __init__(self, project_root: Path, extension_id: str):
         """Initialize config manager for an extension.
 
         Args:
-            project_root: Root directory of the spec-kit project
+            project_root: Root directory of the SpecDat project
             extension_id: ID of the extension
         """
         self.project_root = project_root
@@ -4530,7 +4530,7 @@ class ConfigManager:
         keep_config=True)`` deliberately preserves the extension directory
         while dropping the registry entry, so a directory scan would treat
         that config-only leftover as an installed sibling and keep silently
-        absorbing its ``SPECKIT_<sibling>_*`` env vars into no one. The
+        absorbing its ``SPECDAT_<sibling>_*`` env vars into no one. The
         registry is the source of truth for "installed".
 
         Returns an empty list if the registry is missing or corrupted
@@ -4542,7 +4542,7 @@ class ConfigManager:
         config read if that handling ever regresses.
 
         Used by ``_get_env_config`` to detect env vars whose remainder claims
-        a longer, sibling-owned prefix (e.g. ``SPECKIT_GIT_HOOKS_URL`` is
+        a longer, sibling-owned prefix (e.g. ``SPECDAT_GIT_HOOKS_URL`` is
         owned by ``git-hooks`` when it is co-installed with ``git``).
         """
         extensions_dir = self.project_root / ".specify" / "extensions"
@@ -4555,11 +4555,11 @@ class ConfigManager:
         """Get configuration from environment variables.
 
         Environment variables follow the pattern:
-        SPECKIT_{EXT_ID}_{SECTION}_{KEY}
+        SPECDAT_{EXT_ID}_{SECTION}_{KEY}
 
         For example:
-        - SPECKIT_JIRA_CONNECTION_URL
-        - SPECKIT_JIRA_PROJECT_KEY
+        - SPECDAT_JIRA_CONNECTION_URL
+        - SPECDAT_JIRA_PROJECT_KEY
 
         Returns:
             Configuration dictionary from environment variables
@@ -4568,13 +4568,13 @@ class ConfigManager:
 
         env_config = {}
         ext_id_upper = self.extension_id.replace("-", "_").upper()
-        prefix = f"SPECKIT_{ext_id_upper}_"
+        prefix = f"SPECDAT_{ext_id_upper}_"
 
         # Cross-extension prefix collision: because ``_`` doubles as both the
         # separator between the extension ID and the config path *and* the
         # substitute for ``-`` inside an extension ID, an env var like
-        # ``SPECKIT_GIT_HOOKS_URL`` begins with *both* the ``SPECKIT_GIT_``
-        # prefix of the ``git`` extension and the ``SPECKIT_GIT_HOOKS_`` prefix
+        # ``SPECDAT_GIT_HOOKS_URL`` begins with *both* the ``SPECDAT_GIT_``
+        # prefix of the ``git`` extension and the ``SPECDAT_GIT_HOOKS_`` prefix
         # of a co-installed ``git-hooks`` extension. It logically belongs to
         # the extension whose normalized ID is the longer, more specific match
         # — otherwise config intended for one extension silently surfaces
@@ -4603,21 +4603,21 @@ class ConfigManager:
 
             remainder = key[len(prefix) :]
             # Skip when a longer sibling ID claims this var — see the block
-            # above. Keeps ``SPECKIT_GIT_HOOKS_URL`` out of the ``git``
+            # above. Keeps ``SPECDAT_GIT_HOOKS_URL`` out of the ``git``
             # extension's config when ``git-hooks`` is co-installed.
             if any(remainder.startswith(sp) for sp in sibling_prefixes):
                 continue
 
             # Remove prefix and split into parts. Drop empty components from a
-            # malformed name (e.g. ``SPECKIT_<EXT>_`` with no key, or
-            # consecutive underscores ``SPECKIT_X__Y``) so we never create an
+            # malformed name (e.g. ``SPECDAT_<EXT>_`` with no key, or
+            # consecutive underscores ``SPECDAT_X__Y``) so we never create an
             # entry under an empty key.
             config_path = [p for p in remainder.lower().split("_") if p]
             if not config_path:
                 continue
 
             # Build nested dict. Two env vars can collide on a prefix, e.g.
-            # SPECKIT_X_CONNECTION=a and SPECKIT_X_CONNECTION_URL=b. Guard the
+            # SPECDAT_X_CONNECTION=a and SPECDAT_X_CONNECTION_URL=b. Guard the
             # walk so a colliding scalar is replaced by a dict (deeper/more
             # specific vars win) instead of being indexed into — which raised
             # TypeError ('str' object does not support item assignment) — and
@@ -4742,7 +4742,7 @@ class HookExecutor:
         """Initialize hook executor.
 
         Args:
-            project_root: Root directory of the spec-kit project
+            project_root: Root directory of the SpecDat project
         """
         self.project_root = project_root
         self.extensions_dir = project_root / ".specify" / "extensions"
@@ -4764,13 +4764,13 @@ class HookExecutor:
 
     @staticmethod
     def _skill_name_from_command(command: Any) -> str:
-        """Map a command id like speckit.plan to speckit-plan skill name."""
+        """Map a command id like specdat.plan to specdat-plan skill name."""
         if not isinstance(command, str):
             return ""
         command_id = command.strip()
-        if not command_id.startswith("speckit."):
+        if not command_id.startswith("specdat."):
             return ""
-        return f"speckit-{command_id[len('speckit.') :].replace('.', '-')}"
+        return f"specdat-{command_id[len('specdat.') :].replace('.', '-')}"
 
     def _render_hook_invocation(self, command: Any) -> str:
         """Render an agent-specific invocation string for a hook command."""

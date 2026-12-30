@@ -1,7 +1,7 @@
 """Grok Build integration — skills-based agent.
 
-Grok Build discovers project skills from ``.grok/skills/speckit-<name>/SKILL.md``
-(and also scans ``.agents/skills/``). Spec Kit installs into the native
+Grok Build discovers project skills from ``.grok/skills/specdat-<name>/SKILL.md``
+(and also scans ``.agents/skills/``). SpecDat installs into the native
 ``.grok/skills`` tree so skills take highest local priority.
 """
 

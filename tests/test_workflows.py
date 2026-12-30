@@ -44,7 +44,7 @@ def temp_dir():
 
 @pytest.fixture
 def project_dir(temp_dir):
-    """Create a mock spec-kit project with .specify/ directory."""
+    """Create a mock SpecDat project with .specify/ directory."""
     specify_dir = temp_dir / ".specify"
     specify_dir.mkdir()
     (specify_dir / "workflows").mkdir()
@@ -72,12 +72,12 @@ inputs:
 
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ inputs.spec }}"
 
   - id: step-two
-    command: speckit.plan
+    command: specdat.plan
     input:
       args: "{{ steps.step-one.output.command }}"
 """
@@ -933,8 +933,8 @@ class TestBuildExecArgs:
         assert "--json" in args
 
     def test_copilot_exec_args(self, monkeypatch):
-        monkeypatch.delenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", raising=False)
-        monkeypatch.delenv("SPECKIT_ALLOW_ALL_TOOLS", raising=False)
+        monkeypatch.delenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", raising=False)
+        monkeypatch.delenv("SPECDAT_ALLOW_ALL_TOOLS", raising=False)
         from specify_cli.integrations.copilot import CopilotIntegration
         impl = CopilotIntegration()
         args = impl.build_exec_args("do stuff", model="claude-sonnet-4-20250514")
@@ -945,16 +945,16 @@ class TestBuildExecArgs:
         assert "--model" in args
 
     def test_copilot_new_env_var_disables_yolo(self, monkeypatch):
-        monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "0")
-        monkeypatch.delenv("SPECKIT_ALLOW_ALL_TOOLS", raising=False)
+        monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "0")
+        monkeypatch.delenv("SPECDAT_ALLOW_ALL_TOOLS", raising=False)
         from specify_cli.integrations.copilot import CopilotIntegration
         impl = CopilotIntegration()
         args = impl.build_exec_args("do stuff")
         assert "--yolo" not in args
 
     def test_copilot_deprecated_env_var_still_honoured(self, monkeypatch):
-        monkeypatch.delenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", raising=False)
-        monkeypatch.setenv("SPECKIT_ALLOW_ALL_TOOLS", "0")
+        monkeypatch.delenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", raising=False)
+        monkeypatch.setenv("SPECDAT_ALLOW_ALL_TOOLS", "0")
         import warnings
         from specify_cli.integrations.copilot import CopilotIntegration
         impl = CopilotIntegration()
@@ -963,14 +963,14 @@ class TestBuildExecArgs:
             args = impl.build_exec_args("do stuff")
         assert "--yolo" not in args
         assert any(
-            "SPECKIT_ALLOW_ALL_TOOLS is deprecated" in str(x.message)
+            "SPECDAT_ALLOW_ALL_TOOLS is deprecated" in str(x.message)
             and issubclass(x.category, UserWarning)
             for x in w
         )
 
     def test_copilot_new_env_var_takes_precedence(self, monkeypatch):
-        monkeypatch.setenv("SPECKIT_COPILOT_ALLOW_ALL_TOOLS", "1")
-        monkeypatch.setenv("SPECKIT_ALLOW_ALL_TOOLS", "0")
+        monkeypatch.setenv("SPECDAT_COPILOT_ALLOW_ALL_TOOLS", "1")
+        monkeypatch.setenv("SPECDAT_ALLOW_ALL_TOOLS", "0")
         from specify_cli.integrations.copilot import CopilotIntegration
         impl = CopilotIntegration()
         args = impl.build_exec_args("do stuff")
@@ -997,9 +997,9 @@ class TestBuildExecArgs:
         from specify_cli.integrations.rovodev import RovodevIntegration
 
         impl = RovodevIntegration()
-        args = impl.build_exec_args("/speckit.plan add OAuth")
+        args = impl.build_exec_args("/specdat.plan add OAuth")
         assert args[0:3] == ["acli", "rovodev", "run"]
-        assert args[3] == "/speckit.plan add OAuth"
+        assert args[3] == "/specdat.plan add OAuth"
         assert "--output-schema" in args
 
 
@@ -1020,13 +1020,13 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.specify",
+            "command": "specdat.specify",
             "input": {"args": "{{ inputs.name }}"},
         }
         with patch("specify_cli.workflows.steps.command.shutil.which", return_value=None):
             result = step.execute(config, ctx)
         assert result.status == StepStatus.FAILED
-        assert result.output["command"] == "speckit.specify"
+        assert result.output["command"] == "specdat.specify"
         assert result.output["integration"] == "claude"
         assert result.output["input"]["args"] == "login"
 
@@ -1043,7 +1043,7 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.plan",
+            "command": "specdat.plan",
             "input": {"args": "add OAuth"},
         }
 
@@ -1174,14 +1174,14 @@ class TestCommandStep:
 
         step = CommandStep()
         res = step.execute(
-            {"id": "c", "command": "speckit.specify", "integration": ["claude"]},
+            {"id": "c", "command": "specdat.specify", "integration": ["claude"]},
             StepContext(),
         )
         assert res.status is StepStatus.FAILED
         assert "'integration' must be a string" in (res.error or "")
         # non-string model likewise fails before build_exec_args
         res = step.execute(
-            {"id": "c", "command": "speckit.specify", "integration": "claude", "model": ["m"]},
+            {"id": "c", "command": "specdat.specify", "integration": "claude", "model": ["m"]},
             StepContext(),
         )
         assert res.status is StepStatus.FAILED
@@ -1203,13 +1203,13 @@ class TestCommandStep:
         step = CommandStep()
         ctx = StepContext(default_integration="claude", default_model="sonnet")
         res = step.execute(
-            {"id": "c", "command": "speckit.specify", "integration": falsey}, ctx
+            {"id": "c", "command": "specdat.specify", "integration": falsey}, ctx
         )
         assert res.status is StepStatus.FAILED, falsey
         assert "'integration' must be a string" in (res.error or ""), falsey
         # a falsey non-string model likewise reaches the guard
         res = step.execute(
-            {"id": "c", "command": "speckit.specify", "model": falsey}, ctx
+            {"id": "c", "command": "specdat.specify", "model": falsey}, ctx
         )
         assert res.status is StepStatus.FAILED, falsey
         assert "'model' must be a string" in (res.error or ""), falsey
@@ -1223,7 +1223,7 @@ class TestCommandStep:
         ctx = StepContext(default_integration="claude")
         config = {
             "id": "test",
-            "command": "speckit.plan",
+            "command": "specdat.plan",
             "integration": "gemini",
             "input": {},
         }
@@ -1240,7 +1240,7 @@ class TestCommandStep:
 
         step = CommandStep()
         config = {
-            "id": "s", "command": "speckit.plan",
+            "id": "s", "command": "specdat.plan",
             "integration": ["claude"], "input": {},
         }
         result = step.execute(config, StepContext())
@@ -1255,7 +1255,7 @@ class TestCommandStep:
         ctx = StepContext(default_model="sonnet-4")
         config = {
             "id": "test",
-            "command": "speckit.implement",
+            "command": "specdat.implement",
             "model": "opus-4",
             "input": {},
         }
@@ -1272,7 +1272,7 @@ class TestCommandStep:
         ctx = StepContext(default_options={"max-tokens": 8000})
         config = {
             "id": "test",
-            "command": "speckit.plan",
+            "command": "specdat.plan",
             "options": {"thinking-budget": 32768},
             "input": {},
         }
@@ -1295,7 +1295,7 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.specify",
+            "command": "specdat.specify",
             "input": {"args": "{{ inputs.name }}"},
         }
         with patch("specify_cli.workflows.steps.command.shutil.which", return_value=None):
@@ -1318,7 +1318,7 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.specify",
+            "command": "specdat.specify",
             "input": {"args": "{{ inputs.name }}"},
         }
 
@@ -1341,8 +1341,8 @@ class TestCommandStep:
         call_args = mock_run.call_args
         assert call_args[0][0][0] == "/usr/local/bin/claude"
         assert call_args[0][0][1] == "-p"
-        # Claude is a SkillsIntegration so uses /speckit-specify
-        assert "/speckit-specify login" in call_args[0][0][2]
+        # Claude is a SkillsIntegration so uses /specdat-specify
+        assert "/specdat-specify login" in call_args[0][0][2]
 
     def test_dispatch_uses_executable_override_for_fallback_preflight(self, tmp_path, monkeypatch):
         """Command preflight falls back to build_exec_args() argv[0]."""
@@ -1350,7 +1350,7 @@ class TestCommandStep:
         from specify_cli.workflows.steps.command import CommandStep
         from specify_cli.workflows.base import StepContext, StepStatus
 
-        monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
         seen_which: list[str] = []
 
         def fake_which(name: str) -> str | None:
@@ -1365,7 +1365,7 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.specify",
+            "command": "specdat.specify",
             "input": {"args": "{{ inputs.name }}"},
         }
 
@@ -1383,7 +1383,7 @@ class TestCommandStep:
         assert seen_which[:2] == ["claude", "/opt/claude"]
         call_args = mock_run.call_args
         assert call_args[0][0][0] == "/opt/claude"
-        assert "/speckit-specify login" in call_args[0][0][2]
+        assert "/specdat-specify login" in call_args[0][0][2]
 
     def test_dispatch_failure_returns_failed_status(self, tmp_path):
         """When the CLI exits non-zero, the step should fail."""
@@ -1399,7 +1399,7 @@ class TestCommandStep:
         )
         config = {
             "id": "test",
-            "command": "speckit.specify",
+            "command": "specdat.specify",
             "input": {"args": "test"},
         }
 
@@ -1592,7 +1592,7 @@ class TestPromptStep:
         from specify_cli.workflows.steps.prompt import PromptStep
         from specify_cli.workflows.base import StepContext, StepStatus
 
-        monkeypatch.setenv("SPECKIT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_CLAUDE_EXECUTABLE", "/opt/claude")
         seen_which: list[str] = []
 
         def fake_which(name: str) -> str | None:
@@ -2070,7 +2070,7 @@ class TestShellStep:
         convert to float``. Such a value is an ``int`` and is not a ``bool``,
         so it clears every clause before ``isfinite()`` and raises there —
         escaping ``validate()`` as the uncaught crash this guard exists to
-        prevent. ``specify workflow run`` then aborts with a bare traceback
+        prevent. ``specdat workflow run`` then aborts with a bare traceback
         instead of "Workflow validation failed". Both signs reach
         ``isfinite()`` because it is checked before ``timeout <= 0``.
         ``subprocess.run(timeout=...)`` raises the same OverflowError, so the
@@ -2089,7 +2089,7 @@ class TestShellStep:
     def test_validate_workflow_reports_huge_int_timeout(self):
         """The huge-int timeout surfaces as a validation error end to end.
 
-        ``specify workflow run`` calls ``engine.validate()`` before executing
+        ``specdat workflow run`` calls ``engine.validate()`` before executing
         any step; an OverflowError escaping the shell step's ``validate()``
         propagates out of ``validate_workflow`` and kills the command with a
         traceback, so pin the whole path, not just the helper.
@@ -2278,12 +2278,12 @@ class TestInitStep:
 
     def test_default_integration_honors_env_var(self, tmp_path, monkeypatch):
         # With no step-level and no workflow-level default, the resolved
-        # SPECKIT_INTEGRATION_DEFAULT value must drive both output.integration
+        # SPECDAT_INTEGRATION_DEFAULT value must drive both output.integration
         # and the argv passed to init (guards against reverting to the constant).
         from specify_cli.workflows.steps.init import InitStep
         from specify_cli.workflows.base import StepContext, StepStatus
 
-        monkeypatch.setenv("SPECKIT_INTEGRATION_DEFAULT", "gemini")
+        monkeypatch.setenv("SPECDAT_INTEGRATION_DEFAULT", "gemini")
         step = InitStep()
         ctx = StepContext(project_root=str(tmp_path))
         result = step.execute(
@@ -2963,8 +2963,8 @@ class TestIfThenStep:
         config = {
             "id": "check",
             "condition": "{{ inputs.scope == 'full' }}",
-            "then": [{"id": "a", "command": "speckit.tasks"}],
-            "else": [{"id": "b", "command": "speckit.plan"}],
+            "then": [{"id": "a", "command": "specdat.tasks"}],
+            "else": [{"id": "b", "command": "specdat.plan"}],
         }
         result = step.execute(config, ctx)
         assert result.output["condition_result"] is True
@@ -2980,8 +2980,8 @@ class TestIfThenStep:
         config = {
             "id": "check",
             "condition": "{{ inputs.scope == 'full' }}",
-            "then": [{"id": "a", "command": "speckit.tasks"}],
-            "else": [{"id": "b", "command": "speckit.plan"}],
+            "then": [{"id": "a", "command": "specdat.tasks"}],
+            "else": [{"id": "b", "command": "specdat.plan"}],
         }
         result = step.execute(config, ctx)
         assert result.output["condition_result"] is False
@@ -3189,7 +3189,7 @@ class TestSwitchStep:
             "id": "route",
             "expression": "{{ steps.review.output.choice }}",
             "cases": {
-                "approve": [{"id": "plan", "command": "speckit.plan"}],
+                "approve": [{"id": "plan", "command": "specdat.plan"}],
                 "reject": [{"id": "log", "type": "shell", "run": "echo rejected"}],
             },
             "default": [{"id": "abort", "type": "gate", "message": "Unknown"}],
@@ -3210,7 +3210,7 @@ class TestSwitchStep:
             "id": "route",
             "expression": "{{ steps.review.output.choice }}",
             "cases": {
-                "approve": [{"id": "plan", "command": "speckit.plan"}],
+                "approve": [{"id": "plan", "command": "specdat.plan"}],
             },
             "default": [{"id": "fallback", "type": "gate", "message": "Fallback"}],
         }
@@ -3230,7 +3230,7 @@ class TestSwitchStep:
             "id": "route",
             "expression": "{{ steps.review.output.choice }}",
             "cases": {
-                "approve": [{"id": "plan", "command": "speckit.plan"}],
+                "approve": [{"id": "plan", "command": "specdat.plan"}],
             },
         }
         result = step.execute(config, ctx)
@@ -3314,7 +3314,7 @@ class TestSwitchStep:
             {
                 "id": "route",
                 "expression": "{{ steps.review.output.choice }}",
-                "cases": {"approve": [{"id": "plan", "command": "speckit.plan"}]},
+                "cases": {"approve": [{"id": "plan", "command": "specdat.plan"}]},
                 "default": bad_branch,
             },
             ctx,
@@ -3342,7 +3342,7 @@ class TestSwitchStep:
             {
                 "id": "route",
                 "expression": "{{ steps.review.output.choice }}",
-                "cases": {"approve": [{"id": "plan", "command": "speckit.plan"}]},
+                "cases": {"approve": [{"id": "plan", "command": "specdat.plan"}]},
                 "default": ok_default,
             },
             ctx,
@@ -3419,7 +3419,7 @@ class TestWhileStep:
             "id": "retry",
             "condition": "{{ steps.run-tests.output.exit_code != 0 }}",
             "max_iterations": 5,
-            "steps": [{"id": "fix", "command": "speckit.implement"}],
+            "steps": [{"id": "fix", "command": "specdat.implement"}],
         }
         result = step.execute(config, ctx)
         assert result.output["condition_result"] is True
@@ -3437,7 +3437,7 @@ class TestWhileStep:
             "id": "retry",
             "condition": "{{ steps.run-tests.output.exit_code != 0 }}",
             "max_iterations": 5,
-            "steps": [{"id": "fix", "command": "speckit.implement"}],
+            "steps": [{"id": "fix", "command": "specdat.implement"}],
         }
         result = step.execute(config, ctx)
         assert result.output["condition_result"] is False
@@ -3537,7 +3537,7 @@ class TestDoWhileStep:
             "id": "cycle",
             "condition": "{{ false }}",
             "max_iterations": 3,
-            "steps": [{"id": "refine", "command": "speckit.specify"}],
+            "steps": [{"id": "refine", "command": "specdat.specify"}],
         }
         result = step.execute(config, ctx)
         assert len(result.next_steps) == 1
@@ -3554,7 +3554,7 @@ class TestDoWhileStep:
             "id": "cycle",
             "condition": "{{ true }}",
             "max_iterations": 5,
-            "steps": [{"id": "work", "command": "speckit.plan"}],
+            "steps": [{"id": "work", "command": "specdat.plan"}],
         }
         result = step.execute(config, ctx)
         # Body always executes on first call regardless of condition
@@ -3673,7 +3673,7 @@ class TestFanOutStep:
             "id": "parallel",
             "items": "{{ steps.tasks.output.task_list }}",
             "max_concurrency": 3,
-            "step": {"id": "impl", "command": "speckit.implement"},
+            "step": {"id": "impl", "command": "specdat.implement"},
         }
         result = step.execute(config, ctx)
         assert result.output["item_count"] == 2
@@ -3688,7 +3688,7 @@ class TestFanOutStep:
         config = {
             "id": "parallel",
             "items": "{{ undefined_var }}",
-            "step": {"id": "impl", "command": "speckit.implement"},
+            "step": {"id": "impl", "command": "specdat.implement"},
         }
         result = step.execute(config, ctx)
         assert result.status == StepStatus.FAILED
@@ -3704,7 +3704,7 @@ class TestFanOutStep:
         config = {
             "id": "parallel",
             "items": "{{ steps.tasks.output.task_list }}",
-            "step": {"id": "impl", "command": "speckit.implement"},
+            "step": {"id": "impl", "command": "specdat.implement"},
         }
         result = step.execute(config, ctx)
         assert result.status == StepStatus.COMPLETED
@@ -4271,7 +4271,7 @@ workflow:
 steps:
   - id: produce
     type: command
-    command: speckit.implement
+    command: specdat.implement
   - id: collect
     type: fan-in
     wait_for: [produce]
@@ -4294,7 +4294,7 @@ steps:
     then:
       - id: branch_task
         type: command
-        command: speckit.implement
+        command: specdat.implement
   - id: collect
     type: fan-in
     wait_for: [branch_task]
@@ -4315,7 +4315,7 @@ steps:
     wait_for: [later]
   - id: later
     type: command
-    command: speckit.implement
+    command: specdat.implement
 """)
         assert any(
             "unknown or not-yet-declared step id 'later'" in e for e in errors
@@ -4456,7 +4456,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("workflow.id" in e for e in errors)
@@ -4471,7 +4471,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("lowercase alphanumeric" in e for e in errors)
@@ -4486,7 +4486,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("lowercase alphanumeric" in e for e in errors)
@@ -4501,7 +4501,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("workflow.id" in e and "string" in e for e in errors)
@@ -4516,7 +4516,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("workflow.name" in e and "string" in e for e in errors)
@@ -4531,7 +4531,7 @@ workflow:
   version: 1.0
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("workflow.version" in e and "quote" in e for e in errors)
@@ -4546,7 +4546,7 @@ workflow:
   version: "1.0.0\\n"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("semantic version" in e for e in errors)
@@ -4561,7 +4561,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: 123
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("Step ID" in e and "string" in e for e in errors)
@@ -4576,7 +4576,7 @@ workflow:
   version: 0.0
 steps:
   - id: 0
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("'workflow.id' must be a string" in e for e in errors)
@@ -4596,7 +4596,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert errors == []
@@ -4629,7 +4629,7 @@ steps:
                     "version": "1.0.0",
                     field: bad_value,
                 },
-                "steps": [{"id": "step-one", "command": "speckit.specify"}],
+                "steps": [{"id": "step-one", "command": "specdat.specify"}],
             }
         )
 
@@ -4657,7 +4657,7 @@ steps:
                     "version": "1.0.0",
                     **defaults,
                 },
-                "steps": [{"id": "step-one", "command": "speckit.specify"}],
+                "steps": [{"id": "step-one", "command": "specdat.specify"}],
             }
         )
 
@@ -4680,7 +4680,7 @@ steps:
                     "model": None,
                     "options": None,
                 },
-                "steps": [{"id": "step-one", "command": "speckit.specify"}],
+                "steps": [{"id": "step-one", "command": "specdat.specify"}],
             }
         )
 
@@ -4712,9 +4712,9 @@ workflow:
   version: "1.0.0"
 steps:
   - id: same-id
-    command: speckit.specify
+    command: specdat.specify
   - id: same-id
-    command: speckit.plan
+    command: specdat.plan
 """)
         errors = validate_workflow(definition)
         assert any("Duplicate" in e for e in errors)
@@ -4771,10 +4771,10 @@ steps:
     condition: "{{ true }}"
     then:
       - id: nested-a
-        command: speckit.specify
+        command: specdat.specify
     else:
       - id: nested-b
-        command: speckit.plan
+        command: specdat.plan
 """)
         errors = validate_workflow(definition)
         assert errors == []
@@ -4792,7 +4792,7 @@ inputs:
     type: array
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("invalid type" in e.lower() for e in errors)
@@ -4806,12 +4806,12 @@ workflow:
   name: "Test"
   version: "1.0.0"
 requires:
-  speckit_version: ">=0.7.2"
+  specdat_version: ">=0.7.2"
   integrations:
     any: ["claude", "gemini"]
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert errors == []
@@ -4827,7 +4827,7 @@ workflow:
 requires: "claude"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("'requires' must be a mapping" in e for e in errors)
@@ -4841,11 +4841,11 @@ workflow:
   name: "Test"
   version: "1.0.0"
 requires:
-  speckit_version: ">=0.7.2"
+  specdat_version: ">=0.7.2"
   typo_key: true
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("typo_key" in e and "requires" in e for e in errors)
@@ -4893,7 +4893,7 @@ workflow:
 requires: []
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("'requires' must be a mapping" in e for e in errors)
@@ -4914,7 +4914,7 @@ workflow:
 requires:
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert any("'requires' must be a mapping" in e for e in errors)
@@ -4934,7 +4934,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """)
         errors = validate_workflow(definition)
         assert not any("requires" in e for e in errors)
@@ -5403,7 +5403,7 @@ inputs:
     default: "test"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ inputs.name }}"
 """
@@ -5414,7 +5414,7 @@ steps:
 
         assert state.status == RunStatus.FAILED
         assert "step-one" in state.step_results
-        assert state.step_results["step-one"]["output"]["command"] == "speckit.specify"
+        assert state.step_results["step-one"]["output"]["command"] == "specdat.specify"
         assert state.step_results["step-one"]["output"]["input"]["args"] == "login"
 
     def test_execute_rejects_invalid_origin_before_creating_run_state(
@@ -5552,7 +5552,7 @@ inputs:
     required: true
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ inputs.name }}"
 """
@@ -6461,7 +6461,7 @@ workflow:
   integration: claude
 steps:
   - id: tag-artifact
-    command: speckit.specify
+    command: specdat.specify
     input:
       args: "{{ context.run_id }}"
 """)
@@ -6546,11 +6546,11 @@ steps:
         assert state.status == RunStatus.COMPLETED
         assert state.step_results["only-step"]["output"]["stdout"].strip() == "hello"
 
-    def test_run_id_uses_speckit_workflow_run_id_env_override(self, project_dir, monkeypatch):
-        """When no run_id argument is provided, SPECKIT_WORKFLOW_RUN_ID overrides the auto-generated run ID."""
+    def test_run_id_uses_specdat_workflow_run_id_env_override(self, project_dir, monkeypatch):
+        """When no run_id argument is provided, SPECDAT_WORKFLOW_RUN_ID overrides the auto-generated run ID."""
         from specify_cli.workflows.engine import WorkflowDefinition, WorkflowEngine
 
-        monkeypatch.setenv("SPECKIT_WORKFLOW_RUN_ID", "env-run-123")
+        monkeypatch.setenv("SPECDAT_WORKFLOW_RUN_ID", "env-run-123")
         definition = WorkflowDefinition.from_string("""
 schema_version: "1.0"
 workflow:
@@ -6568,10 +6568,10 @@ steps:
         assert state.step_results["stamp"]["output"]["stdout"].strip() == "env-run-123"
 
     def test_run_id_arg_takes_precedence_over_env_override(self, project_dir, monkeypatch):
-        """Explicit run_id keeps existing precedence over SPECKIT_WORKFLOW_RUN_ID."""
+        """Explicit run_id keeps existing precedence over SPECDAT_WORKFLOW_RUN_ID."""
         from specify_cli.workflows.engine import WorkflowDefinition, WorkflowEngine
 
-        monkeypatch.setenv("SPECKIT_WORKFLOW_RUN_ID", "env-run-123")
+        monkeypatch.setenv("SPECDAT_WORKFLOW_RUN_ID", "env-run-123")
         definition = WorkflowDefinition.from_string("""
 schema_version: "1.0"
 workflow:
@@ -6593,7 +6593,7 @@ steps:
 
 
 class TestContextWorkflowDir:
-    """Tests for `{{ context.workflow_dir }}` and `SPECKIT_WORKFLOW_DIR`."""
+    """Tests for `{{ context.workflow_dir }}` and `SPECDAT_WORKFLOW_DIR`."""
 
     def test_context_workflow_dir_resolves(self):
         """``{{ context.workflow_dir }}`` resolves to ``StepContext.workflow_dir``."""
@@ -6680,8 +6680,8 @@ steps:
         stdout = state.step_results["check-dir"]["output"]["stdout"]
         assert stdout.strip() == "DIR="
 
-    def test_shell_step_receives_speckit_workflow_dir_env_var(self, project_dir):
-        """Shell steps receive SPECKIT_WORKFLOW_DIR in their environment."""
+    def test_shell_step_receives_specdat_workflow_dir_env_var(self, project_dir):
+        """Shell steps receive SPECDAT_WORKFLOW_DIR in their environment."""
         from specify_cli.workflows.engine import WorkflowDefinition, WorkflowEngine
         import sys
 
@@ -6698,7 +6698,7 @@ workflow:
 steps:
   - id: print-env
     type: shell
-    run: '"{python}" -c "import os; print(os.environ.get(''SPECKIT_WORKFLOW_DIR'', ''UNSET''))"'
+    run: '"{python}" -c "import os; print(os.environ.get(''SPECDAT_WORKFLOW_DIR'', ''UNSET''))"'
 """)
         definition = WorkflowDefinition.from_yaml(wf_file)
         engine = WorkflowEngine(project_dir)
@@ -6708,11 +6708,11 @@ steps:
         assert stdout.strip() == str(wf_dir.resolve())
 
     def test_shell_step_no_env_var_when_workflow_dir_unset(self, project_dir, monkeypatch):
-        """Shell steps do not set SPECKIT_WORKFLOW_DIR for string-loaded workflows."""
+        """Shell steps do not set SPECDAT_WORKFLOW_DIR for string-loaded workflows."""
         from specify_cli.workflows.engine import WorkflowDefinition, WorkflowEngine
         import sys
 
-        monkeypatch.delenv("SPECKIT_WORKFLOW_DIR", raising=False)
+        monkeypatch.delenv("SPECDAT_WORKFLOW_DIR", raising=False)
 
         python = sys.executable.replace("\\", "/")
         definition = WorkflowDefinition.from_string(f"""
@@ -6724,7 +6724,7 @@ workflow:
 steps:
   - id: check-env
     type: shell
-    run: '"{python}" -c "import os; print(os.environ.get(''SPECKIT_WORKFLOW_DIR'', ''UNSET''))"'
+    run: '"{python}" -c "import os; print(os.environ.get(''SPECDAT_WORKFLOW_DIR'', ''UNSET''))"'
 """)
         engine = WorkflowEngine(project_dir)
         state = engine.execute(definition)
@@ -7437,7 +7437,7 @@ class TestRunState:
         filesystem.
 
         Without this guard, a value like ``../escape`` passed via
-        ``specify workflow resume`` would interpolate path-traversal
+        ``specdat workflow resume`` would interpolate path-traversal
         segments into the lookup path. ``state_path.exists()`` would
         probe arbitrary paths the process can read (a file-existence
         oracle) and ``json.load`` would happily parse attacker-planted
@@ -8049,7 +8049,7 @@ class TestWorkflowCatalog:
         from specify_cli.workflows.catalog import WorkflowCatalog
 
         monkeypatch.setattr(Path, "home", lambda: project_dir)
-        monkeypatch.delenv("SPECKIT_WORKFLOW_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_WORKFLOW_CATALOG_URL", raising=False)
         catalog = WorkflowCatalog(project_dir)
         entries = catalog.get_active_catalogs()
         assert len(entries) == 2
@@ -8059,7 +8059,7 @@ class TestWorkflowCatalog:
     def test_env_var_override(self, project_dir, monkeypatch):
         from specify_cli.workflows.catalog import WorkflowCatalog
 
-        monkeypatch.setenv("SPECKIT_WORKFLOW_CATALOG_URL", "https://example.com/catalog.json")
+        monkeypatch.setenv("SPECDAT_WORKFLOW_CATALOG_URL", "https://example.com/catalog.json")
         catalog = WorkflowCatalog(project_dir)
         entries = catalog.get_active_catalogs()
         assert len(entries) == 1
@@ -8515,7 +8515,7 @@ inputs:
 steps:
   - id: specify
     type: shell
-    run: "echo speckit.specify {{ inputs.feature }}"
+    run: "echo specdat.specify {{ inputs.feature }}"
 
   - id: check-scope
     type: if
@@ -8531,7 +8531,7 @@ steps:
 
   - id: plan
     type: shell
-    run: "echo speckit.plan"
+    run: "echo specdat.plan"
 """
         definition = WorkflowDefinition.from_string(yaml_str)
         engine = WorkflowEngine(project_dir)
@@ -8808,7 +8808,7 @@ class TestStepCatalog:
         from specify_cli.workflows.catalog import StepCatalog
 
         monkeypatch.setattr(Path, "home", lambda: project_dir)
-        monkeypatch.delenv("SPECKIT_STEP_CATALOG_URL", raising=False)
+        monkeypatch.delenv("SPECDAT_STEP_CATALOG_URL", raising=False)
         catalog = StepCatalog(project_dir)
         entries = catalog.get_active_catalogs()
         assert len(entries) == 2
@@ -8818,7 +8818,7 @@ class TestStepCatalog:
     def test_env_var_override(self, project_dir, monkeypatch):
         from specify_cli.workflows.catalog import StepCatalog
 
-        monkeypatch.setenv("SPECKIT_STEP_CATALOG_URL", "https://example.com/step-catalog.json")
+        monkeypatch.setenv("SPECDAT_STEP_CATALOG_URL", "https://example.com/step-catalog.json")
         catalog = StepCatalog(project_dir)
         entries = catalog.get_active_catalogs()
         assert len(entries) == 1
@@ -9432,7 +9432,7 @@ class HyphenStep(StepBase):
         # Synthetic module name must be a valid identifier (hyphens → underscores)
         # and include a collision-resistant hash suffix.
         key_hash = hashlib.sha256(b"my-hyphen-step").hexdigest()[:8]
-        module_name = f"_speckit_custom_step_my_hyphen_step_{key_hash}"
+        module_name = f"_specdat_custom_step_my_hyphen_step_{key_hash}"
         assert module_name in sys.modules
 
     def test_package_relative_import(self, project_dir):
@@ -9469,7 +9469,7 @@ class PkgStep(StepBase):
         assert "pkg-step" in STEP_REGISTRY
         # Verify the relative import actually resolved; module name includes hash suffix.
         key_hash = hashlib.sha256(b"pkg-step").hexdigest()[:8]
-        module_name = f"_speckit_custom_step_pkg_step_{key_hash}"
+        module_name = f"_specdat_custom_step_pkg_step_{key_hash}"
         assert module_name in sys.modules
         assert sys.modules[module_name].PkgStep.helper == "hello"
 
@@ -9482,7 +9482,7 @@ class PkgStep(StepBase):
             import re
             safe_key = re.sub(r"[^A-Za-z0-9_]", "_", type_key)
             key_hash = hashlib.sha256(type_key.encode()).hexdigest()[:8]
-            return f"_speckit_custom_step_{safe_key}_{key_hash}"
+            return f"_specdat_custom_step_{safe_key}_{key_hash}"
 
         name_a = make_module_name("a-b")
         name_b = make_module_name("a_b")
@@ -9492,7 +9492,7 @@ class PkgStep(StepBase):
 # ===== CLI Step Remove Tests =====
 
 class TestWorkflowStepRemoveCLI:
-    """Test the 'specify workflow step remove' CLI command edge cases."""
+    """Test the 'specdat workflow step remove' CLI command edge cases."""
 
     def test_remove_orphaned_directory(self, project_dir, monkeypatch):
         """step remove works when directory exists but registry entry is missing.
@@ -10065,7 +10065,7 @@ workflow:
 
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """,
             encoding="utf-8",
         )
@@ -10194,7 +10194,7 @@ workflow:
   version: "1.0.0"
 steps:
   - id: step-one
-    command: speckit.specify
+    command: specdat.specify
 """.strip()
             + "\n",
             encoding="utf-8",
@@ -10637,7 +10637,7 @@ class TestWorkflowStepAddCLI:
         assert "exceeding the 3-file limit" in result.output
         steps_dir = project_dir / ".specify" / "workflows" / "steps"
         assert not (steps_dir / "my-step").exists()
-        assert list(steps_dir.glob("speckit_step_tmp_*")) == []
+        assert list(steps_dir.glob("specdat_step_tmp_*")) == []
 
     def test_add_rejects_package_over_cumulative_size_and_cleans_staging(
         self, project_dir, monkeypatch
@@ -10712,7 +10712,7 @@ class TestWorkflowStepAddCLI:
         assert "40-byte total size limit" in result.output
         steps_dir = project_dir / ".specify" / "workflows" / "steps"
         assert not (steps_dir / "my-step").exists()
-        assert list(steps_dir.glob("speckit_step_tmp_*")) == []
+        assert list(steps_dir.glob("specdat_step_tmp_*")) == []
 
     def test_add_rejects_non_string_extra_files_key(self, project_dir, monkeypatch):
         from typer.testing import CliRunner
@@ -13273,8 +13273,8 @@ steps:
         assert "up to date!" not in result.output
 
     def test_update_skip_message_accurate_for_bundled_source(self, project_dir, monkeypatch):
-        """A workflow registered with source "bundled" (e.g. the speckit
-        workflow installed by `specify init`) was never installed from a
+        """A workflow registered with source "bundled" (e.g. the specdat
+        workflow installed by `specdat init`) was never installed from a
         local path or URL; the skip message must not claim otherwise."""
         from typer.testing import CliRunner
         from specify_cli import app
@@ -13283,8 +13283,8 @@ steps:
         monkeypatch.chdir(project_dir)
         registry = WorkflowRegistry(project_dir)
         registry.add(
-            "speckit",
-            {"name": "Speckit", "version": "1.0.0", "source": "bundled"},
+            "specdat",
+            {"name": "SpecDat", "version": "1.0.0", "source": "bundled"},
         )
         runner = CliRunner()
         result = runner.invoke(app, ["workflow", "update"])

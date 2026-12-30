@@ -5,7 +5,7 @@ and ``REGISTRAR_DIR``, then inherits all verification logic from
 ``SkillsIntegrationTests``.
 
 Mirrors ``MarkdownIntegrationTests`` / ``TomlIntegrationTests`` closely,
-adapted for the ``speckit-<name>/SKILL.md`` skills layout.
+adapted for the ``specdat-<name>/SKILL.md`` skills layout.
 """
 
 import os
@@ -70,7 +70,7 @@ class SkillsIntegrationTests:
         for f in skill_files:
             assert f.exists()
             assert f.name == "SKILL.md"
-            assert f.parent.name.startswith("speckit-")
+            assert f.parent.name.startswith("specdat-")
 
     def test_setup_writes_to_correct_directory(self, tmp_path):
         i = get_integration(self.KEY)
@@ -81,13 +81,13 @@ class SkillsIntegrationTests:
         skill_files = [f for f in created if "scripts" not in f.parts]
         assert len(skill_files) > 0, "No skill files were created"
         for f in skill_files:
-            # Each SKILL.md is in speckit-<name>/ under the skills directory
+            # Each SKILL.md is in specdat-<name>/ under the skills directory
             assert f.resolve().parent.parent == expected_dir.resolve(), (
                 f"{f} is not under {expected_dir}"
             )
 
     def test_skill_directory_structure(self, tmp_path):
-        """Each command produces speckit-<name>/SKILL.md."""
+        """Each command produces specdat-<name>/SKILL.md."""
         i = get_integration(self.KEY)
         m = IntegrationManifest(self.KEY, tmp_path)
         created = i.setup(tmp_path, m)
@@ -101,9 +101,9 @@ class SkillsIntegrationTests:
         # Derive command names from the skill directory names
         actual_commands = set()
         for f in skill_files:
-            skill_dir_name = f.parent.name  # e.g. "speckit-plan"
-            assert skill_dir_name.startswith("speckit-")
-            actual_commands.add(skill_dir_name.removeprefix("speckit-"))
+            skill_dir_name = f.parent.name  # e.g. "specdat-plan"
+            assert skill_dir_name.startswith("specdat-")
+            actual_commands.add(skill_dir_name.removeprefix("specdat-"))
 
         assert actual_commands == expected_commands
 
@@ -123,7 +123,7 @@ class SkillsIntegrationTests:
             assert "description" in fm, f"{f} frontmatter missing 'description'"
             assert "compatibility" in fm, f"{f} frontmatter missing 'compatibility'"
             assert "metadata" in fm, f"{f} frontmatter missing 'metadata'"
-            assert fm["metadata"]["author"] == "github-spec-kit"
+            assert fm["metadata"]["author"] == "specdat"
             assert "source" in fm["metadata"]
 
     def test_skill_uses_template_descriptions(self, tmp_path):
@@ -238,7 +238,7 @@ class SkillsIntegrationTests:
             assert "{SCRIPT}" not in content, f"{f.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{f.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{f.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECDAT_COMMAND_*__"
 
     def test_command_refs_use_hyphen_separator(self, tmp_path):
         """Skills agents must resolve command refs with hyphen separator."""
@@ -249,10 +249,10 @@ class SkillsIntegrationTests:
         assert len(skill_files) > 0
         for f in skill_files:
             content = f.read_text(encoding="utf-8")
-            # Skills agents must use /speckit-<name>, not /speckit.<name>
-            assert "/speckit." not in content, (
-                f"{f.name} contains dot-notation /speckit. reference; "
-                f"skills agents must use /speckit-<name>"
+            # Skills agents must use /specdat-<name>, not /specdat.<name>
+            assert "/specdat." not in content, (
+                f"{f.name} contains dot-notation /specdat. reference; "
+                f"skills agents must use /specdat-<name>"
             )
 
     def test_hook_sections_explain_dotted_command_conversion(self, tmp_path):
@@ -267,7 +267,7 @@ class SkillsIntegrationTests:
         i = get_integration(self.KEY)
         m = IntegrationManifest(self.KEY, tmp_path)
         i.setup(tmp_path, m)
-        specify_skill = i.skills_dest(tmp_path) / "speckit-specify" / "SKILL.md"
+        specify_skill = i.skills_dest(tmp_path) / "specdat-specify" / "SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         assert content.count("replace dots") == content.count(
@@ -282,7 +282,7 @@ class SkillsIntegrationTests:
             "---\n\n"
             "- When constructing command invocations from hook command names, "
             "replace dots (`.`) with hyphens (`-`). "
-            "For example, `speckit.git.commit` → `/speckit-git-commit`.\n"
+            "For example, `specdat.git.commit` → `/specdat-git-commit`.\n"
             "- For each executable hook, output the following first block:\n"
             "\n"
             "- For each executable hook, output the following second block:\n"
@@ -314,7 +314,7 @@ class SkillsIntegrationTests:
         i = get_integration(self.KEY)
         m = IntegrationManifest(self.KEY, tmp_path)
         i.setup(tmp_path, m)
-        plan_file = i.skills_dest(tmp_path) / "speckit-plan" / "SKILL.md"
+        plan_file = i.skills_dest(tmp_path) / "specdat-plan" / "SKILL.md"
         assert plan_file.exists(), f"Plan skill {plan_file} not created"
         content = plan_file.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content, (
@@ -353,7 +353,7 @@ class SkillsIntegrationTests:
         assert modified_file in skipped
 
     def test_pre_existing_skills_not_removed(self, tmp_path):
-        """Pre-existing non-speckit skills should be left untouched."""
+        """Pre-existing non-specdat skills should be left untouched."""
         i = get_integration(self.KEY)
         skills_dir = i.skills_dest(tmp_path)
         foreign_dir = skills_dir / "other-tool"
@@ -376,7 +376,7 @@ class SkillsIntegrationTests:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text, (
+                assert "<!-- SPECDAT START -->" not in text, (
                     f"Setup wrote a managed context section into {path} for {self.KEY}"
                 )
 
@@ -481,13 +481,13 @@ class SkillsIntegrationTests:
         files = []
         # Skill files (core commands)
         for cmd in self._SKILL_COMMANDS:
-            files.append(f"{skills_prefix}/speckit-{cmd}/SKILL.md")
+            files.append(f"{skills_prefix}/specdat-{cmd}/SKILL.md")
         # Integration metadata
         files += [
             ".specify/init-options.json",
             ".specify/integration.json",
             f".specify/integrations/{self.KEY}.manifest.json",
-            ".specify/integrations/speckit.manifest.json",
+            ".specify/integrations/specdat.manifest.json",
             ".specify/.gitignore",
             ".specify/memory/.constitution-template.json",
             ".specify/memory/constitution.md",
@@ -521,13 +521,13 @@ class SkillsIntegrationTests:
         ]
         # Bundled workflow
         files += [
-            ".specify/workflows/speckit/workflow.yml",
+            ".specify/workflows/specdat/workflow.yml",
             ".specify/workflows/workflow-registry.json",
         ]
         return sorted(files)
 
     def test_complete_file_inventory_sh(self, tmp_path):
-        """Every file produced by specify init --integration <key> --script sh."""
+        """Every file produced by specdat init --integration <key> --script sh."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -554,7 +554,7 @@ class SkillsIntegrationTests:
         )
 
     def test_complete_file_inventory_ps(self, tmp_path):
-        """Every file produced by specify init --integration <key> --script ps."""
+        """Every file produced by specdat init --integration <key> --script ps."""
         from typer.testing import CliRunner
         from specify_cli import app
 

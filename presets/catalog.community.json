@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-08-20T00:00:00Z",
-  "catalog_url": "https://raw.githubusercontent.com/github/spec-kit/main/presets/catalog.community.json",
+  "catalog_url": "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/presets/catalog.community.json",
   "presets": {
     "a11y-governance": {
       "name": "A11Y Governance",
@@ -15,7 +15,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-a11y-governance/blob/v0.4.3/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 11,
@@ -35,7 +35,7 @@
       "name": "Agent Parity Governance",
       "id": "agent-parity-governance",
       "version": "0.4.2",
-      "description": "Adds shared-guidance parity, fleet-completion evidence, secret-free runner metadata, audit-ready Spec Kit evidence, and agent-neutral model routing across declared AI-agent surfaces.",
+      "description": "Adds shared-guidance parity, fleet-completion evidence, secret-free runner metadata, audit-ready SpecDat evidence, and agent-neutral model routing across declared AI-agent surfaces.",
       "author": "Thorsten Hindermann",
       "repository": "https://github.com/hindermath/spec-kit-preset-agent-parity-governance",
       "download_url": "https://github.com/hindermath/spec-kit-preset-agent-parity-governance/archive/refs/tags/v0.4.2.zip",
@@ -43,7 +43,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-agent-parity-governance/blob/v0.4.2/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 7,
@@ -73,7 +73,7 @@
       "documentation": "https://github.com/mnriem/spec-kit-presets/blob/main/aide-in-place/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "extensions": [
           "aide"
         ]
@@ -101,7 +101,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-architecture-governance/blob/v0.5.2/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 14,
@@ -129,7 +129,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-autonomous-run-governance/blob/v0.4.1/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 15,
@@ -150,7 +150,7 @@
       "name": "Canon Core",
       "id": "canon-core",
       "version": "0.1.0",
-      "description": "Adapts original Spec Kit workflow to work together with Canon extension.",
+      "description": "Adapts original SpecDat workflow to work together with Canon extension.",
       "author": "Maxim Stupakov",
       "download_url": "https://github.com/maximiliamus/spec-kit-canon/releases/download/v0.1.0/spec-kit-canon-core-v0.1.0.zip",
       "repository": "https://github.com/maximiliamus/spec-kit-canon",
@@ -158,7 +158,7 @@
       "documentation": "https://github.com/maximiliamus/spec-kit-canon/blob/master/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.4.3"
+        "specdat_version": ">=0.4.3"
       },
       "provides": {
         "templates": 2,
@@ -174,7 +174,7 @@
       "name": "Claude AskUserQuestion",
       "id": "claude-ask-questions",
       "version": "1.0.0",
-      "description": "Upgrades /speckit.clarify and /speckit.checklist on Claude Code from Markdown-table prompts to the native AskUserQuestion picker, with a recommended option and reasoning on every question.",
+      "description": "Upgrades /specdat.clarify and /specdat.checklist on Claude Code from Markdown-table prompts to the native AskUserQuestion picker, with a recommended option and reasoning on every question.",
       "author": "0xrafasec",
       "repository": "https://github.com/0xrafasec/spec-kit-preset-claude-ask-questions",
       "download_url": "https://github.com/0xrafasec/spec-kit-preset-claude-ask-questions/archive/refs/tags/v1.0.0.zip",
@@ -182,7 +182,7 @@
       "documentation": "https://github.com/0xrafasec/spec-kit-preset-claude-ask-questions/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "templates": 0,
@@ -201,7 +201,7 @@
       "name": "Closed Vocabulary Check",
       "id": "closed-vocabulary",
       "version": "1.0.1",
-      "description": "Adds a pass to /speckit.analyze that flags closed sets of values enumerated more than once with different members, and reports its own coverage.",
+      "description": "Adds a pass to /specdat.analyze that flags closed sets of values enumerated more than once with different members, and reports its own coverage.",
       "author": "Diego Gabriel Impieri",
       "repository": "https://github.com/yunusdim/spec-kit-preset-closed-vocabulary",
       "download_url": "https://github.com/yunusdim/spec-kit-preset-closed-vocabulary/archive/refs/tags/v1.0.1.zip",
@@ -209,7 +209,7 @@
       "documentation": "https://github.com/yunusdim/spec-kit-preset-closed-vocabulary/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 0,
@@ -228,7 +228,7 @@
       "name": "Command Density",
       "id": "command-density",
       "version": "1.0.0",
-      "description": "Compacts the nine core Spec Kit command prompts while preserving scripts, handoffs, placeholders, hook output blocks, and rule structure.",
+      "description": "Compacts the nine core SpecDat command prompts while preserving scripts, handoffs, placeholders, hook output blocks, and rule structure.",
       "author": "Maksim Kudriavtsev",
       "repository": "https://github.com/Xopoko/spec-kit-preset-command-density",
       "download_url": "https://github.com/Xopoko/spec-kit-preset-command-density/archive/refs/tags/v1.0.0.zip",
@@ -236,7 +236,7 @@
       "documentation": "https://github.com/Xopoko/spec-kit-preset-command-density/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.10.3"
+        "specdat_version": ">=0.10.3"
       },
       "provides": {
         "templates": 0,
@@ -264,7 +264,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-cross-platform-governance/blob/v0.2.2/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 9,
@@ -292,7 +292,7 @@
       "documentation": "https://github.com/Quratulain-bilal/spec-kit-preset-explicit-task-dependencies/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "templates": 1,
@@ -317,7 +317,7 @@
       "documentation": "https://github.com/adaumann/speckit-preset-fiction-book-writing/blob/main/fiction-book-writing/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.5.0"
+        "specdat_version": ">=0.5.0"
       },
       "provides": {
         "templates": 26,
@@ -354,7 +354,7 @@
       "documentation": "https://github.com/adaumann/speckit-preset-game-narrative-writing/blob/main/game-narrative-writing/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.5.0"
+        "specdat_version": ">=0.5.0"
       },
       "provides": {
         "templates": 37,
@@ -383,7 +383,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-intake-authoring-governance/blob/v0.3.1/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 13,
@@ -404,7 +404,7 @@
       "name": "Intake Review Governance",
       "id": "intake-review-governance",
       "version": "0.2.1",
-      "description": "Reviews single, series, campaign, and language-aware requirements collections before Spec Kit execution.",
+      "description": "Reviews single, series, campaign, and language-aware requirements collections before SpecDat execution.",
       "author": "Thorsten Hindermann",
       "repository": "https://github.com/hindermath/spec-kit-preset-intake-review-governance",
       "download_url": "https://github.com/hindermath/spec-kit-preset-intake-review-governance/archive/refs/tags/v0.2.1.zip",
@@ -412,7 +412,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-intake-review-governance/blob/v0.2.1/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 9,
@@ -441,7 +441,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-intake-sequencing-governance/blob/v0.2.3/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 12,
@@ -471,9 +471,9 @@
       "documentation": "https://github.com/Yash-Chindam/spec-kit-inventory-alignment/blob/main/inventory-alignment/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.9.0",
+        "specdat_version": ">=0.9.0",
         "extensions": [
-          "speckit-inventory"
+          "specdat-inventory"
         ]
       },
       "provides": {
@@ -502,7 +502,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-isaqb-architecture-governance/blob/v0.2.2/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 14,
@@ -522,7 +522,7 @@
       "name": "Jira Issue Tracking",
       "id": "jira",
       "version": "1.0.0",
-      "description": "Overrides speckit.taskstoissues to create Jira epics, stories, and tasks instead of GitHub Issues via Atlassian MCP tools.",
+      "description": "Overrides specdat.taskstoissues to create Jira epics, stories, and tasks instead of GitHub Issues via Atlassian MCP tools.",
       "author": "luno",
       "repository": "https://github.com/luno/spec-kit-preset-jira",
       "download_url": "https://github.com/luno/spec-kit-preset-jira/archive/refs/tags/v1.0.0.zip",
@@ -530,7 +530,7 @@
       "documentation": "https://github.com/luno/spec-kit-preset-jira/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "templates": 0,
@@ -557,7 +557,7 @@
       "documentation": "https://github.com/AI-MDE/spec-kit-preset-mde/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "extensions": [
           "mde"
         ]
@@ -580,7 +580,7 @@
       "name": "Model Routing Governance",
       "id": "model-routing-governance",
       "version": "0.1.4",
-      "description": "Maps provider-neutral Spec Kit roles to validated harness-local runner profiles without storing model availability, credentials, or machine-specific selections in Git.",
+      "description": "Maps provider-neutral SpecDat roles to validated harness-local runner profiles without storing model availability, credentials, or machine-specific selections in Git.",
       "author": "Thorsten Hindermann",
       "repository": "https://github.com/hindermath/spec-kit-preset-model-routing-governance",
       "download_url": "https://github.com/hindermath/spec-kit-preset-model-routing-governance/archive/refs/tags/v0.1.4.zip",
@@ -588,7 +588,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-model-routing-governance/blob/v0.1.4/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 4,
@@ -617,7 +617,7 @@
       "documentation": "https://github.com/sakitA/spec-kit-preset-multi-repo-branching/blob/master/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "templates": 0,
@@ -644,7 +644,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-parallel-autonomous-run-governance/blob/v0.2.4/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.3"
+        "specdat_version": ">=0.8.3"
       },
       "provides": {
         "templates": 9,
@@ -665,7 +665,7 @@
       "name": "Pirate Speak (Full)",
       "id": "pirate",
       "version": "1.0.0",
-      "description": "Arrr! Transforms all Spec Kit output into pirate speak. Specs, plans, and tasks be written fer scallywags.",
+      "description": "Arrr! Transforms all SpecDat output into pirate speak. Specs, plans, and tasks be written fer scallywags.",
       "author": "mnriem",
       "repository": "https://github.com/mnriem/spec-kit-presets",
       "download_url": "https://github.com/mnriem/spec-kit-presets/releases/download/pirate-v1.0.0/pirate.zip",
@@ -673,7 +673,7 @@
       "documentation": "https://github.com/mnriem/spec-kit-presets/blob/main/pirate/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "templates": 6,
@@ -690,7 +690,7 @@
       "name": "Screenwriting",
       "id": "screenwriting",
       "version": "1.0.0",
-      "description": "Spec-Driven Development for screenwriting/scriptwriting/tutorials: feature films, television (pilot, episode, limited series), and stage plays. Adapts the Spec Kit workflow to screenplay craft \u2014 slug lines, action lines, act breaks, beat sheets, and industry-standard pitch documents replace prose fiction conventions. Supports three-act, Save the Cat, TV pilot, network episode, cable/streaming episode, and stage-play structural frameworks.",
+      "description": "Spec-Driven Development for screenwriting/scriptwriting/tutorials: feature films, television (pilot, episode, limited series), and stage plays. Adapts the SpecDat workflow to screenplay craft \u2014 slug lines, action lines, act breaks, beat sheets, and industry-standard pitch documents replace prose fiction conventions. Supports three-act, Save the Cat, TV pilot, network episode, cable/streaming episode, and stage-play structural frameworks.",
       "author": "Andreas Daumann",
       "repository": "https://github.com/adaumann/speckit-preset-screenwriting",
       "download_url": "https://github.com/adaumann/speckit-preset-screenwriting/archive/refs/tags/v1.0.0.zip",
@@ -698,7 +698,7 @@
       "documentation": "https://github.com/adaumann/speckit-preset-screenwriting/blob/main/screenwriting/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.5.0"
+        "specdat_version": ">=0.5.0"
       },
       "provides": {
         "templates": 26,
@@ -736,7 +736,7 @@
       "documentation": "https://github.com/hindermath/spec-kit-preset-security-governance/blob/v0.6.2/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "templates": 15,
@@ -756,7 +756,7 @@
       "name": "SicarioSpec Core",
       "id": "sicario-core",
       "version": "0.5.1",
-      "description": "Baseline secure-by-default Spec Kit governance profile.",
+      "description": "Baseline secure-by-default SpecDat governance profile.",
       "author": "SicarioSpec Contributors",
       "repository": "https://github.com/dfirs1car1o/sicario-spec",
       "download_url": "https://github.com/dfirs1car1o/sicario-spec/releases/download/v0.5.1/sicario-core-0.5.1.zip",
@@ -764,7 +764,7 @@
       "documentation": "https://github.com/dfirs1car1o/sicario-spec/blob/main/presets/sicario-core/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.9.0"
+        "specdat_version": ">=0.9.0"
       },
       "provides": {
         "templates": 5,
@@ -791,7 +791,7 @@
       "documentation": "https://github.com/Azure-Samples/Spec2Cloud/blob/main/spec-kit/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "templates": 5,
@@ -810,7 +810,7 @@
       "name": "SpecAssay",
       "id": "specassay",
       "version": "0.3.4",
-      "description": "Appends durable-ID, Carries, and SpecAssay vocabulary onto Spec Kit spec, tasks, and constitution templates.",
+      "description": "Appends durable-ID, Carries, and SpecAssay vocabulary onto SpecDat spec, tasks, and constitution templates.",
       "author": "Rik Dryfoos",
       "repository": "https://github.com/rdryfoos/specassay",
       "download_url": "https://github.com/rdryfoos/specassay/releases/download/v0.3.4/specassay-preset-0.3.4.zip",
@@ -818,7 +818,7 @@
       "documentation": "https://github.com/rdryfoos/specassay/blob/main/presets/specassay/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.14.0"
+        "specdat_version": ">=0.14.0"
       },
       "provides": {
         "templates": 3,
@@ -845,7 +845,7 @@
       "documentation": "https://github.com/ka-zo/spec-kit-preset-test-first-governance/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.12.11"
+        "specdat_version": ">=0.12.11"
       },
       "provides": {
         "templates": 10,
@@ -873,7 +873,7 @@
       "documentation": "https://github.com/Quratulain-bilal/spec-kit-preset-toc-navigation/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "templates": 3,
@@ -897,7 +897,7 @@
       "documentation": "https://github.com/fdcastel/spec-kit-presets/blob/main/vscode-ask-questions/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "templates": 0,
@@ -922,7 +922,7 @@
       "documentation": "https://github.com/bigsmartben/spec-kit-workflow-preset/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.8.10.dev0"
+        "specdat_version": ">=0.8.10.dev0"
       },
       "provides": {
         "templates": 22,

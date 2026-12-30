@@ -24,8 +24,8 @@ preset:
 
 # Requirements for this preset
 requires:
-  # CUSTOMIZE: Minimum spec-kit version required
-  speckit_version: ">=0.1.0"
+  # CUSTOMIZE: Minimum SpecDat version required
+  specdat_version: ">=0.1.0"
 
 # Templates provided by this preset
 provides:
@@ -68,7 +68,7 @@ provides:
     #
     # Wrap a command with preamble/sign-off:
     # - type: "command"
-    #   name: "speckit.specify"
+    #   name: "specdat.specify"
     #   file: "commands/specify-wrapper.md"
     #   description: "Wrap specify command with compliance checks"
     #   strategy: "wrap"
@@ -94,17 +94,17 @@ provides:
 
     # Override a core command:
     - type: "command"
-      name: "speckit.specify"
-      file: "commands/speckit.specify.md"
+      name: "specdat.specify"
+      file: "commands/specdat.specify.md"
       description: "Custom specification command"
-      replaces: "speckit.specify"
+      replaces: "specdat.specify"
 
     # Override an extension command (e.g. from the "myext" extension):
     - type: "command"
-      name: "speckit.myext.myextcmd"
-      file: "commands/speckit.myext.myextcmd.md"
+      name: "specdat.myext.myextcmd"
+      file: "commands/specdat.myext.myextcmd.md"
       description: "Override myext's myextcmd command with custom workflow"
-      replaces: "speckit.myext.myextcmd"
+      replaces: "specdat.myext.myextcmd"
 
     # Script templates (reserved for future use)
     # - type: "script"

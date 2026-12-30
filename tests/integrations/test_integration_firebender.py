@@ -30,7 +30,7 @@ class TestFirebenderIntegration(MarkdownIntegrationTests):
         cmd_files = [f for f in created if "scripts" not in f.parts]
         for f in cmd_files:
             assert f.exists()
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.name.endswith(".mdc")
 
     def _expected_files(self, script_variant: str) -> list[str]:

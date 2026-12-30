@@ -523,7 +523,7 @@ class TestGetInvokeSeparatorTolerance:
     def _load_common():
         import importlib.util
 
-        spec = importlib.util.spec_from_file_location("_speckit_common_py", COMMON_PY)
+        spec = importlib.util.spec_from_file_location("_specdat_common_py", COMMON_PY)
         module = importlib.util.module_from_spec(spec)
         # Register before exec: the module defines @dataclass types, and
         # dataclasses resolves cls.__module__ through sys.modules.

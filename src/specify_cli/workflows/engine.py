@@ -28,6 +28,7 @@ from ..integration_state import (
     default_integration_key,
     try_read_integration_json,
 )
+from . import specdat
 from .base import RunStatus, StepContext, StepResult, StepStatus
 
 
@@ -71,7 +72,7 @@ class WorkflowDefinition:
             {} if raw_default_options is None else raw_default_options
         )
 
-        # Advisory pre-conditions (spec-kit version / integrations a workflow
+        # Advisory pre-conditions (SpecDat version / integrations a workflow
         # expects). Validated by ``validate_workflow`` (recognized keys only;
         # see ``_RECOGNIZED_REQUIRES_KEYS``) but NOT enforced at run time — they
         # are not a security boundary. In particular there is no
@@ -124,13 +125,13 @@ class WorkflowDefinition:
 _ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$")
 
 # Keys accepted under a workflow's ``requires`` block: the advisory
-# pre-conditions documented for workflows (``speckit_version`` and
+# pre-conditions documented for workflows (``specdat_version`` and
 # ``integrations``). This is the *workflow* schema only — the bundle manifest's
 # ``requires`` (see ``bundler/models/manifest.py``) is a separate schema that
 # also carries ``tools``/``mcp``; those are not workflow ``requires`` keys.
 # Any other key — notably ``permissions`` — is rejected by ``validate_workflow``
 # so it is never mistaken for an enforced runtime control.
-_RECOGNIZED_REQUIRES_KEYS = frozenset({"speckit_version", "integrations"})
+_RECOGNIZED_REQUIRES_KEYS = frozenset({"specdat_version", "integrations"})
 
 # Valid step types (matching STEP_REGISTRY keys)
 def _get_valid_step_types() -> set[str]:
@@ -314,7 +315,7 @@ def validate_workflow(definition: WorkflowDefinition) -> list[str]:
                     )
 
     # -- Requires ---------------------------------------------------------
-    # ``requires`` declares advisory pre-conditions (the spec-kit version and
+    # ``requires`` declares advisory pre-conditions (the SpecDat version and
     # integrations a workflow expects). Only a fixed set of keys is recognized;
     # reject anything else so authoring typos surface here instead of being
     # silently ignored at runtime. In particular ``requires.permissions`` is
@@ -785,7 +786,7 @@ class RunState:
 
         Validates ``run_id`` against ``_RUN_ID_PATTERN`` *before* building
         the lookup path. Without this guard, a caller passing a value like
-        ``../escape`` (e.g. via ``specify workflow resume`` CLI argument)
+        ``../escape`` (e.g. via ``specdat workflow resume`` CLI argument)
         would interpolate path-traversal segments into
         ``runs_dir`` below, letting ``state_path.exists()`` probe arbitrary
         paths and ``json.load`` read attacker-planted JSON from outside
@@ -959,7 +960,13 @@ class WorkflowEngine:
 
     def validate(self, definition: WorkflowDefinition) -> list[str]:
         """Validate a workflow definition."""
-        return validate_workflow(definition)
+        errors = validate_workflow(definition)
+        if not errors:
+            try:
+                specdat.check_flow(definition)
+            except ValueError as exc:
+                errors.append(str(exc))
+        return errors
 
     def execute(
         self,
@@ -978,7 +985,7 @@ class WorkflowEngine:
         inputs:
             User-provided input values.
         run_id:
-            Optional run ID (uses SPECKIT_WORKFLOW_RUN_ID when set, otherwise auto-generated).
+            Optional run ID (uses SPECDAT_WORKFLOW_RUN_ID when set, otherwise auto-generated).
         installed_workflow_id, installed_registry_root:
             When the run was started from an installed workflow (as opposed
             to a direct/non-installed YAML source), identifies it and its
@@ -990,6 +997,7 @@ class WorkflowEngine:
         -------
         The final ``RunState`` after execution completes (or pauses).
         """
+        specdat.check_flow(definition)
         dispatch_default_errors = _dispatch_default_errors(definition)
         if dispatch_default_errors:
             raise ValueError(" ".join(dispatch_default_errors))
@@ -998,7 +1006,7 @@ class WorkflowEngine:
 
         effective_run_id = run_id
         if effective_run_id is None:
-            env_run_id = os.environ.get("SPECKIT_WORKFLOW_RUN_ID", "").strip()
+            env_run_id = os.environ.get("SPECDAT_WORKFLOW_RUN_ID", "").strip()
             if env_run_id:
                 effective_run_id = env_run_id
 
@@ -1018,6 +1026,8 @@ class WorkflowEngine:
         # reload it even if the original source is no longer available
         # (e.g. a local YAML path that was moved or deleted).
         run_dir = self.project_root / ".specify" / "workflows" / "runs" / state.run_id
+        if definition.id == "specdat" and (run_dir / "workflow.yml").exists():
+            raise ValueError("Run already exists. Resume it or choose a new run ID.")
         run_dir.mkdir(parents=True, exist_ok=True)
         workflow_copy = run_dir / "workflow.yml"
         import yaml
@@ -1026,6 +1036,8 @@ class WorkflowEngine:
 
         # Resolve inputs
         resolved_inputs = self._resolve_inputs(definition, inputs or {})
+        if definition.id == "specdat" and resolved_inputs.get("scope") not in specdat.SCOPES:
+            raise ValueError("Invalid SpecDat scope")
         state.inputs = resolved_inputs
         workflow_dir = (
             str(definition.source_path.resolve().parent)
@@ -1095,12 +1107,18 @@ class WorkflowEngine:
         else:
             definition = self.load_workflow(state.workflow_id)
 
+        specdat.check_flow(definition)
         dispatch_default_errors = _dispatch_default_errors(definition)
         if dispatch_default_errors:
             raise ValueError(" ".join(dispatch_default_errors))
 
         # Merge any newly-supplied inputs over the persisted ones and
         # re-validate through the same typing path as the initial run.
+        if definition.id != state.workflow_id:
+            raise ValueError("Run workflow ID changed")
+        if definition.id == "specdat" and inputs:
+            if any(state.inputs.get(k) != v for k, v in inputs.items()):
+                raise ValueError("Start a new run to change approved inputs or scope.")
         if inputs:
             merged = {**state.inputs, **inputs}
             state.inputs = self._resolve_inputs(definition, merged)
@@ -1211,7 +1229,10 @@ class WorkflowEngine:
                 state.save()
                 return
 
-            result: StepResult = step_impl.execute(step_config, context)
+            if state.workflow_id == "specdat":
+                result = specdat.dispatch(step_impl, step_config, context, state)
+            else:
+                result = step_impl.execute(step_config, context)
 
             # Record step results — prefer resolved values from step output
             step_data = {
@@ -1239,6 +1260,10 @@ class WorkflowEngine:
                     "status": result.status.value,
                 }
             )
+
+            if state.workflow_id == "specdat" and result.status == StepStatus.COMPLETED:
+                state.current_step_index = step_offset + i + 1
+                state.save()
 
             # Handle gate pauses
             if result.status == StepStatus.PAUSED:

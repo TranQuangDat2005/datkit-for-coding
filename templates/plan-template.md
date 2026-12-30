@@ -23,7 +23,7 @@ liên quan trực tiếp đến tính năng này.
 Đầu ra duy nhất của bước lập kế hoạch là `plan.md`.
 KHÔNG tạo `research.md`, `data-model.md`, `contracts/`, `quickstart.md` hay `tasks.md`.
 Ghi các quyết định kỹ thuật và kết quả phân tích trực tiếp trong các mục phù hợp của PLAN.
-Việc chia nhỏ task được thực hiện bởi `__SPECKIT_COMMAND_TASKS__`
+Việc chia nhỏ task được thực hiện bởi `__SPECDAT_COMMAND_TASKS__`
 sau khi PLAN được phê duyệt.
 -->
 
@@ -192,8 +192,8 @@ HOẶC
 ```text
 <specs-directory>/[###-feature]/
 ├── spec.md              # Đặc tả đầu vào
-├── plan.md              # File hiện tại (__SPECKIT_COMMAND_PLAN__ output)
-└── tasks.md             # Tạo sau bởi __SPECKIT_COMMAND_TASKS__
+├── plan.md              # File hiện tại (__SPECDAT_COMMAND_PLAN__ output)
+└── tasks.md             # Tạo sau bởi __SPECDAT_COMMAND_TASKS__
 ```
 
 ### Source Code (affected paths only)

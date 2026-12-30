@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # update-agent-context.sh
 #
-# Refresh the managed Spec Kit section in the coding agent's context file(s)
+# Refresh the managed SpecDat section in the coding agent's context file(s)
 # (e.g. CLAUDE.md, .github/copilot-instructions.md, AGENTS.md).
 #
 # Reads `context_files` or `context_file`, plus `context_markers.{start,end}`, from the
@@ -11,15 +11,15 @@
 # Usage: update-agent-context.sh [plan_path]
 #
 # When `plan_path` is omitted, the script derives it from `.specify/feature.json`
-# (written by /speckit-specify). Falls back to the most recently modified
+# (written by /specdat-specify). Falls back to the most recently modified
 # `specs/**/plan.md` only when feature.json is absent or its plan does not exist yet.
 
 set -euo pipefail
 
 PROJECT_ROOT="$(pwd)"
 EXT_CONFIG="$PROJECT_ROOT/.specify/extensions/agent-context/agent-context-config.yml"
-DEFAULT_START="<!-- SPECKIT START -->"
-DEFAULT_END="<!-- SPECKIT END -->"
+DEFAULT_START="<!-- SPECDAT START -->"
+DEFAULT_END="<!-- SPECDAT END -->"
 
 if [[ ! -f "$EXT_CONFIG" ]]; then
   echo "agent-context: $EXT_CONFIG not found; nothing to do." >&2
@@ -29,7 +29,7 @@ fi
 # Locate a Python 3 interpreter with PyYAML available.
 _python=""
 _python_candidates=()
-[[ -n "${SPECKIT_PYTHON:-}" ]] && _python_candidates+=("$SPECKIT_PYTHON")
+[[ -n "${SPECDAT_PYTHON:-}" ]] && _python_candidates+=("$SPECDAT_PYTHON")
 _python_candidates+=("python3" "python")
 for _candidate in "${_python_candidates[@]}"; do
   if command -v "$_candidate" >/dev/null 2>&1 \
@@ -123,7 +123,7 @@ if not context_files:
     # Self-seed: the agent-context extension manages its own lifecycle, so when
     # its config declares no target, it derives one from the active integration
     # recorded in init-options.json, mapped through the bundled
-    # agent-context-defaults.json file. This is independent of the Specify CLI
+    # agent-context-defaults.json file. This is independent of the SpecDat CLI
     # by design; nothing here imports specify_cli.
     project_root = sys.argv[3] if len(sys.argv) > 3 else "."
     integration_key = ""
@@ -257,7 +257,7 @@ unset _cf_parts _seg
 
 PLAN_PATH="${1:-}"
 if [[ -z "$PLAN_PATH" ]]; then
-  # Prefer .specify/feature.json (written by /speckit-specify) over mtime heuristic.
+  # Prefer .specify/feature.json (written by /specdat-specify) over mtime heuristic.
   _feature_json="$PROJECT_ROOT/.specify/feature.json"
   if [[ -f "$_feature_json" ]]; then
     _feature_dir="$("$_python" - "$_feature_json" <<'PY'

@@ -29,7 +29,7 @@ _WINDOWS_RESERVED_MANIFEST_BASENAMES = {
     *(f"COM{i}" for i in range(1, 10)),
     *(f"LPT{i}" for i in range(1, 10)),
 }
-_SHARED_MANIFEST_KEY = "speckit"
+_SHARED_MANIFEST_KEY = "specdat"
 
 
 def _finding(
@@ -329,24 +329,24 @@ def _manifest_summary(
 
 def _manifest_owner(key: str) -> str:
     if key == _SHARED_MANIFEST_KEY:
-        return "shared Spec Kit infrastructure"
+        return "shared SpecDat infrastructure"
     return f"integration '{key}'"
 
 
 def _manifest_suggestion(key: str, default_key: str | None) -> str:
     if key == _SHARED_MANIFEST_KEY:
         if default_key and default_key in INTEGRATION_REGISTRY:
-            return f"Run `specify integration upgrade {default_key}` to regenerate shared managed files."
+            return f"Run `specdat integration upgrade {default_key}` to regenerate shared managed files."
         return (
-            "Run `specify init --here --force --integration <key>` to regenerate "
+            "Run `specdat init --here --force --integration <key>` to regenerate "
             "shared managed files."
         )
     if key not in INTEGRATION_REGISTRY:
         return (
-            "Upgrade Spec Kit, reinstall with a supported CLI version, "
+            "Upgrade SpecDat, reinstall with a supported CLI version, "
             f"or remove the stale integration entry from {INTEGRATION_JSON}."
         )
-    return f"Run `specify integration upgrade {key}` or reinstall the integration."
+    return f"Run `specdat integration upgrade {key}` or reinstall the integration."
 
 
 def build_integration_status_report(project_root: Path) -> dict[str, Any]:
@@ -376,7 +376,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                 "integration-state-missing",
                 f"{INTEGRATION_JSON} is missing.",
                 path=INTEGRATION_JSON,
-                suggestion="Run `specify integration install <key>` to install an integration.",
+                suggestion="Run `specdat integration install <key>` to install an integration.",
             )
         )
         return _build_report(None, [], findings, {}, None)
@@ -417,7 +417,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                 "warning",
                 "no-installed-integrations",
                 "No installed integrations are recorded.",
-                suggestion="Run `specify integration install <key>` to install one.",
+                suggestion="Run `specdat integration install <key>` to install one.",
             )
         )
 
@@ -428,7 +428,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                 "error",
                 "default-integration-missing",
                 "No default integration is recorded.",
-                suggestion="Run `specify integration use <key>` after choosing an installed integration.",
+                suggestion="Run `specdat integration use <key>` after choosing an installed integration.",
             )
         )
 
@@ -442,7 +442,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                     "in installed_integrations."
                 ),
                 integration=raw_default_not_installed,
-                suggestion="Run `specify integration use <key>` for an installed integration, or reinstall the default integration.",
+                suggestion="Run `specdat integration use <key>` for an installed integration, or reinstall the default integration.",
             )
         )
 
@@ -458,7 +458,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                     f"Integration '{key}' is installed but is not known to this CLI.",
                     integration=key,
                     suggestion=(
-                        "Upgrade Spec Kit, reinstall with a supported CLI version, "
+                        "Upgrade SpecDat, reinstall with a supported CLI version, "
                         f"or remove the stale integration entry from {INTEGRATION_JSON}."
                     ),
                 )
@@ -481,8 +481,8 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                     + ", ".join(sorted(unsafe))
                 ),
                 suggestion=(
-                    "Use `specify integration use <key>` to change defaults, "
-                    "or `specify integration switch <key>` only when replacing integrations."
+                    "Use `specdat integration use <key>` to change defaults, "
+                    "or `specdat integration switch <key>` only when replacing integrations."
                 ),
             )
         )
@@ -597,7 +597,7 @@ def build_integration_status_report(project_root: Path) -> dict[str, Any]:
                     "managed-files-modified",
                     f"{len(modified)} managed file(s) were modified for {owner}.",
                     integration=key,
-                    suggestion="Review the changes before running `specify integration upgrade --force`.",
+                    suggestion="Review the changes before running `specdat integration upgrade --force`.",
                 )
             )
 

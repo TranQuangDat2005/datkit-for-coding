@@ -45,10 +45,10 @@ class AlquimiaAIIntegration(SkillsIntegration):
         self, template_name: str, frontmatter: dict[str, Any], body: str
     ) -> str:
         """Render a processed command template as an Alquimia skill."""
-        skill_name = f"speckit-{template_name.replace('.', '-')}"
+        skill_name = f"specdat-{template_name.replace('.', '-')}"
         description = frontmatter.get(
             "description",
-            f"Spec-kit workflow command: {template_name}",
+            f"SpecDat workflow command: {template_name}",
         )
         skill_frontmatter = self._build_skill_fm(
             skill_name, description, f"templates/commands/{template_name}.md"
@@ -182,7 +182,7 @@ class AlquimiaAIIntegration(SkillsIntegration):
         for line in updated.splitlines():
             if line.startswith("name:"):
                 name = line.removeprefix("name:").strip().strip("\"'")
-                hint = ARGUMENT_HINTS.get(name.removeprefix("speckit-"))
+                hint = ARGUMENT_HINTS.get(name.removeprefix("specdat-"))
                 if hint:
                     updated = self.inject_argument_hint(updated, hint)
                 break

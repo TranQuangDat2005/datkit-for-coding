@@ -6,43 +6,43 @@ preset:
   version: "1.0.0"
   description: "Minimal core workflow commands - just the prompt, just the artifact"
   author: "github"
-  repository: "https://github.com/github/spec-kit"
+  repository: "https://github.com/TranQuangDat2005/datkit-for-coding"
   license: "MIT"
 
 requires:
-  speckit_version: ">=0.6.0"
+  specdat_version: ">=0.6.0"
 
 provides:
   templates:
     - type: "command"
-      name: "speckit.specify"
-      file: "commands/speckit.specify.md"
+      name: "specdat.specify"
+      file: "commands/specdat.specify.md"
       description: "Lean specify - create spec.md from a feature description"
-      replaces: "speckit.specify"
+      replaces: "specdat.specify"
 
     - type: "command"
-      name: "speckit.plan"
-      file: "commands/speckit.plan.md"
+      name: "specdat.plan"
+      file: "commands/specdat.plan.md"
       description: "Lean plan - create plan.md from the spec"
-      replaces: "speckit.plan"
+      replaces: "specdat.plan"
 
     - type: "command"
-      name: "speckit.tasks"
-      file: "commands/speckit.tasks.md"
+      name: "specdat.tasks"
+      file: "commands/specdat.tasks.md"
       description: "Lean tasks - create tasks.md from plan and spec"
-      replaces: "speckit.tasks"
+      replaces: "specdat.tasks"
 
     - type: "command"
-      name: "speckit.implement"
-      file: "commands/speckit.implement.md"
+      name: "specdat.implement"
+      file: "commands/specdat.implement.md"
       description: "Lean implement - execute tasks from tasks.md"
-      replaces: "speckit.implement"
+      replaces: "specdat.implement"
 
     - type: "command"
-      name: "speckit.constitution"
-      file: "commands/speckit.constitution.md"
+      name: "specdat.constitution"
+      file: "commands/specdat.constitution.md"
       description: "Lean constitution - create or update project constitution"
-      replaces: "speckit.constitution"
+      replaces: "specdat.constitution"
 
 tags:
   - "lean"

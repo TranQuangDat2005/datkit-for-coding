@@ -1,6 +1,6 @@
 """Install-time initialization and integration precedence (T049, T050).
 
-``specify bundle install`` into an uninitialized directory must scaffold a Spec
+``specdat bundle install`` into an uninitialized directory must scaffold a Spec
 Kit project first (FR-012), choosing the integration by precedence (FR-013):
 explicit ``--integration`` override → bundle-declared integration → default.
 The end-to-end test runs fully offline against bundled assets.
@@ -45,7 +45,7 @@ def test_precedence_default_when_unspecified():
 
 
 def test_precedence_default_honors_env_var(monkeypatch):
-    monkeypatch.setenv("SPECKIT_INTEGRATION_DEFAULT", "gemini")
+    monkeypatch.setenv("SPECDAT_INTEGRATION_DEFAULT", "gemini")
     # With no override and no bundle-declared integration, the env-var default
     # applies instead of the hardcoded "copilot".
     assert _resolve_init_integration(None, None) == "gemini"
@@ -74,7 +74,7 @@ def _build_mini(tmp_path: Path) -> Path:
                     "author": "tests",
                     "license": "MIT",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {"extensions": [{"id": "agent-context", "version": "1.0.0"}]},
             }
         ),

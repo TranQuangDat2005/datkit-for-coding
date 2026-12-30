@@ -119,13 +119,13 @@ def valid_manifest_data():
             "license": "MIT",
         },
         "requires": {
-            "speckit_version": ">=0.1.0",
-            "commands": ["speckit.tasks"],
+            "specdat_version": ">=0.1.0",
+            "commands": ["specdat.tasks"],
         },
         "provides": {
             "commands": [
                 {
-                    "name": "speckit.test-ext.hello",
+                    "name": "specdat.test-ext.hello",
                     "file": "commands/hello.md",
                     "description": "Test command",
                 }
@@ -133,7 +133,7 @@ def valid_manifest_data():
         },
         "hooks": {
             "after_tasks": {
-                "command": "speckit.test-ext.hello",
+                "command": "specdat.test-ext.hello",
                 "optional": True,
                 "prompt": "Run test?",
             }
@@ -174,7 +174,7 @@ $ARGUMENTS
 
 @pytest.fixture
 def project_dir(temp_dir):
-    """Create a mock spec-kit project directory."""
+    """Create a mock SpecDat project directory."""
     proj_dir = temp_dir / "project"
     proj_dir.mkdir()
 
@@ -257,7 +257,7 @@ class TestExtensionManifest:
         assert manifest.version == "1.0.0"
         assert manifest.description == "A test extension"
         assert len(manifest.commands) == 1
-        assert manifest.commands[0]["name"] == "speckit.test-ext.hello"
+        assert manifest.commands[0]["name"] == "specdat.test-ext.hello"
 
     def test_core_command_names_match_bundled_templates(self):
         """Core command reservations should stay aligned with bundled templates."""
@@ -417,13 +417,13 @@ class TestExtensionManifest:
             1.0,            # unquoted YAML float -- the likeliest authoring slip
             5,              # unquoted int
             True,           # YAML `yes`/`true`
-            None,           # `speckit_version:` written but left empty
+            None,           # `specdat_version:` written but left empty
             [">=0.1.0"],    # iterable: slips past SpecifierSet() entirely
             {"min": "0.1"},  # iterable: same
         ],
     )
-    def test_non_string_speckit_version(self, temp_dir, valid_manifest_data, bad):
-        """A non-string requires.speckit_version must be a ValidationError.
+    def test_non_string_specdat_version(self, temp_dir, valid_manifest_data, bad):
+        """A non-string requires.specdat_version must be a ValidationError.
 
         It was presence-checked only, so it reached ``SpecifierSet(required)`` in
         check_compatibility(), which is guarded by ``except InvalidSpecifier``
@@ -434,29 +434,29 @@ class TestExtensionManifest:
         """
         import yaml
 
-        valid_manifest_data["requires"]["speckit_version"] = bad
+        valid_manifest_data["requires"]["specdat_version"] = bad
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
             yaml.dump(valid_manifest_data, f)
 
         with pytest.raises(
-            ValidationError, match="Invalid requires.speckit_version"
+            ValidationError, match="Invalid requires.specdat_version"
         ):
             ExtensionManifest(manifest_path)
 
-    def test_empty_speckit_version(self, temp_dir, valid_manifest_data):
-        """A blank requires.speckit_version must be rejected, not treated as any."""
+    def test_empty_specdat_version(self, temp_dir, valid_manifest_data):
+        """A blank requires.specdat_version must be rejected, not treated as any."""
         import yaml
 
-        valid_manifest_data["requires"]["speckit_version"] = "   "
+        valid_manifest_data["requires"]["specdat_version"] = "   "
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
             yaml.dump(valid_manifest_data, f)
 
         with pytest.raises(
-            ValidationError, match="Invalid requires.speckit_version"
+            ValidationError, match="Invalid requires.specdat_version"
         ):
             ExtensionManifest(manifest_path)
 
@@ -570,11 +570,11 @@ class TestExtensionManifest:
         with pytest.raises(ValidationError, match="leading or trailing whitespace"):
             ExtensionManifest(manifest_path)
 
-    def test_command_name_autocorrect_speckit_prefix(self, temp_dir, valid_manifest_data):
-        """Test that 'speckit.command' is auto-corrected to 'speckit.{ext_id}.command'."""
+    def test_command_name_autocorrect_specdat_prefix(self, temp_dir, valid_manifest_data):
+        """Test that 'specdat.command' is auto-corrected to 'specdat.{ext_id}.command'."""
         import yaml
 
-        valid_manifest_data["provides"]["commands"][0]["name"] = "speckit.hello"
+        valid_manifest_data["provides"]["commands"][0]["name"] = "specdat.hello"
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
@@ -582,13 +582,13 @@ class TestExtensionManifest:
 
         manifest = ExtensionManifest(manifest_path)
 
-        assert manifest.commands[0]["name"] == "speckit.test-ext.hello"
+        assert manifest.commands[0]["name"] == "specdat.test-ext.hello"
         assert len(manifest.warnings) == 1
-        assert "speckit.hello" in manifest.warnings[0]
-        assert "speckit.test-ext.hello" in manifest.warnings[0]
+        assert "specdat.hello" in manifest.warnings[0]
+        assert "specdat.test-ext.hello" in manifest.warnings[0]
 
     def test_command_name_autocorrect_matching_ext_id_prefix(self, temp_dir, valid_manifest_data):
-        """Test that '{ext_id}.command' is auto-corrected to 'speckit.{ext_id}.command'."""
+        """Test that '{ext_id}.command' is auto-corrected to 'specdat.{ext_id}.command'."""
         import yaml
 
         # Set ext_id to match the legacy namespace so correction is valid
@@ -601,10 +601,10 @@ class TestExtensionManifest:
 
         manifest = ExtensionManifest(manifest_path)
 
-        assert manifest.commands[0]["name"] == "speckit.docguard.guard"
+        assert manifest.commands[0]["name"] == "specdat.docguard.guard"
         assert len(manifest.warnings) == 1
         assert "docguard.guard" in manifest.warnings[0]
-        assert "speckit.docguard.guard" in manifest.warnings[0]
+        assert "specdat.docguard.guard" in manifest.warnings[0]
 
     def test_command_name_mismatched_namespace_not_corrected(self, temp_dir, valid_manifest_data):
         """Test that 'X.command' is NOT corrected when X doesn't match ext_id."""
@@ -621,10 +621,10 @@ class TestExtensionManifest:
             ExtensionManifest(manifest_path)
 
     def test_alias_free_form_accepted(self, temp_dir, valid_manifest_data):
-        """Aliases are free-form — a 'speckit.command' alias must be accepted unchanged."""
+        """Aliases are free-form — a 'specdat.command' alias must be accepted unchanged."""
         import yaml
 
-        valid_manifest_data["provides"]["commands"][0]["aliases"] = ["speckit.hello"]
+        valid_manifest_data["provides"]["commands"][0]["aliases"] = ["specdat.hello"]
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
@@ -632,7 +632,7 @@ class TestExtensionManifest:
 
         manifest = ExtensionManifest(manifest_path)
 
-        assert manifest.commands[0]["aliases"] == ["speckit.hello"]
+        assert manifest.commands[0]["aliases"] == ["specdat.hello"]
         assert manifest.warnings == []
 
     def test_valid_command_name_has_no_warnings(self, temp_dir, valid_manifest_data):
@@ -668,7 +668,7 @@ class TestExtensionManifest:
         valid_manifest_data["provides"]["commands"] = []
         valid_manifest_data["hooks"] = {
             "after_specify": {
-                "command": "speckit.test-ext.notify",
+                "command": "specdat.test-ext.notify",
                 "optional": True,
                 "prompt": "Run notification?",
             }
@@ -707,7 +707,7 @@ class TestExtensionManifest:
         REQUIRED_FIELDS only checks key presence, so `provides:` with no value
         passed it and then hit `None.get(...)`. That AttributeError escaped
         list_installed()'s ValidationError-only "Corrupted extension" fallback,
-        so one bad extension made `specify extension list` exit 1 instead of
+        so one bad extension made `specdat extension list` exit 1 instead of
         listing the others.
         """
         import yaml
@@ -735,7 +735,7 @@ class TestExtensionManifest:
         authoring slip: unquoted ``version: 1.0`` parses as a float and ``id: 2``
         as an int. TypeError is not a ValidationError, so it escaped
         list_installed()'s "Corrupted extension" fallback and made
-        `specify extension list` exit 1 with a raw traceback, hiding every
+        `specdat extension list` exit 1 with a raw traceback, hiding every
         healthy extension too. The sibling IntegrationDescriptor already
         type-checks the same four fields.
         """
@@ -790,10 +790,10 @@ extension:
   version: {version}
   description: desc
 requires:
-  speckit_version: ">=0.1.0"
+  specdat_version: ">=0.1.0"
 provides:
   commands:
-    - name: speckit.{ext_id}.hello
+    - name: specdat.{ext_id}.hello
       file: commands/hello.md
 """,
                 encoding="utf-8",
@@ -870,7 +870,7 @@ provides:
         """Non-mapping hook entries must raise ValidationError, not silently skip."""
         import yaml
 
-        valid_manifest_data["hooks"]["after_tasks"] = "speckit.test-ext.hello"
+        valid_manifest_data["hooks"]["after_tasks"] = "specdat.test-ext.hello"
 
         manifest_path = temp_dir / "extension.yml"
         with open(manifest_path, 'w') as f:
@@ -886,20 +886,20 @@ provides:
 
         assert "after_tasks" in manifest.hooks
         assert isinstance(manifest.hooks["after_tasks"], dict)
-        assert manifest.hooks["after_tasks"]["command"] == "speckit.test-ext.hello"
+        assert manifest.hooks["after_tasks"]["command"] == "specdat.test-ext.hello"
 
     def test_hook_list_of_mappings_accepted(self, temp_dir, valid_manifest_data):
         """A hook event may be configured as a list of mappings."""
         import yaml
 
         valid_manifest_data["provides"]["commands"].append({
-            "name": "speckit.test-ext.bye",
+            "name": "specdat.test-ext.bye",
             "file": "commands/bye.md",
             "description": "Second test command",
         })
         valid_manifest_data["hooks"]["after_tasks"] = [
-            {"command": "speckit.test-ext.hello", "description": "first"},
-            {"command": "speckit.test-ext.bye", "description": "second"},
+            {"command": "specdat.test-ext.hello", "description": "first"},
+            {"command": "specdat.test-ext.bye", "description": "second"},
         ]
 
         manifest_path = temp_dir / "extension.yml"
@@ -911,8 +911,8 @@ provides:
         entries = manifest.hooks["after_tasks"]
         assert isinstance(entries, list)
         assert [e["command"] for e in entries] == [
-            "speckit.test-ext.hello",
-            "speckit.test-ext.bye",
+            "specdat.test-ext.hello",
+            "specdat.test-ext.bye",
         ]
 
     def test_hook_list_with_non_mapping_entry_rejected(self, temp_dir, valid_manifest_data):
@@ -920,7 +920,7 @@ provides:
         import yaml
 
         valid_manifest_data["hooks"]["after_tasks"] = [
-            {"command": "speckit.test-ext.hello"},
+            {"command": "specdat.test-ext.hello"},
             "not-a-mapping",
         ]
 
@@ -940,7 +940,7 @@ provides:
         import yaml
 
         valid_manifest_data["provides"]["commands"].append({
-            "name": "speckit.test-ext.bye",
+            "name": "specdat.test-ext.bye",
             "file": "commands/bye.md",
             "description": "Second test command",
         })
@@ -956,8 +956,8 @@ provides:
         manifest = ExtensionManifest(manifest_path)
 
         assert [e["command"] for e in manifest.hooks["after_tasks"]] == [
-            "speckit.test-ext.hello",
-            "speckit.test-ext.bye",
+            "specdat.test-ext.hello",
+            "specdat.test-ext.bye",
         ]
         lifted = [w for w in manifest.warnings if "updated to canonical form" in w]
         assert len(lifted) == 2
@@ -983,7 +983,7 @@ provides:
         manifest_path = temp_dir / "extension.yml"
 
         valid_manifest_data["hooks"]["after_tasks"] = {
-            "command": "speckit.test-ext.hello",
+            "command": "specdat.test-ext.hello",
             "priority": "high",
         }
         with open(manifest_path, 'w', encoding="utf-8") as f:
@@ -1619,13 +1619,13 @@ class TestExtensionManager:
         from types import SimpleNamespace
 
         manager = ExtensionManager(project_dir)
-        manifest = SimpleNamespace(requires_speckit_version=bad)
+        manifest = SimpleNamespace(requires_specdat_version=bad)
 
         with pytest.raises(CompatibilityError, match="Invalid version specifier"):
             manager.check_compatibility(manifest, "0.15.2")
 
     def test_check_compatibility_allows_prerelease_builds(self, extension_dir, project_dir):
-        """Prerelease spec-kit builds should satisfy compatible version ranges."""
+        """Prerelease SpecDat builds should satisfy compatible version ranges."""
         manager = ExtensionManager(project_dir)
         manifest = ExtensionManifest(extension_dir / "extension.yml")
 
@@ -2946,11 +2946,11 @@ class TestExtensionManager:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.analyze.extra",
+                        "name": "specdat.analyze.extra",
                         "file": "commands/cmd.md",
                     }
                 ]
@@ -2965,7 +2965,7 @@ class TestExtensionManager:
             manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
     def test_install_accepts_free_form_alias(self, temp_dir, project_dir):
-        """Aliases are free-form — a short 'speckit.shortcut' alias must be preserved unchanged."""
+        """Aliases are free-form — a short 'specdat.shortcut' alias must be preserved unchanged."""
         import yaml
 
         ext_dir = temp_dir / "alias-shortcut"
@@ -2980,13 +2980,13 @@ class TestExtensionManager:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.alias-shortcut.cmd",
+                        "name": "specdat.alias-shortcut.cmd",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.shortcut"],
+                        "aliases": ["specdat.shortcut"],
                     }
                 ]
             },
@@ -2998,7 +2998,7 @@ class TestExtensionManager:
         manager = ExtensionManager(project_dir)
         manifest = manager.install_from_directory(ext_dir, "0.1.0", register_commands=False)
 
-        assert manifest.commands[0]["aliases"] == ["speckit.shortcut"]
+        assert manifest.commands[0]["aliases"] == ["specdat.shortcut"]
         assert manifest.warnings == []
 
     def test_install_rejects_namespace_squatting(self, temp_dir, project_dir):
@@ -3017,13 +3017,13 @@ class TestExtensionManager:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.other-ext.cmd",
+                        "name": "specdat.other-ext.cmd",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.squat-ext.ok"],
+                        "aliases": ["specdat.squat-ext.ok"],
                     }
                 ]
             },
@@ -3051,13 +3051,13 @@ class TestExtensionManager:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-one.sync",
+                        "name": "specdat.ext-one.sync",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.shared.sync"],
+                        "aliases": ["specdat.shared.sync"],
                     }
                 ]
             },
@@ -3079,11 +3079,11 @@ class TestExtensionManager:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.shared.sync",
+                        "name": "specdat.shared.sync",
                         "file": "commands/cmd.md",
                     }
                 ]
@@ -3298,7 +3298,7 @@ Real body starts here.
             "Execute the implementation plan by processing and executing all "
             "tasks defined in tasks.md"
         )
-        frontmatter = {"name": "speckit-implement", "description": long_description}
+        frontmatter = {"name": "specdat-implement", "description": long_description}
 
         registrar = CommandRegistrar()
         output = registrar.render_frontmatter(frontmatter)
@@ -3546,10 +3546,10 @@ Real body starts here.
         )
 
         assert len(registered) == 1
-        assert "speckit.test-ext.hello" in registered
+        assert "specdat.test-ext.hello" in registered
 
         # Check command file was created
-        cmd_file = claude_dir / "speckit-test-ext-hello" / "SKILL.md"
+        cmd_file = claude_dir / "specdat-test-ext-hello" / "SKILL.md"
         assert cmd_file.exists()
 
         content = cmd_file.read_text()
@@ -3573,14 +3573,14 @@ Real body starts here.
                 "description": "Test",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
             },
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-alias.cmd",
+                        "name": "specdat.ext-alias.cmd",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.ext-alias.shortcut"],
+                        "aliases": ["specdat.ext-alias.shortcut"],
                     }
                 ]
             },
@@ -3600,27 +3600,27 @@ Real body starts here.
         registered = registrar.register_commands_for_claude(manifest, ext_dir, project_dir)
 
         assert len(registered) == 2
-        assert "speckit.ext-alias.cmd" in registered
-        assert "speckit.ext-alias.shortcut" in registered
-        assert (claude_dir / "speckit-ext-alias-cmd" / "SKILL.md").exists()
-        assert (claude_dir / "speckit-ext-alias-shortcut" / "SKILL.md").exists()
+        assert "specdat.ext-alias.cmd" in registered
+        assert "specdat.ext-alias.shortcut" in registered
+        assert (claude_dir / "specdat-ext-alias-cmd" / "SKILL.md").exists()
+        assert (claude_dir / "specdat-ext-alias-shortcut" / "SKILL.md").exists()
 
     def test_unregister_commands_for_codex_skills_uses_mapped_names(self, project_dir):
         """Codex skill cleanup should use the same mapped names as registration."""
         skills_dir = project_dir / ".agents" / "skills"
-        (skills_dir / "speckit-specify").mkdir(parents=True)
-        (skills_dir / "speckit-specify" / "SKILL.md").write_text("body")
-        (skills_dir / "speckit-shortcut").mkdir(parents=True)
-        (skills_dir / "speckit-shortcut" / "SKILL.md").write_text("body")
+        (skills_dir / "specdat-specify").mkdir(parents=True)
+        (skills_dir / "specdat-specify" / "SKILL.md").write_text("body")
+        (skills_dir / "specdat-shortcut").mkdir(parents=True)
+        (skills_dir / "specdat-shortcut" / "SKILL.md").write_text("body")
 
         registrar = CommandRegistrar()
         registrar.unregister_commands(
-            {"codex": ["speckit.specify", "speckit.shortcut"]},
+            {"codex": ["specdat.specify", "specdat.shortcut"]},
             project_dir,
         )
 
-        assert not (skills_dir / "speckit-specify" / "SKILL.md").exists()
-        assert not (skills_dir / "speckit-shortcut" / "SKILL.md").exists()
+        assert not (skills_dir / "specdat-specify" / "SKILL.md").exists()
+        assert not (skills_dir / "specdat-shortcut" / "SKILL.md").exists()
 
     def test_unregister_commands_handles_legacy_dot_notated_files(self, project_dir):
         """Unregister should clean up both legacy dot-notated and new hyphenated files."""
@@ -3635,10 +3635,10 @@ Real body starts here.
         cline_dir.mkdir(parents=True, exist_ok=True)
 
         # 2. Create both legacy and new files
-        # Command name: speckit.git.commit
-        # Formatted name: speckit-git-commit
-        cmd_name = "speckit.git.commit"
-        formatted_name = "speckit-git-commit"
+        # Command name: specdat.git.commit
+        # Formatted name: specdat-git-commit
+        cmd_name = "specdat.git.commit"
+        formatted_name = "specdat-git-commit"
 
         legacy_file = cline_dir / f"{cmd_name}.md"
         formatted_file = cline_dir / f"{formatted_name}.md"
@@ -3680,11 +3680,11 @@ Real body starts here.
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, extension_dir, project_dir)
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         assert skill_file.exists()
 
         content = skill_file.read_text()
-        assert "name: speckit-test-ext-hello" in content
+        assert "name: specdat-test-ext-hello" in content
         assert "description: Test hello command" in content
         assert "compatibility:" in content
         assert "metadata:" in content
@@ -3699,7 +3699,7 @@ Real body starts here.
         skills_dir.mkdir(parents=True)
         command = extension_dir / "commands" / "hello.md"
         command.write_text(
-            "---\ndescription: Test hello command\n---\n\nRun __SPECKIT_COMMAND_PLAN__.",
+            "---\ndescription: Test hello command\n---\n\nRun __SPECDAT_COMMAND_PLAN__.",
             encoding="utf-8",
         )
 
@@ -3709,10 +3709,10 @@ Real body starts here.
             "codex", manifest, extension_dir, project_dir
         )
 
-        skill_file = skills_dir / "speckit-test-ext-hello" / "SKILL.md"
+        skill_file = skills_dir / "specdat-test-ext-hello" / "SKILL.md"
         content = skill_file.read_text(encoding="utf-8")
-        assert "$speckit-plan" in content
-        assert "/speckit-plan" not in content
+        assert "$specdat-plan" in content
+        assert "/specdat-plan" not in content
 
     def test_codex_skill_registration_resolves_script_placeholders(self, project_dir, temp_dir):
         """Codex SKILL.md overrides should resolve script placeholders."""
@@ -3730,11 +3730,11 @@ Real body starts here.
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-scripted.plan",
+                        "name": "specdat.ext-scripted.plan",
                         "file": "commands/plan.md",
                         "description": "Scripted command",
                     }
@@ -3768,7 +3768,7 @@ Agent __AGENT__
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        skill_file = skills_dir / "speckit-ext-scripted-plan" / "SKILL.md"
+        skill_file = skills_dir / "specdat-ext-scripted-plan" / "SKILL.md"
         assert skill_file.exists()
 
         content = skill_file.read_text()
@@ -3803,11 +3803,11 @@ Agent __AGENT__
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": f"speckit.ext-{agent_name}.run",
+                        "name": f"specdat.ext-{agent_name}.run",
                         "file": "commands/run.md",
                         "description": "Scripted command",
                     }
@@ -3840,7 +3840,7 @@ Agent __AGENT__
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent(agent_name, manifest, ext_dir, project_dir)
 
-        skill_dir_name = f"speckit-ext-{agent_name}-run"
+        skill_dir_name = f"specdat-ext-{agent_name}-run"
         skill_file = skills_dir / skill_dir_name / "SKILL.md"
         assert skill_file.exists(), f"SKILL.md not created for {agent_name}"
 
@@ -3866,13 +3866,13 @@ Agent __AGENT__
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-alias-skill.cmd",
+                        "name": "specdat.ext-alias-skill.cmd",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.ext-alias-skill.shortcut"],
+                        "aliases": ["specdat.ext-alias-skill.shortcut"],
                     }
                 ]
             },
@@ -3889,13 +3889,13 @@ Agent __AGENT__
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        primary = skills_dir / "speckit-ext-alias-skill-cmd" / "SKILL.md"
-        alias = skills_dir / "speckit-ext-alias-skill-shortcut" / "SKILL.md"
+        primary = skills_dir / "specdat-ext-alias-skill-cmd" / "SKILL.md"
+        alias = skills_dir / "specdat-ext-alias-skill-shortcut" / "SKILL.md"
 
         assert primary.exists()
         assert alias.exists()
-        assert "name: speckit-ext-alias-skill-cmd" in primary.read_text()
-        assert "name: speckit-ext-alias-skill-shortcut" in alias.read_text()
+        assert "name: specdat-ext-alias-skill-cmd" in primary.read_text()
+        assert "name: specdat-ext-alias-skill-shortcut" in alias.read_text()
 
     def test_codex_skill_registration_uses_fallback_script_variant_without_init_options(
         self, project_dir, temp_dir
@@ -3915,11 +3915,11 @@ Agent __AGENT__
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-script-fallback.plan",
+                        "name": "specdat.ext-script-fallback.plan",
                         "file": "commands/plan.md",
                     }
                 ]
@@ -3948,7 +3948,7 @@ Run {SCRIPT}
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        skill_file = skills_dir / "speckit-ext-script-fallback-plan" / "SKILL.md"
+        skill_file = skills_dir / "specdat-ext-script-fallback-plan" / "SKILL.md"
         assert skill_file.exists()
 
         content = skill_file.read_text()
@@ -3976,11 +3976,11 @@ Run {SCRIPT}
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-script-list-init.plan",
+                        "name": "specdat.ext-script-list-init.plan",
                         "file": "commands/plan.md",
                     }
                 ]
@@ -4011,7 +4011,7 @@ Run {SCRIPT}
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        content = (skills_dir / "speckit-ext-script-list-init-plan" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-ext-script-list-init-plan" / "SKILL.md").read_text()
         assert '.specify/scripts/bash/setup-plan.sh --json "$ARGUMENTS"' in content
 
     def test_codex_skill_registration_fallback_prefers_powershell_on_windows(
@@ -4036,11 +4036,11 @@ Run {SCRIPT}
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-script-windows-fallback.plan",
+                        "name": "specdat.ext-script-windows-fallback.plan",
                         "file": "commands/plan.md",
                     }
                 ]
@@ -4068,7 +4068,7 @@ Run {SCRIPT}
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        skill_file = skills_dir / "speckit-ext-script-windows-fallback-plan" / "SKILL.md"
+        skill_file = skills_dir / "specdat-ext-script-windows-fallback-plan" / "SKILL.md"
         assert skill_file.exists()
 
         content = skill_file.read_text()
@@ -4089,7 +4089,7 @@ Run {SCRIPT}
         (ext_dir / "specs" / "001-internal").mkdir(parents=True)
 
         command = {
-            "name": f"speckit.{ext_id}.run",
+            "name": f"specdat.{ext_id}.run",
             "file": "commands/run.md",
             "description": "Run",
         }
@@ -4103,7 +4103,7 @@ Run {SCRIPT}
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {"commands": [command]},
         }
         with open(ext_dir / "extension.yml", "w") as f:
@@ -4132,7 +4132,7 @@ Run {SCRIPT}
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        content = (skills_dir / "speckit-echelon-run" / "SKILL.md").read_text()
+        content = (skills_dir / "specdat-echelon-run" / "SKILL.md").read_text()
         assert ".specify/extensions/echelon/agents/control/commander.md" in content
         assert ".specify/extensions/echelon/knowledge-base/agent-scores.yaml" in content
         assert ".specify/extensions/echelon/templates/kill-report.md" in content
@@ -4148,7 +4148,7 @@ Run {SCRIPT}
     ):
         """Alias skills reuse the rewritten body."""
         ext_dir = self._make_subdir_extension(
-            temp_dir, ext_id="ext-alias-paths", aliases=["speckit.ext-alias-paths.go"]
+            temp_dir, ext_id="ext-alias-paths", aliases=["specdat.ext-alias-paths.go"]
         )
 
         skills_dir = project_dir / ".agents" / "skills"
@@ -4159,7 +4159,7 @@ Run {SCRIPT}
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
         alias_content = (
-            skills_dir / "speckit-ext-alias-paths-go" / "SKILL.md"
+            skills_dir / "specdat-ext-alias-paths-go" / "SKILL.md"
         ).read_text()
         assert (
             ".specify/extensions/ext-alias-paths/agents/control/commander.md"
@@ -4180,7 +4180,7 @@ Run {SCRIPT}
         registrar = CommandRegistrar()
         registrar.register_commands_for_agent("amp", manifest, ext_dir, project_dir)
 
-        content = (amp_dir / "speckit.ext-md-paths.run.md").read_text()
+        content = (amp_dir / "specdat.ext-md-paths.run.md").read_text()
         assert ".specify/extensions/ext-md-paths/agents/control/commander.md" in content
         assert "Read agents/" not in content
 
@@ -4268,14 +4268,14 @@ Run {SCRIPT}
         )
 
         assert len(registered) == 1
-        assert "speckit.test-ext.hello" in registered
+        assert "specdat.test-ext.hello" in registered
 
         # Verify command file uses .agent.md extension
-        cmd_file = agents_dir / "speckit.test-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.test-ext.hello.agent.md"
         assert cmd_file.exists()
 
         # Verify NO plain .md file was created
-        plain_md_file = agents_dir / "speckit.test-ext.hello.md"
+        plain_md_file = agents_dir / "specdat.test-ext.hello.md"
         assert not plain_md_file.exists()
 
         content = cmd_file.read_text()
@@ -4302,9 +4302,9 @@ Run {SCRIPT}
             link_outputs=True,
         )
 
-        assert registered == ["speckit.test-ext.hello"]
+        assert registered == ["specdat.test-ext.hello"]
 
-        cmd_file = agents_dir / "speckit.test-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.test-ext.hello.agent.md"
         assert cmd_file.is_symlink()
 
         target = cmd_file.resolve()
@@ -4323,7 +4323,7 @@ Run {SCRIPT}
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         skill_file.parent.mkdir(parents=True)
@@ -4332,7 +4332,7 @@ Run {SCRIPT}
             / ".specify-dev"
             / "agent-commands"
             / "codex"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         cache_file.parent.mkdir(parents=True)
@@ -4351,7 +4351,7 @@ Run {SCRIPT}
 
         assert skill_file.exists()
         assert not skill_file.is_symlink()
-        assert "name: speckit-test-ext-hello" in skill_file.read_text(
+        assert "name: specdat-test-ext-hello" in skill_file.read_text(
             encoding="utf-8"
         )
         assert cache_file.read_text(encoding="utf-8") == "old linked content"
@@ -4378,7 +4378,7 @@ Run {SCRIPT}
             link_outputs=True,
         )
 
-        cmd_file = agents_dir / "speckit.test-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.test-ext.hello.agent.md"
         assert cmd_file.exists()
         assert not cmd_file.is_symlink()
         assert "Extension: test-ext" in cmd_file.read_text(encoding="utf-8")
@@ -4387,7 +4387,7 @@ Run {SCRIPT}
             / ".specify-dev"
             / "agent-commands"
             / "copilot"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         ).exists()
 
     def test_dev_register_commands_falls_back_to_copy_when_relpath_fails(
@@ -4412,7 +4412,7 @@ Run {SCRIPT}
             link_outputs=True,
         )
 
-        cmd_file = agents_dir / "speckit.test-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.test-ext.hello.agent.md"
         assert cmd_file.exists()
         assert not cmd_file.is_symlink()
         assert "Extension: test-ext" in cmd_file.read_text(encoding="utf-8")
@@ -4421,7 +4421,7 @@ Run {SCRIPT}
             / ".specify-dev"
             / "agent-commands"
             / "copilot"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         ).exists()
 
     def test_dev_register_commands_falls_back_to_copy_when_cache_write_fails(
@@ -4449,7 +4449,7 @@ Run {SCRIPT}
             link_outputs=True,
         )
 
-        cmd_file = agents_dir / "speckit.test-ext.hello.agent.md"
+        cmd_file = agents_dir / "specdat.test-ext.hello.agent.md"
         assert cmd_file.exists()
         assert not cmd_file.is_symlink()
         assert "Extension: test-ext" in cmd_file.read_text(encoding="utf-8")
@@ -4458,7 +4458,7 @@ Run {SCRIPT}
             / ".specify-dev"
             / "agent-commands"
             / "copilot"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         ).exists()
 
     def test_dev_register_commands_rejects_cache_path_traversal(self, temp_dir):
@@ -4501,12 +4501,12 @@ Run {SCRIPT}
         )
 
         # Verify companion .prompt.md file exists
-        prompt_file = project_dir / ".github" / "prompts" / "speckit.test-ext.hello.prompt.md"
+        prompt_file = project_dir / ".github" / "prompts" / "specdat.test-ext.hello.prompt.md"
         assert prompt_file.exists()
 
         # Verify content has correct agent frontmatter
         content = prompt_file.read_text()
-        assert content == "---\nagent: speckit.test-ext.hello\n---\n"
+        assert content == "---\nagent: specdat.test-ext.hello\n---\n"
 
     def test_copilot_aliases_get_companion_prompts(self, project_dir, temp_dir):
         """Test that aliases also get companion .prompt.md files for Copilot."""
@@ -4523,13 +4523,13 @@ Run {SCRIPT}
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.ext-alias-copilot.cmd",
+                        "name": "specdat.ext-alias-copilot.cmd",
                         "file": "commands/cmd.md",
-                        "aliases": ["speckit.ext-alias-copilot.shortcut"],
+                        "aliases": ["specdat.ext-alias-copilot.shortcut"],
                     }
                 ]
             },
@@ -4556,8 +4556,8 @@ Run {SCRIPT}
 
         # Both primary and alias get companion .prompt.md
         prompts_dir = project_dir / ".github" / "prompts"
-        assert (prompts_dir / "speckit.ext-alias-copilot.cmd.prompt.md").exists()
-        assert (prompts_dir / "speckit.ext-alias-copilot.shortcut.prompt.md").exists()
+        assert (prompts_dir / "specdat.ext-alias-copilot.cmd.prompt.md").exists()
+        assert (prompts_dir / "specdat.ext-alias-copilot.shortcut.prompt.md").exists()
 
     def test_non_copilot_agent_no_companion_file(self, extension_dir, project_dir):
         """Test that non-copilot agents do NOT create .prompt.md files."""
@@ -4591,11 +4591,11 @@ Run {SCRIPT}
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.cleanup-ext.run",
+                        "name": "specdat.cleanup-ext.run",
                         "file": "commands/run.md",
                         "description": "Run",
                     }
@@ -4614,11 +4614,11 @@ Run {SCRIPT}
         manifest = ExtensionManifest(ext_dir / "extension.yml")
         registrar.register_commands_for_agent("codex", manifest, ext_dir, project_dir)
 
-        skill_subdir = skills_dir / "speckit-cleanup-ext-run"
+        skill_subdir = skills_dir / "specdat-cleanup-ext-run"
         assert skill_subdir.exists(), "Skill subdirectory should exist after registration"
         assert (skill_subdir / "SKILL.md").exists()
 
-        registrar.unregister_commands({"codex": ["speckit.cleanup-ext.run"]}, project_dir)
+        registrar.unregister_commands({"codex": ["specdat.cleanup-ext.run"]}, project_dir)
 
         assert not (skill_subdir / "SKILL.md").exists(), "SKILL.md should be removed"
         assert not skill_subdir.exists(), "Empty parent subdirectory should be removed"
@@ -4684,7 +4684,7 @@ class TestIntegration:
         assert installed[0]["id"] == "test-ext"
 
         # Verify command registered
-        cmd_file = project_dir / ".claude" / "skills" / "speckit-test-ext-hello" / "SKILL.md"
+        cmd_file = project_dir / ".claude" / "skills" / "specdat-test-ext-hello" / "SKILL.md"
         assert cmd_file.exists()
 
         # Verify registry has registered commands (now a dict keyed by agent)
@@ -4692,7 +4692,7 @@ class TestIntegration:
         registered_commands = metadata["registered_commands"]
         # Check that the command is registered for at least one agent
         assert any(
-            "speckit.test-ext.hello" in cmds
+            "specdat.test-ext.hello" in cmds
             for cmds in registered_commands.values()
         )
 
@@ -4718,8 +4718,8 @@ class TestIntegration:
         assert "copilot" in metadata["registered_commands"]
 
         # Verify files exist before cleanup
-        agent_file = agents_dir / "speckit.test-ext.hello.agent.md"
-        prompt_file = project_dir / ".github" / "prompts" / "speckit.test-ext.hello.prompt.md"
+        agent_file = agents_dir / "specdat.test-ext.hello.agent.md"
+        prompt_file = project_dir / ".github" / "prompts" / "specdat.test-ext.hello.prompt.md"
         assert agent_file.exists()
         assert prompt_file.exists()
 
@@ -4747,11 +4747,11 @@ class TestIntegration:
                     "version": "1.0.0",
                     "description": f"Extension {i}",
                 },
-                "requires": {"speckit_version": ">=0.1.0"},
+                "requires": {"specdat_version": ">=0.1.0"},
                 "provides": {
                     "commands": [
                         {
-                            "name": f"speckit.ext{i}.cmd",
+                            "name": f"specdat.ext{i}.cmd",
                             "file": "commands/cmd.md",
                         }
                     ]
@@ -4974,7 +4974,7 @@ class TestExtensionCatalog:
 
     @pytest.mark.parametrize("downloads", ["1500", "[/red]foo"])
     def test_search_survives_non_numeric_downloads(self, temp_dir, downloads):
-        """`specify extension search` must not abort when a catalog entry's
+        """`specdat extension search` must not abort when a catalog entry's
         ``downloads`` is a non-numeric string — not with a raw ValueError from the
         ``:,`` format, nor with a Rich MarkupError from unescaped markup."""
         import yaml as yaml_module
@@ -5755,7 +5755,7 @@ class TestExtensionCatalog:
         crashing — cached payloads pass through the same shape validation
         as freshly-fetched ones.
 
-        Without this, a cache poisoned by an older spec-kit version (or a
+        Without this, a cache poisoned by an older SpecDat version (or a
         manual edit, or an upstream that briefly served a bad payload
         before the network guards landed) would re-crash every invocation
         of ``_get_merged_extensions`` despite the cache being "valid" by
@@ -6478,7 +6478,7 @@ class TestCatalogStack:
     """Test multi-catalog stack support."""
 
     def _make_project(self, temp_dir: Path) -> Path:
-        """Create a minimal spec-kit project directory."""
+        """Create a minimal SpecDat project directory."""
         project_dir = temp_dir / "project"
         project_dir.mkdir()
         (project_dir / ".specify").mkdir()
@@ -6528,10 +6528,10 @@ class TestCatalogStack:
         assert entries[1].install_allowed is False
 
     def test_env_var_overrides_default_stack(self, temp_dir, monkeypatch):
-        """SPECKIT_CATALOG_URL replaces the entire default stack."""
+        """SPECDAT_CATALOG_URL replaces the entire default stack."""
         project_dir = self._make_project(temp_dir)
         custom_url = "https://example.com/catalog.json"
-        monkeypatch.setenv("SPECKIT_CATALOG_URL", custom_url)
+        monkeypatch.setenv("SPECDAT_CATALOG_URL", custom_url)
 
         catalog = ExtensionCatalog(project_dir)
         entries = catalog.get_active_catalogs()
@@ -6541,9 +6541,9 @@ class TestCatalogStack:
         assert entries[0].install_allowed is True
 
     def test_env_var_invalid_url_raises(self, temp_dir, monkeypatch):
-        """SPECKIT_CATALOG_URL with http:// (non-localhost) raises ValidationError."""
+        """SPECDAT_CATALOG_URL with http:// (non-localhost) raises ValidationError."""
         project_dir = self._make_project(temp_dir)
-        monkeypatch.setenv("SPECKIT_CATALOG_URL", "http://example.com/catalog.json")
+        monkeypatch.setenv("SPECDAT_CATALOG_URL", "http://example.com/catalog.json")
 
         catalog = ExtensionCatalog(project_dir)
         with pytest.raises(ValidationError, match="HTTPS"):
@@ -7667,7 +7667,7 @@ class TestExtensionAddCLI:
             project_dir
             / ".github"
             / "agents"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         )
         assert agent_file.exists()
         if can_create_symlink(temp_dir):
@@ -7745,14 +7745,14 @@ class TestExtensionAddCLI:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         assert skill_file.exists()
         assert not skill_file.is_symlink()
 
         content = skill_file.read_text(encoding="utf-8")
-        assert "name: speckit-test-ext-hello" in content
+        assert "name: specdat-test-ext-hello" in content
         assert "metadata:" in content
         assert "source: test-ext:commands/hello.md" in content
 
@@ -7776,7 +7776,7 @@ class TestExtensionAddCLI:
             project_dir
             / ".agents"
             / "skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         skill_file.parent.mkdir(parents=True)
@@ -7784,7 +7784,7 @@ class TestExtensionAddCLI:
             extension_dir
             / ".specify-dev"
             / "extension-skills"
-            / "speckit-test-ext-hello"
+            / "specdat-test-ext-hello"
             / "SKILL.md"
         )
         cache_file.parent.mkdir(parents=True)
@@ -7803,7 +7803,7 @@ class TestExtensionAddCLI:
         assert skill_file.exists()
         assert not skill_file.is_symlink()
         content = skill_file.read_text(encoding="utf-8")
-        assert "name: speckit-test-ext-hello" in content
+        assert "name: specdat-test-ext-hello" in content
         assert "source: test-ext:commands/hello.md" in content
         assert cache_file.read_text(encoding="utf-8") == "old linked content"
 
@@ -7838,7 +7838,7 @@ class TestExtensionAddCLI:
             project_dir
             / ".github"
             / "agents"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         )
         assert agent_file.exists()
         assert not agent_file.is_symlink()
@@ -7851,7 +7851,7 @@ class TestExtensionAddCLI:
             / ".specify-dev"
             / "agent-commands"
             / "copilot"
-            / "speckit.test-ext.hello.agent.md"
+            / "specdat.test-ext.hello.agent.md"
         ).exists()
 
     def test_add_by_display_name_uses_resolved_id_for_download(self, tmp_path):
@@ -8046,7 +8046,7 @@ class TestExtensionAddCLI:
         output = " ".join(result.output.split())
         assert "discovery-only" in output
         assert f"Candidate archive (vet before installing): {archive_url}" in output
-        assert "specify extension add acme-thing --from <archive-url>" in output
+        assert "specdat extension add acme-thing --from <archive-url>" in output
 
     def test_info_discovery_only_without_url_falls_back(self, tmp_path):
         """A discovery-only entry lacking ``download_url`` still gets vetted
@@ -8087,7 +8087,7 @@ class TestExtensionAddCLI:
         output = " ".join(result.output.split())
         assert "Candidate archive" not in output
         assert "vetted its release archive" in output
-        assert "specify extension add acme-thing --from <archive-url>" in output
+        assert "specdat extension add acme-thing --from <archive-url>" in output
 
     def test_info_by_name_tolerates_non_string_catalog_name(self, tmp_path):
         """Display-name resolution must not crash on a non-string catalog name.
@@ -8401,7 +8401,7 @@ class TestExtensionAddCLI:
         def fake_install_from_zip(
             self_obj,
             zip_path,
-            speckit_version,
+            specdat_version,
             priority=10,
             force=False,
             *,
@@ -8622,7 +8622,7 @@ class TestExtensionAddCLI:
         def fake_install(
             self_obj,
             zip_path,
-            speckit_version,
+            specdat_version,
             priority=10,
             force=False,
             *,
@@ -8714,7 +8714,7 @@ class TestExtensionAddCLI:
         def fake_install_from_zip(
             self_obj,
             zip_path,
-            speckit_version,
+            specdat_version,
             priority=10,
             force=False,
             *,
@@ -8851,11 +8851,11 @@ class TestExtensionUpdateCLI:
                 "version": version,
                 "description": "A test extension",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.test-ext.hello",
+                        "name": "specdat.test-ext.hello",
                         "file": "commands/hello.md",
                         "description": "Test command",
                     }
@@ -8863,7 +8863,7 @@ class TestExtensionUpdateCLI:
             },
             "hooks": {
                 "after_tasks": {
-                    "command": "speckit.test-ext.hello",
+                    "command": "specdat.test-ext.hello",
                     "optional": True,
                 }
             },
@@ -8896,8 +8896,8 @@ class TestExtensionUpdateCLI:
                 "version": version,
                 "description": "A test extension",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
-            "provides": {"commands": [{"name": "speckit.test-ext.hello", "file": "commands/hello.md"}]},
+            "requires": {"specdat_version": ">=0.1.0"},
+            "provides": {"commands": [{"name": "specdat.test-ext.hello", "file": "commands/hello.md"}]},
         }
 
         with zipfile.ZipFile(zip_path, "w") as zf:
@@ -9166,8 +9166,8 @@ class TestExtensionUpdateCLI:
         )
         v2_dir = self._create_extension_source(tmp_path, "2.0.0")
 
-        def fake_install_from_zip(self_obj, _zip_path, speckit_version):
-            return self_obj.install_from_directory(v2_dir, speckit_version)
+        def fake_install_from_zip(self_obj, _zip_path, specdat_version):
+            return self_obj.install_from_directory(v2_dir, specdat_version)
 
         with patch.object(Path, "cwd", return_value=project_dir), \
              patch.object(ExtensionCatalog, "get_extension_info", return_value={
@@ -9304,10 +9304,10 @@ class TestExtensionUpdateCLI:
 
         old_registry_entry = manager.registry.get("test-ext")
         skills_dir = project_dir / ".claude" / "skills"
-        old_skill = skills_dir / "speckit-test-ext-hello"
+        old_skill = skills_dir / "specdat-test-ext-hello"
         old_skill_content = (old_skill / "SKILL.md").read_text(encoding="utf-8")
         assert old_registry_entry["registered_skills"] == [old_skill.name]
-        new_skill = skills_dir / "speckit-test-ext-new"
+        new_skill = skills_dir / "specdat-test-ext-new"
         new_skill.mkdir()
         user_skill_content = (
             "---\n"
@@ -9329,14 +9329,14 @@ class TestExtensionUpdateCLI:
         manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
         manifest["provides"]["commands"].append(
             {
-                "name": "speckit.test-ext.new",
+                "name": "specdat.test-ext.new",
                 "file": "commands/new.md",
                 "description": "New command",
             }
         )
         manifest["provides"]["commands"].append(
             {
-                "name": "speckit.test-ext.fresh",
+                "name": "specdat.test-ext.fresh",
                 "file": "commands/fresh.md",
                 "description": "Fresh command",
             }
@@ -9410,9 +9410,9 @@ class TestExtensionUpdateCLI:
         assert (
             new_skill / "SKILL.md"
         ).read_text(encoding="utf-8") == user_skill_content
-        assert not (skills_dir / "speckit-test-ext-fresh").exists()
+        assert not (skills_dir / "specdat-test-ext-fresh").exists()
         for command_name in ("hello", "new", "fresh"):
-            qualified_name = f"speckit.test-ext.{command_name}"
+            qualified_name = f"specdat.test-ext.{command_name}"
             assert not (
                 copilot_agents_dir / f"{qualified_name}.agent.md"
             ).exists()
@@ -9978,14 +9978,14 @@ class TestHookExecutorRegistration:
         default priority."""
         executor = HookExecutor(project_dir)
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.go"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.go"}})
         )
 
         config = executor.get_project_config()
         entries = config["hooks"]["after_tasks"]
         assert len(entries) == 1
         assert entries[0]["extension"] == "ext-a"
-        assert entries[0]["command"] == "speckit.ext-a.go"
+        assert entries[0]["command"] == "specdat.ext-a.go"
         assert entries[0]["priority"] == DEFAULT_HOOK_PRIORITY
 
     def test_register_hooks_multiple_entries_same_event(self, project_dir):
@@ -9996,8 +9996,8 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.first", "description": "1st"},
-                        {"command": "speckit.ext-a.second", "description": "2nd"},
+                        {"command": "specdat.ext-a.first", "description": "1st"},
+                        {"command": "specdat.ext-a.second", "description": "2nd"},
                     ]
                 },
             )
@@ -10006,8 +10006,8 @@ class TestHookExecutorRegistration:
         entries = executor.get_project_config()["hooks"]["after_tasks"]
         assert len(entries) == 2
         assert [e["command"] for e in entries] == [
-            "speckit.ext-a.first",
-            "speckit.ext-a.second",
+            "specdat.ext-a.first",
+            "specdat.ext-a.second",
         ]
         assert all(e["extension"] == "ext-a" for e in entries)
 
@@ -10019,8 +10019,8 @@ class TestHookExecutorRegistration:
             "ext-a",
             {
                 "after_tasks": [
-                    {"command": "speckit.ext-a.first", "description": "v1"},
-                    {"command": "speckit.ext-a.second", "description": "v1"},
+                    {"command": "specdat.ext-a.first", "description": "v1"},
+                    {"command": "specdat.ext-a.second", "description": "v1"},
                 ]
             },
         )
@@ -10031,7 +10031,7 @@ class TestHookExecutorRegistration:
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
         assert len(entries) == 2
-        first = next(e for e in entries if e["command"] == "speckit.ext-a.first")
+        first = next(e for e in entries if e["command"] == "specdat.ext-a.first")
         assert first["description"] == "v2"
 
     def test_register_hooks_shape_change_removes_orphans(self, project_dir):
@@ -10043,33 +10043,33 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.first"},
-                        {"command": "speckit.ext-a.second"},
+                        {"command": "specdat.ext-a.first"},
+                        {"command": "specdat.ext-a.second"},
                     ]
                 },
             )
         )
 
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.first"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.first"}})
         )
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
-        assert [e["command"] for e in entries] == ["speckit.ext-a.first"]
+        assert [e["command"] for e in entries] == ["specdat.ext-a.first"]
 
     def test_register_hooks_single_to_list_reinstall_adds_entries(self, project_dir):
         """Reinstalling a single-mapping hook as a list adds the new entries."""
         executor = HookExecutor(project_dir)
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.first"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.first"}})
         )
         executor.register_hooks(
             _StubManifest(
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.first"},
-                        {"command": "speckit.ext-a.second"},
+                        {"command": "specdat.ext-a.first"},
+                        {"command": "specdat.ext-a.second"},
                     ]
                 },
             )
@@ -10077,8 +10077,8 @@ class TestHookExecutorRegistration:
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
         assert [e["command"] for e in entries] == [
-            "speckit.ext-a.first",
-            "speckit.ext-a.second",
+            "specdat.ext-a.first",
+            "specdat.ext-a.second",
         ]
 
     def test_register_hooks_skips_entry_without_command(self, project_dir):
@@ -10090,7 +10090,7 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.go"},
+                        {"command": "specdat.ext-a.go"},
                         {"optional": True},
                     ]
                 },
@@ -10098,7 +10098,7 @@ class TestHookExecutorRegistration:
         )
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
-        assert [e["command"] for e in entries] == ["speckit.ext-a.go"]
+        assert [e["command"] for e in entries] == ["specdat.ext-a.go"]
 
     def test_register_hooks_skips_non_dict_entry(self, project_dir):
         """A non-dict entry in a hook list is skipped rather than crashing
@@ -10107,12 +10107,12 @@ class TestHookExecutorRegistration:
         executor.register_hooks(
             _StubManifest(
                 "ext-a",
-                {"after_tasks": [{"command": "speckit.ext-a.go"}, "not-a-mapping"]},
+                {"after_tasks": [{"command": "specdat.ext-a.go"}, "not-a-mapping"]},
             )
         )
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
-        assert [e["command"] for e in entries] == ["speckit.ext-a.go"]
+        assert [e["command"] for e in entries] == ["specdat.ext-a.go"]
 
     def test_register_hooks_purges_dropped_event_orphans(self, project_dir):
         """Re-registering without an event it previously declared purges this
@@ -10122,23 +10122,23 @@ class TestHookExecutorRegistration:
             _StubManifest(
                 "ext-a",
                 {
-                    "after_tasks": {"command": "speckit.ext-a.tasks"},
-                    "after_plan": {"command": "speckit.ext-a.plan"},
-                    "after_implement": {"command": "speckit.ext-a.impl"},
+                    "after_tasks": {"command": "specdat.ext-a.tasks"},
+                    "after_plan": {"command": "specdat.ext-a.plan"},
+                    "after_implement": {"command": "specdat.ext-a.impl"},
                 },
             )
         )
         executor.register_hooks(
-            _StubManifest("ext-b", {"after_plan": {"command": "speckit.ext-b.plan"}})
+            _StubManifest("ext-b", {"after_plan": {"command": "specdat.ext-b.plan"}})
         )
 
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.tasks"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.tasks"}})
         )
 
         hooks = executor.get_project_config()["hooks"]
-        assert [e["command"] for e in hooks["after_tasks"]] == ["speckit.ext-a.tasks"]
-        assert [e["command"] for e in hooks["after_plan"]] == ["speckit.ext-b.plan"]
+        assert [e["command"] for e in hooks["after_tasks"]] == ["specdat.ext-a.tasks"]
+        assert [e["command"] for e in hooks["after_plan"]] == ["specdat.ext-b.plan"]
         assert "after_implement" not in hooks
 
     def test_register_hooks_dropping_all_hooks_purges_orphans(self, project_dir):
@@ -10146,26 +10146,26 @@ class TestHookExecutorRegistration:
         extension's entries, scoped to this extension."""
         executor = HookExecutor(project_dir)
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.go"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.go"}})
         )
         executor.register_hooks(
-            _StubManifest("ext-b", {"after_tasks": {"command": "speckit.ext-b.go"}})
+            _StubManifest("ext-b", {"after_tasks": {"command": "specdat.ext-b.go"}})
         )
 
         executor.register_hooks(_StubManifest("ext-a", {}))
 
         hooks = executor.get_project_config()["hooks"]
-        assert [e["command"] for e in hooks["after_tasks"]] == ["speckit.ext-b.go"]
+        assert [e["command"] for e in hooks["after_tasks"]] == ["specdat.ext-b.go"]
 
     def test_register_hooks_empty_hooks_purge_survives_corrupt_entry(self, project_dir):
         """A corrupt non-dict entry already on disk does not break the
         empty-hooks orphan purge; it is dropped and valid entries survive."""
         executor = HookExecutor(project_dir)
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.go"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.go"}})
         )
         executor.register_hooks(
-            _StubManifest("ext-b", {"after_tasks": {"command": "speckit.ext-b.go"}})
+            _StubManifest("ext-b", {"after_tasks": {"command": "specdat.ext-b.go"}})
         )
         config = executor.get_project_config()
         config["hooks"]["after_tasks"].append("corrupt-non-dict-entry")
@@ -10174,7 +10174,7 @@ class TestHookExecutorRegistration:
         executor.register_hooks(_StubManifest("ext-a", {}))
 
         hooks = executor.get_project_config()["hooks"]
-        assert [e["command"] for e in hooks["after_tasks"]] == ["speckit.ext-b.go"]
+        assert [e["command"] for e in hooks["after_tasks"]] == ["specdat.ext-b.go"]
 
     def test_register_hooks_duplicate_command_moves_to_end(self, project_dir):
         """A command repeated in one manifest keeps the last value and the last
@@ -10185,9 +10185,9 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.dup", "description": "first"},
-                        {"command": "speckit.ext-a.other"},
-                        {"command": "speckit.ext-a.dup", "description": "last"},
+                        {"command": "specdat.ext-a.dup", "description": "first"},
+                        {"command": "specdat.ext-a.other"},
+                        {"command": "specdat.ext-a.dup", "description": "last"},
                     ]
                 },
             )
@@ -10195,8 +10195,8 @@ class TestHookExecutorRegistration:
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
         assert [e["command"] for e in entries] == [
-            "speckit.ext-a.other",
-            "speckit.ext-a.dup",
+            "specdat.ext-a.other",
+            "specdat.ext-a.dup",
         ]
         assert entries[-1]["description"] == "last"
 
@@ -10205,14 +10205,14 @@ class TestHookExecutorRegistration:
         entries on the same event."""
         executor = HookExecutor(project_dir)
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.go"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.go"}})
         )
         executor.register_hooks(
-            _StubManifest("ext-b", {"after_tasks": {"command": "speckit.ext-b.go"}})
+            _StubManifest("ext-b", {"after_tasks": {"command": "specdat.ext-b.go"}})
         )
 
         executor.register_hooks(
-            _StubManifest("ext-a", {"after_tasks": {"command": "speckit.ext-a.go"}})
+            _StubManifest("ext-a", {"after_tasks": {"command": "specdat.ext-a.go"}})
         )
 
         entries = executor.get_project_config()["hooks"]["after_tasks"]
@@ -10227,10 +10227,10 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.mid", "priority": 10},
-                        {"command": "speckit.ext-a.first", "priority": 1},
-                        {"command": "speckit.ext-a.late", "priority": 20},
-                        {"command": "speckit.ext-a.mid-tied", "priority": 10},
+                        {"command": "specdat.ext-a.mid", "priority": 10},
+                        {"command": "specdat.ext-a.first", "priority": 1},
+                        {"command": "specdat.ext-a.late", "priority": 20},
+                        {"command": "specdat.ext-a.mid-tied", "priority": 10},
                     ]
                 },
             )
@@ -10238,10 +10238,10 @@ class TestHookExecutorRegistration:
 
         ordered = executor.get_hooks_for_event("after_tasks")
         assert [e["command"] for e in ordered] == [
-            "speckit.ext-a.first",
-            "speckit.ext-a.mid",
-            "speckit.ext-a.mid-tied",
-            "speckit.ext-a.late",
+            "specdat.ext-a.first",
+            "specdat.ext-a.mid",
+            "specdat.ext-a.mid-tied",
+            "specdat.ext-a.late",
         ]
 
     def test_get_hooks_for_event_orders_across_extensions(self, project_dir):
@@ -10251,20 +10251,20 @@ class TestHookExecutorRegistration:
         executor.register_hooks(
             _StubManifest(
                 "ext-report",
-                {"after_plan": {"command": "speckit.ext-report.run", "priority": 20}},
+                {"after_plan": {"command": "specdat.ext-report.run", "priority": 20}},
             )
         )
         executor.register_hooks(
             _StubManifest(
                 "ext-verify",
-                {"after_plan": {"command": "speckit.ext-verify.run", "priority": 5}},
+                {"after_plan": {"command": "specdat.ext-verify.run", "priority": 5}},
             )
         )
 
         ordered = executor.get_hooks_for_event("after_plan")
         assert [e["command"] for e in ordered] == [
-            "speckit.ext-verify.run",
-            "speckit.ext-report.run",
+            "specdat.ext-verify.run",
+            "specdat.ext-report.run",
         ]
 
     def test_get_hooks_for_event_treats_missing_priority_as_default(self, project_dir):
@@ -10280,12 +10280,12 @@ class TestHookExecutorRegistration:
                 "after_tasks": [
                     {
                         "extension": "legacy",
-                        "command": "speckit.legacy.go",
+                        "command": "specdat.legacy.go",
                         "enabled": True,
                     },
                     {
                         "extension": "newer",
-                        "command": "speckit.newer.first",
+                        "command": "specdat.newer.first",
                         "enabled": True,
                         "priority": 1,
                     },
@@ -10295,8 +10295,8 @@ class TestHookExecutorRegistration:
 
         ordered = executor.get_hooks_for_event("after_tasks")
         assert [e["command"] for e in ordered] == [
-            "speckit.newer.first",
-            "speckit.legacy.go",
+            "specdat.newer.first",
+            "specdat.legacy.go",
         ]
 
     def test_get_hooks_for_event_tolerates_corrupted_priority(self, project_dir):
@@ -10310,13 +10310,13 @@ class TestHookExecutorRegistration:
                 "after_tasks": [
                     {
                         "extension": "corrupt",
-                        "command": "speckit.corrupt.go",
+                        "command": "specdat.corrupt.go",
                         "enabled": True,
                         "priority": "not-a-number",
                     },
                     {
                         "extension": "early",
-                        "command": "speckit.early.go",
+                        "command": "specdat.early.go",
                         "enabled": True,
                         "priority": 1,
                     },
@@ -10326,8 +10326,8 @@ class TestHookExecutorRegistration:
 
         ordered = executor.get_hooks_for_event("after_tasks")
         assert [e["command"] for e in ordered] == [
-            "speckit.early.go",
-            "speckit.corrupt.go",
+            "specdat.early.go",
+            "specdat.corrupt.go",
         ]
 
     def test_unregister_hooks_removes_all_extension_entries(self, project_dir):
@@ -10339,14 +10339,14 @@ class TestHookExecutorRegistration:
                 "ext-a",
                 {
                     "after_tasks": [
-                        {"command": "speckit.ext-a.first"},
-                        {"command": "speckit.ext-a.second"},
+                        {"command": "specdat.ext-a.first"},
+                        {"command": "specdat.ext-a.second"},
                     ]
                 },
             )
         )
         executor.register_hooks(
-            _StubManifest("ext-b", {"after_tasks": {"command": "speckit.ext-b.solo"}})
+            _StubManifest("ext-b", {"after_tasks": {"command": "specdat.ext-b.solo"}})
         )
 
         executor.unregister_hooks("ext-a")
@@ -10359,7 +10359,7 @@ class TestHookInvocationRendering:
     """Test hook invocation formatting for different agent modes."""
 
     def test_kimi_hooks_render_skill_invocation(self, project_dir):
-        """Kimi projects should render /skill:speckit-* invocations."""
+        """Kimi projects should render /skill:specdat-* invocations."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "kimi", "ai_skills": False}))
@@ -10370,18 +10370,18 @@ class TestHookInvocationRendering:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.plan",
+                    "command": "specdat.plan",
                     "optional": False,
                 }
             ],
         )
 
-        assert "Executing: `/skill:speckit-plan`" in message
-        assert "EXECUTE_COMMAND: speckit.plan" in message
-        assert "EXECUTE_COMMAND_INVOCATION: /skill:speckit-plan" in message
+        assert "Executing: `/skill:specdat-plan`" in message
+        assert "EXECUTE_COMMAND: specdat.plan" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /skill:specdat-plan" in message
 
     def test_codex_hooks_render_dollar_skill_invocation(self, project_dir):
-        """Codex projects with skills mode should render $speckit-* invocations."""
+        """Codex projects with skills mode should render $specdat-* invocations."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "codex", "ai_skills": True}))
@@ -10390,16 +10390,16 @@ class TestHookInvocationRendering:
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
-                "command": "speckit.tasks",
+                "command": "specdat.tasks",
                 "optional": False,
             }
         )
 
-        assert execution["command"] == "speckit.tasks"
-        assert execution["invocation"] == "$speckit-tasks"
+        assert execution["command"] == "specdat.tasks"
+        assert execution["invocation"] == "$specdat-tasks"
 
     def test_zcode_hooks_render_dollar_skill_invocation(self, project_dir):
-        """ZCode projects with skills mode should render $speckit-* invocations."""
+        """ZCode projects with skills mode should render $specdat-* invocations."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "zcode", "ai_skills": True}))
@@ -10408,13 +10408,13 @@ class TestHookInvocationRendering:
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
-                "command": "speckit.tasks",
+                "command": "specdat.tasks",
                 "optional": False,
             }
         )
 
-        assert execution["command"] == "speckit.tasks"
-        assert execution["invocation"] == "$speckit-tasks"
+        assert execution["command"] == "specdat.tasks"
+        assert execution["invocation"] == "$specdat-tasks"
 
     def test_non_boolean_ai_skills_keeps_default_hook_invocation(self, project_dir):
         """Corrupted truthy ai_skills values should not enable skill invocation."""
@@ -10428,16 +10428,16 @@ class TestHookInvocationRendering:
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
-                "command": "speckit.tasks",
+                "command": "specdat.tasks",
                 "optional": False,
             }
         )
 
-        assert execution["command"] == "speckit.tasks"
-        assert execution["invocation"] == "/speckit.tasks"
+        assert execution["command"] == "specdat.tasks"
+        assert execution["invocation"] == "/specdat.tasks"
 
     def test_cline_hooks_render_hyphenated_invocation(self, project_dir):
-        """Cline projects should render /speckit-* invocations."""
+        """Cline projects should render /specdat-* invocations."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "cline"}))
@@ -10446,22 +10446,22 @@ class TestHookInvocationRendering:
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
-                "command": "speckit.tasks",
+                "command": "specdat.tasks",
                 "optional": False,
             }
         )
 
-        assert execution["command"] == "speckit.tasks"
-        assert execution["invocation"] == "/speckit-tasks"
+        assert execution["command"] == "specdat.tasks"
+        assert execution["invocation"] == "/specdat-tasks"
 
     def test_cline_hooks_render_extension_command(self, project_dir):
-        """Cline projects should render /speckit-my-ext-cmd for extension hooks."""
+        """Cline projects should render /specdat-my-ext-cmd for extension hooks."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "cline"}))
 
         hook_executor = HookExecutor(project_dir)
-        # Test with a non-speckit. command
+        # Test with a non-specdat. command
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
@@ -10471,10 +10471,10 @@ class TestHookInvocationRendering:
         )
 
         assert execution["command"] == "my-extension.do-something"
-        assert execution["invocation"] == "/speckit-my-extension-do-something"
+        assert execution["invocation"] == "/specdat-my-extension-do-something"
 
     def test_forge_hooks_render_hyphenated_invocation(self, project_dir):
-        """Forge projects should render /speckit-* invocations (like Cline)."""
+        """Forge projects should render /specdat-* invocations (like Cline)."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "forge"}))
@@ -10483,16 +10483,16 @@ class TestHookInvocationRendering:
         execution = hook_executor.execute_hook(
             {
                 "extension": "test-ext",
-                "command": "speckit.tasks",
+                "command": "specdat.tasks",
                 "optional": False,
             }
         )
 
-        assert execution["command"] == "speckit.tasks"
-        assert execution["invocation"] == "/speckit-tasks"
+        assert execution["command"] == "specdat.tasks"
+        assert execution["invocation"] == "/specdat-tasks"
 
     def test_forge_hooks_render_extension_command(self, project_dir):
-        """Forge projects should render /speckit-my-ext-cmd for extension hooks."""
+        """Forge projects should render /specdat-my-ext-cmd for extension hooks."""
         init_options = project_dir / ".specify" / "init-options.json"
         init_options.parent.mkdir(parents=True, exist_ok=True)
         init_options.write_text(json.dumps({"ai": "forge"}))
@@ -10507,7 +10507,7 @@ class TestHookInvocationRendering:
         )
 
         assert execution["command"] == "my-extension.do-something"
-        assert execution["invocation"] == "/speckit-my-extension-do-something"
+        assert execution["invocation"] == "/specdat-my-extension-do-something"
 
     def test_non_skill_command_keeps_slash_invocation(self, project_dir):
         """Custom hook commands should keep slash invocation style."""
@@ -10543,15 +10543,15 @@ class TestHookInvocationRendering:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.test-ext.hello",
+                    "command": "specdat.test-ext.hello",
                     "optional": False,
                 }
             ],
         )
 
-        assert "Executing: `/skill:speckit-test-ext-hello`" in message
-        assert "EXECUTE_COMMAND: speckit.test-ext.hello" in message
-        assert "EXECUTE_COMMAND_INVOCATION: /skill:speckit-test-ext-hello" in message
+        assert "Executing: `/skill:specdat-test-ext-hello`" in message
+        assert "EXECUTE_COMMAND: specdat.test-ext.hello" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /skill:specdat-test-ext-hello" in message
 
     def test_hook_executor_caches_init_options_lookup(self, project_dir, monkeypatch):
         """Init options should be loaded once per executor instance."""
@@ -10564,8 +10564,8 @@ class TestHookInvocationRendering:
         monkeypatch.setattr("specify_cli.load_init_options", fake_load_init_options)
 
         hook_executor = HookExecutor(project_dir)
-        assert hook_executor._render_hook_invocation("speckit.plan") == "/skill:speckit-plan"
-        assert hook_executor._render_hook_invocation("speckit.tasks") == "/skill:speckit-tasks"
+        assert hook_executor._render_hook_invocation("specdat.plan") == "/skill:specdat-plan"
+        assert hook_executor._render_hook_invocation("specdat.tasks") == "/skill:specdat-tasks"
         assert calls["count"] == 1
 
     def test_hook_message_falls_back_when_invocation_is_empty(self, project_dir):
@@ -10592,7 +10592,7 @@ class TestHookInvocationRendering:
 
 
 class TestExtensionRemoveCLI:
-    """CLI tests for `specify extension remove` confirmation prompt wording."""
+    """CLI tests for `specdat extension remove` confirmation prompt wording."""
 
     def _install_ext(self, project_dir, ext_dir):
         """Install extension and return the manager."""
@@ -10612,7 +10612,7 @@ class TestExtensionRemoveCLI:
 
         manager = self._install_ext(project_dir, extension_dir)
         # Inject registered_commands with 1 entry so cmd_count == 1
-        manager.registry.update("test-ext", {"registered_commands": {"claude": ["speckit.test-ext.hello"]}})
+        manager.registry.update("test-ext", {"registered_commands": {"claude": ["specdat.test-ext.hello"]}})
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir):
@@ -10635,7 +10635,7 @@ class TestExtensionRemoveCLI:
 
         manager = self._install_ext(project_dir, extension_dir)
         # Inject registered_commands with 2 entries so cmd_count == 2
-        manager.registry.update("test-ext", {"registered_commands": {"claude": ["speckit.test-ext.hello", "speckit.test-ext.run"]}})
+        manager.registry.update("test-ext", {"registered_commands": {"claude": ["specdat.test-ext.hello", "specdat.test-ext.run"]}})
 
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir):
@@ -10681,7 +10681,7 @@ class TestExtensionRemoveCLI:
 
         assert result.exit_code == 0, result.output
         assert ".specify/extensions/.backup/[red]bad[/red]/" in result.output
-        assert "specify extension add [red]bad[/red]" in result.output
+        assert "specdat extension add [red]bad[/red]" in result.output
 
 
 class TestExtensionStateCLI:
@@ -10755,7 +10755,7 @@ class TestExtensionStateCLI:
             )
 
         assert result.exit_code == 0, result.output
-        assert "specify extension enable [red]bad[/red]" in result.output
+        assert "specdat extension enable [red]bad[/red]" in result.output
 
 
 class TestClineExtensionHyphenation:
@@ -10795,15 +10795,15 @@ class TestClineExtensionHyphenation:
                 "license": "MIT",
             },
             "requires": {
-                "speckit_version": ">=0.1.0",
+                "specdat_version": ">=0.1.0",
             },
             "provides": {
                 "commands": [
                     {
-                        "name": "speckit.mock-ext.hello",
+                        "name": "specdat.mock-ext.hello",
                         "file": "commands/hello.md",
                         "description": "Test hello command",
-                        "aliases": ["speckit.mock-ext.greet"]
+                        "aliases": ["specdat.mock-ext.greet"]
                     }
                 ]
             }
@@ -10815,18 +10815,18 @@ class TestClineExtensionHyphenation:
         commands_dir = ext_dir / "commands"
         commands_dir.mkdir()
 
-        # Command file with dotted speckit references in frontmatter and body
+        # Command file with dotted specdat references in frontmatter and body
         cmd_content = """---
 description: "Test hello command"
-agent: speckit.tasks
+agent: specdat.tasks
 handoffs:
-  - agent: speckit.iterate.start
+  - agent: specdat.iterate.start
     message: "Hand off to start"
 ---
 
 # Test Hello Command
 
-Please refer to speckit.mock-ext.greet for instructions.
+Please refer to specdat.mock-ext.greet for instructions.
 $ARGUMENTS
 """
         (commands_dir / "hello.md").write_text(cmd_content, encoding="utf-8")
@@ -10841,7 +10841,7 @@ $ARGUMENTS
 
         project_dir, ext_dir, cline_workflows_dir = self._setup_mock_extension(tmp_path, "cline")
 
-        # 3. Run specify extension add
+        # 3. Run specdat extension add
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir):
             result = runner.invoke(
@@ -10849,15 +10849,15 @@ $ARGUMENTS
             )
 
         # Verify CLI printed hyphenated commands
-        # Note: We assert that the primary command 'speckit-mock-ext-hello' is printed,
-        # but we do not assert that the alias 'speckit-mock-ext-greet' is printed in the console
+        # Note: We assert that the primary command 'specdat-mock-ext-hello' is printed,
+        # but we do not assert that the alias 'specdat-mock-ext-greet' is printed in the console
         # because manifest.commands only lists primary commands.
-        assert "speckit-mock-ext-hello" in result.output
-        assert "speckit.mock-ext.hello" not in result.output
+        assert "specdat-mock-ext-hello" in result.output
+        assert "specdat.mock-ext.hello" not in result.output
 
         # Verify on-disk command names are hyphenated
-        hello_file = cline_workflows_dir / "speckit-mock-ext-hello.md"
-        greet_file = cline_workflows_dir / "speckit-mock-ext-greet.md"
+        hello_file = cline_workflows_dir / "specdat-mock-ext-hello.md"
+        greet_file = cline_workflows_dir / "specdat-mock-ext-greet.md"
 
         assert hello_file.exists()
         assert greet_file.exists()
@@ -10865,12 +10865,12 @@ $ARGUMENTS
         # Verify frontmatter in the generated files is recursively hyphenated
         hello_text = hello_file.read_text(encoding="utf-8")
         hello_fm, hello_body = CommandRegistrar.parse_frontmatter(hello_text)
-        assert hello_fm["agent"] == "speckit-tasks"
-        assert hello_fm["handoffs"][0]["agent"] == "speckit-iterate-start"
+        assert hello_fm["agent"] == "specdat-tasks"
+        assert hello_fm["handoffs"][0]["agent"] == "specdat-iterate-start"
 
         # Verify body references are hyphenated for Cline
-        assert "speckit-mock-ext-greet" in hello_body
-        assert "speckit.mock-ext.greet" not in hello_body
+        assert "specdat-mock-ext-greet" in hello_body
+        assert "specdat.mock-ext.greet" not in hello_body
 
     def test_non_cline_extension_no_hyphenation(self, tmp_path):
         from typer.testing import CliRunner
@@ -10880,7 +10880,7 @@ $ARGUMENTS
 
         project_dir, ext_dir, agents_commands_dir = self._setup_mock_extension(tmp_path, "amp")
 
-        # 3. Run specify extension add
+        # 3. Run specdat extension add
         runner = CliRunner()
         with patch.object(Path, "cwd", return_value=project_dir):
             result = runner.invoke(
@@ -10888,15 +10888,15 @@ $ARGUMENTS
             )
 
         # Verify CLI printed dotted commands
-        # Note: We assert that the primary command 'speckit.mock-ext.hello' is printed,
-        # but we do not assert that the alias 'speckit.mock-ext.greet' is printed in the console
+        # Note: We assert that the primary command 'specdat.mock-ext.hello' is printed,
+        # but we do not assert that the alias 'specdat.mock-ext.greet' is printed in the console
         # because manifest.commands only lists primary commands.
-        assert "speckit.mock-ext.hello" in result.output
-        assert "speckit-mock-ext-hello" not in result.output
+        assert "specdat.mock-ext.hello" in result.output
+        assert "specdat-mock-ext-hello" not in result.output
 
         # Verify on-disk command names are dotted
-        hello_file = agents_commands_dir / "speckit.mock-ext.hello.md"
-        greet_file = agents_commands_dir / "speckit.mock-ext.greet.md"
+        hello_file = agents_commands_dir / "specdat.mock-ext.hello.md"
+        greet_file = agents_commands_dir / "specdat.mock-ext.greet.md"
 
         assert hello_file.exists()
         assert greet_file.exists()
@@ -10904,16 +10904,16 @@ $ARGUMENTS
         # Verify frontmatter references are still dotted
         hello_text = hello_file.read_text(encoding="utf-8")
         hello_fm, hello_body = CommandRegistrar.parse_frontmatter(hello_text)
-        assert hello_fm["agent"] == "speckit.tasks"
-        assert hello_fm["handoffs"][0]["agent"] == "speckit.iterate.start"
+        assert hello_fm["agent"] == "specdat.tasks"
+        assert hello_fm["handoffs"][0]["agent"] == "specdat.iterate.start"
 
         # Verify body references are still dotted for non-Cline
-        assert "speckit.mock-ext.greet" in hello_body
-        assert "speckit-mock-ext-greet" not in hello_body
+        assert "specdat.mock-ext.greet" in hello_body
+        assert "specdat-mock-ext-greet" not in hello_body
 
 
 class TestExtensionForceCLI:
-    """CLI tests for `specify extension add --dev --force`."""
+    """CLI tests for `specdat extension add --dev --force`."""
 
     def _create_minimal_extension(self, base_dir: str | Path, ext_id: str = "test-ext") -> Path:
         """Create a minimal extension directory with manifest."""
@@ -10931,11 +10931,11 @@ class TestExtensionForceCLI:
                 "version": "1.0.0",
                 "description": "Test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [
                     {
-                        "name": f"speckit.{ext_id}.hello",
+                        "name": f"specdat.{ext_id}.hello",
                         "file": "commands/hello.md",
                         "description": "Test command",
                     }
@@ -11064,20 +11064,20 @@ class TestConfigManagerEnvPrefixCollision:
     """Prefix-colliding env vars must not crash or clobber nested config."""
 
     def test_scalar_then_nested_yields_nested(self, tmp_path, monkeypatch):
-        """SPECKIT_X_CONNECTION=x then SPECKIT_X_CONNECTION_URL=y.
+        """SPECDAT_X_CONNECTION=x then SPECDAT_X_CONNECTION_URL=y.
 
         The scalar-first order previously raised TypeError ('str' object
         does not support item assignment) when the walk indexed into 'x'.
         """
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION", "x")
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION_URL", "y")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION", "x")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION_URL", "y")
         cm = ConfigManager(tmp_path, "testext")
         assert cm._get_env_config() == {"connection": {"url": "y"}}
 
     def test_nested_then_scalar_does_not_clobber(self, tmp_path, monkeypatch):
         """Reverse order previously returned {'connection': 'x'}, losing url."""
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION_URL", "y")
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION", "x")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION_URL", "y")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION", "x")
         cm = ConfigManager(tmp_path, "testext")
         assert cm._get_env_config() == {"connection": {"url": "y"}}
 
@@ -11092,8 +11092,8 @@ class TestConfigManagerEnvPrefixCollision:
         (ext_dir / "testext-config.yml").write_text(
             "connection:\n  url: https://example.com\n", encoding="utf-8"
         )
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION", "x")
-        monkeypatch.setenv("SPECKIT_TESTEXT_CONNECTION_URL", "y")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION", "x")
+        monkeypatch.setenv("SPECDAT_TESTEXT_CONNECTION_URL", "y")
         executor = HookExecutor(tmp_path)
         # Exercise the public API: before the fix the TypeError was swallowed
         # by should_execute_hook's `except Exception: return False`, so the
@@ -11103,10 +11103,10 @@ class TestConfigManagerEnvPrefixCollision:
         ) is True
 
     def test_malformed_env_names_ignored(self, tmp_path, monkeypatch):
-        """A name with no key (SPECKIT_X_) or empty parts (consecutive
+        """A name with no key (SPECDAT_X_) or empty parts (consecutive
         underscores) must not create an entry under an empty key."""
-        monkeypatch.setenv("SPECKIT_TESTEXT_", "orphan")  # no key at all
-        monkeypatch.setenv("SPECKIT_TESTEXT_A__B", "z")   # empty middle part
+        monkeypatch.setenv("SPECDAT_TESTEXT_", "orphan")  # no key at all
+        monkeypatch.setenv("SPECDAT_TESTEXT_A__B", "z")   # empty middle part
         cm = ConfigManager(tmp_path, "testext")
         cfg = cm._get_env_config()
         assert "" not in cfg
@@ -11117,10 +11117,10 @@ class TestConfigManagerCrossExtensionEnvLeak:
     """Cross-extension env-var leak: a longer, co-installed sibling ID must
     own its own env vars instead of leaking them into a shorter-prefix sibling.
 
-    Before the fix, ``SPECKIT_GIT_HOOKS_URL`` (intended for a ``git-hooks``
+    Before the fix, ``SPECDAT_GIT_HOOKS_URL`` (intended for a ``git-hooks``
     extension) also surfaced inside the ``git`` extension's config as
-    ``{'hooks': {'url': ...}}`` because ``SPECKIT_GIT_`` is a strict prefix of
-    ``SPECKIT_GIT_HOOKS_``.
+    ``{'hooks': {'url': ...}}`` because ``SPECDAT_GIT_`` is a strict prefix of
+    ``SPECDAT_GIT_HOOKS_``.
     """
 
     def _install(self, project_root, ext_id):
@@ -11132,11 +11132,11 @@ class TestConfigManagerCrossExtensionEnvLeak:
         ExtensionRegistry(extensions_dir).add(ext_id, {})
 
     def test_sibling_owns_longer_prefix_env(self, tmp_path, monkeypatch):
-        """SPECKIT_GIT_HOOKS_URL belongs to git-hooks when co-installed with git."""
+        """SPECDAT_GIT_HOOKS_URL belongs to git-hooks when co-installed with git."""
         self._install(tmp_path, "git")
         self._install(tmp_path, "git-hooks")
-        monkeypatch.setenv("SPECKIT_GIT_URL", "for_git")
-        monkeypatch.setenv("SPECKIT_GIT_HOOKS_URL", "for_git_hooks")
+        monkeypatch.setenv("SPECDAT_GIT_URL", "for_git")
+        monkeypatch.setenv("SPECDAT_GIT_HOOKS_URL", "for_git_hooks")
 
         git_cfg = ConfigManager(tmp_path, "git")._get_env_config()
         gh_cfg = ConfigManager(tmp_path, "git-hooks")._get_env_config()
@@ -11148,13 +11148,13 @@ class TestConfigManagerCrossExtensionEnvLeak:
 
     def test_no_sibling_installed_keeps_legacy_absorption(self, tmp_path, monkeypatch):
         """Without a longer-prefix sibling installed, the legacy behaviour is
-        preserved: ``SPECKIT_GIT_HOOKS_URL`` is absorbed as a nested key of
+        preserved: ``SPECDAT_GIT_HOOKS_URL`` is absorbed as a nested key of
         the ``git`` extension. This keeps the fix strictly to the *collision*
         case and avoids surprising users who deliberately set a nested key
         via env with no sibling to disambiguate against.
         """
         self._install(tmp_path, "git")
-        monkeypatch.setenv("SPECKIT_GIT_HOOKS_URL", "for_git_hooks")
+        monkeypatch.setenv("SPECDAT_GIT_HOOKS_URL", "for_git_hooks")
 
         cfg = ConfigManager(tmp_path, "git")._get_env_config()
         assert cfg == {"hooks": {"url": "for_git_hooks"}}
@@ -11168,7 +11168,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         """
         self._install(tmp_path, "git")
         self._install(tmp_path, "not-git")
-        monkeypatch.setenv("SPECKIT_GIT_HOOKS_URL", "for_git_hooks")
+        monkeypatch.setenv("SPECDAT_GIT_HOOKS_URL", "for_git_hooks")
 
         cfg = ConfigManager(tmp_path, "git")._get_env_config()
         assert cfg == {"hooks": {"url": "for_git_hooks"}}
@@ -11180,7 +11180,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         """
         self._install(tmp_path, "git")
         self._install(tmp_path, "git-hook")
-        monkeypatch.setenv("SPECKIT_GIT_HOOKS_URL", "for_git_key_hooks")
+        monkeypatch.setenv("SPECDAT_GIT_HOOKS_URL", "for_git_key_hooks")
 
         # git-hook's prefix is 'HOOK_', which does not match 'HOOKS_URL',
         # so 'git' keeps the env var (single-installed semantics).
@@ -11193,7 +11193,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         rather than raising from the sibling scan.
         """
         # Note: no _install call — extensions dir intentionally absent.
-        monkeypatch.setenv("SPECKIT_TESTEXT_URL", "v")
+        monkeypatch.setenv("SPECDAT_TESTEXT_URL", "v")
 
         cfg = ConfigManager(tmp_path, "testext")._get_env_config()
         assert cfg == {"url": "v"}
@@ -11206,7 +11206,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         directory (config files remain, dormant, for a possible reinstall) but
         removes the registry entry. The sibling scan is sourced from the
         registry, so a leftover ``git-hooks/`` directory without a registry
-        entry must not silently discard ``SPECKIT_GIT_HOOKS_*`` from ``git``.
+        entry must not silently discard ``SPECDAT_GIT_HOOKS_*`` from ``git``.
         """
         self._install(tmp_path, "git")
         # Simulate ``remove('git-hooks', keep_config=True)``: dir present,
@@ -11218,7 +11218,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         registry = ExtensionRegistry(tmp_path / ".specify" / "extensions")
         assert "git-hooks" not in registry.keys()
 
-        monkeypatch.setenv("SPECKIT_GIT_HOOKS_URL", "for_git")
+        monkeypatch.setenv("SPECDAT_GIT_HOOKS_URL", "for_git")
 
         cfg = ConfigManager(tmp_path, "git")._get_env_config()
         # git absorbs the var (no registered sibling owns it).
@@ -11238,7 +11238,7 @@ class TestConfigManagerCrossExtensionEnvLeak:
         (extensions_dir / ExtensionRegistry.REGISTRY_FILE).write_bytes(
             b"\xff\xfe invalid utf-8 registry \xc3\x28"
         )
-        monkeypatch.setenv("SPECKIT_TESTEXT_URL", "v")
+        monkeypatch.setenv("SPECDAT_TESTEXT_URL", "v")
 
         # Must not raise; must fall back to the "no siblings" path.
         cfg = ConfigManager(tmp_path, "testext")._get_env_config()
@@ -11249,7 +11249,7 @@ def test_forge_extension_install_listing_hyphenates_command_names(
     extension_dir, project_dir
 ):
     """The post-install 'Provided commands' listing must show hyphenated
-    /speckit-<name> command names for a Forge project (Forge registers
+    /specdat-<name> command names for a Forge project (Forge registers
     hyphenated names), mirroring the existing Cline handling."""
     import json
     import os
@@ -11272,15 +11272,15 @@ def test_forge_extension_install_listing_hyphenates_command_names(
 
     assert result.exit_code == 0, result.output
     # Forge registers hyphenated command names, so the summary must match.
-    assert "speckit-test-ext-hello" in result.output
-    assert "speckit.test-ext.hello" not in result.output
+    assert "specdat-test-ext-hello" in result.output
+    assert "specdat.test-ext.hello" not in result.output
 
 
 def test_forge_extension_info_hyphenates_command_names(
     extension_dir, project_dir, monkeypatch
 ):
     """`extension info` for an installed extension must show hyphenated
-    /speckit-<name> command names on a Forge project, matching the names Forge
+    /specdat-<name> command names on a Forge project, matching the names Forge
     actually registers — the same parity `extension add`'s listing already has.
     """
     import io
@@ -11325,8 +11325,8 @@ def test_forge_extension_info_hyphenates_command_names(
     output = buf.getvalue()
     # The Commands section must render the hyphenated form Forge registers,
     # not the manifest's dotted name.
-    assert "speckit-test-ext-hello" in output, output
-    assert "speckit.test-ext.hello" not in output, output
+    assert "specdat-test-ext-hello" in output, output
+    assert "specdat.test-ext.hello" not in output, output
 
 # ===== Extension Config Scaffolding Tests =====
 
@@ -11349,10 +11349,10 @@ class TestExtensionConfigScaffolding:
                 "license": "MIT",
                 "homepage": "https://github.com/test/test",
             },
-            "requires": {"speckit_version": ">=0.1.0"},
+            "requires": {"specdat_version": ">=0.1.0"},
             "provides": {
                 "commands": [{
-                    "name": "speckit.test-ext.example",
+                    "name": "specdat.test-ext.example",
                     "file": "commands/example.md",
                     "description": "Example command",
                 }],

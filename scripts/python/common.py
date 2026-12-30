@@ -1,4 +1,4 @@
-"""Shared helpers for Spec Kit Python scripts."""
+"""Shared helpers for SpecDat Python scripts."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def resolve_specify_init_dir() -> Path:
         raise SystemExit(1)
     if not (init_root / ".specify").is_dir():
         print(
-            "ERROR: SPECIFY_INIT_DIR is not a Spec Kit project "
+            "ERROR: SPECIFY_INIT_DIR is not a SpecDat project "
             f"(no .specify/ directory): {init_root}",
             file=sys.stderr,
         )
@@ -153,7 +153,7 @@ def resolve_specs_directory(repo_root: Path) -> str:
     """Return the project's specs directory as a repo-relative POSIX path.
 
     Single source of truth is ``specs_directory`` in
-    ``.specify/init-options.json`` (see ``specify init --specs-dir``).
+    ``.specify/init-options.json`` (see ``specdat init --specs-dir``).
     Falls back to ``specs`` when the file is missing, unreadable, or the
     value is not a safe repo-relative path (absolute, drive-qualified, or
     containing ``..`` components).
@@ -631,12 +631,12 @@ def get_invoke_separator(repo_root: Path) -> str:
     return "."
 
 
-def format_speckit_command(command_name: str, repo_root: Path) -> str:
+def format_specdat_command(command_name: str, repo_root: Path) -> str:
     separator = get_invoke_separator(repo_root)
     name = command_name.lstrip("/")
-    if name.startswith("speckit."):
-        name = name[len("speckit.") :]
-    elif name.startswith("speckit-"):
-        name = name[len("speckit-") :]
+    if name.startswith("specdat."):
+        name = name[len("specdat.") :]
+    elif name.startswith("specdat-"):
+        name = name[len("specdat-") :]
     name = name.replace(".", separator)
-    return f"/speckit{separator}{name}"
+    return f"/specdat{separator}{name}"

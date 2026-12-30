@@ -1,4 +1,4 @@
-"""Static guard: the Specify CLI source must contain no agent-context lifecycle code.
+"""Static guard: the SpecDat CLI source must contain no agent-context lifecycle code.
 
 The ``agent-context`` extension is a full opt-in and owns its own lifecycle. The
 Python codebase (``src/specify_cli/**``) must therefore not reference any of the

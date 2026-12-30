@@ -63,19 +63,19 @@ class TestVibeIntegration(SkillsIntegrationTests):
         skills_dir = tmp_path / ".vibe" / "skills"
         assert skills_dir.is_dir()
 
-        plan_skill = skills_dir / "speckit-plan" / "SKILL.md"
+        plan_skill = skills_dir / "specdat-plan" / "SKILL.md"
         assert plan_skill.exists()
 
         content = plan_skill.read_text(encoding="utf-8")
         assert "{SCRIPT}" not in content
         assert "{ARGS}" not in content
         assert "__AGENT__" not in content
-        assert "__SPECKIT_COMMAND_" not in content, "unprocessed __SPECKIT_COMMAND_*__"
-        assert "/speckit." not in content, "skills agent must use /speckit-<name> not /speckit.<name>"
+        assert "__SPECDAT_COMMAND_" not in content, "unprocessed __SPECDAT_COMMAND_*__"
+        assert "/specdat." not in content, "skills agent must use /specdat-<name> not /specdat.<name>"
 
         parts = content.split("---", 2)
         parsed = yaml.safe_load(parts[1])
-        assert parsed["name"] == "speckit-plan"
+        assert parsed["name"] == "specdat-plan"
         assert parsed["user-invocable"] is True
         assert parsed["disable-model-invocation"] is False
         assert parsed["metadata"]["source"] == "templates/commands/plan.md"
@@ -100,7 +100,7 @@ class TestVibeIntegration(SkillsIntegrationTests):
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text
+                assert "<!-- SPECDAT START -->" not in text
 
     def test_teardown_does_not_touch_existing_context_file(self, tmp_path):
         """A user-authored context file is left intact on teardown."""
@@ -143,8 +143,8 @@ class TestVibeTomlMerging:
 
     def test_generated_toml_is_valid_and_schema_conformant(self, tmp_path):
         self._install(tmp_path, {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "Edit|Write"}],
-            "stop": [{"command": "speckit.session.finish"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "Edit|Write"}],
+            "stop": [{"command": "specdat.session.finish"}],
         })
         data = self._parse(tmp_path)
         hooks = data["hooks"]
@@ -152,7 +152,7 @@ class TestVibeTomlMerging:
         by_type = {h["type"]: h for h in hooks}
         assert set(by_type) == {"pre_tool", "post_agent"}
         for h in hooks:
-            assert h["name"].startswith("speckit-")
+            assert h["name"].startswith("specdat-")
             assert isinstance(h["command"], str) and h["command"]
             assert isinstance(h["timeout"], int)
         # Canonical Claude-style regex matcher lands in Vibe's `match`
@@ -164,15 +164,15 @@ class TestVibeTomlMerging:
 
     def test_wildcard_matcher_omitted(self, tmp_path):
         self._install(tmp_path, {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "*"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "*"}],
         })
         (hook,) = self._parse(tmp_path)["hooks"]
         assert "match" not in hook
 
     def test_unsupported_events_are_skipped(self, tmp_path, capsys):
         self._install(tmp_path, {
-            "session_start": [{"command": "speckit.agent-context.update"}],
-            "pre_tool_use": [{"command": "speckit.tdd.validate"}],
+            "session_start": [{"command": "specdat.agent-context.update"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate"}],
         })
         hooks = self._parse(tmp_path)["hooks"]
         assert [h["type"] for h in hooks] == ["pre_tool"]
@@ -182,8 +182,8 @@ class TestVibeTomlMerging:
         """Vibe drops duplicate hook names, so shared command stems must not collide."""
         self._install(tmp_path, {
             "pre_tool_use": [
-                {"command": "speckit.tdd.validate"},
-                {"command": "speckit.other.validate"},
+                {"command": "specdat.tdd.validate"},
+                {"command": "specdat.other.validate"},
             ],
         })
         hooks = self._parse(tmp_path)["hooks"]
@@ -191,13 +191,13 @@ class TestVibeTomlMerging:
         names = [h["name"] for h in hooks]
         assert len(set(names)) == 2
         commands = " ".join(h["command"] for h in hooks)
-        assert "speckit.tdd.validate" in commands
-        assert "speckit.other.validate" in commands
+        assert "specdat.tdd.validate" in commands
+        assert "specdat.other.validate" in commands
 
     def test_reinstall_is_idempotent(self, tmp_path):
         events = {
-            "pre_tool_use": [{"command": "speckit.tdd.validate", "matcher": "Bash"}],
-            "stop": [{"command": "speckit.session.finish"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate", "matcher": "Bash"}],
+            "stop": [{"command": "specdat.session.finish"}],
         }
         self._install(tmp_path, events)
         first = self._parse(tmp_path)["hooks"]
@@ -218,7 +218,7 @@ class TestVibeTomlMerging:
         config_path.write_text(user_block, encoding="utf-8")
 
         integration, manifest = self._install(tmp_path, {
-            "pre_tool_use": [{"command": "speckit.tdd.validate"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate"}],
         })
         merged = self._parse(tmp_path)["hooks"]
         assert len(merged) == 2
@@ -233,8 +233,8 @@ class TestVibeTomlMerging:
         plain text is reported as a hook failure. Every generated hook command
         must therefore pass the hook_specific_output envelope to the dispatcher."""
         self._install(tmp_path, {
-            "pre_tool_use": [{"command": "speckit.tdd.validate"}],
-            "stop": [{"command": "speckit.session.finish"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate"}],
+            "stop": [{"command": "specdat.session.finish"}],
         })
         for hook in self._parse(tmp_path)["hooks"]:
             assert hook["command"].endswith(" hook_specific_output"), hook["name"]
@@ -250,7 +250,7 @@ class TestVibeTomlMerging:
             events_mod, "_resolve_interpreter",
             lambda root: r"C:\Program Files\Python\python.exe",
         )
-        self._install(tmp_path, {"pre_tool_use": [{"command": "speckit.tdd.validate"}]})
+        self._install(tmp_path, {"pre_tool_use": [{"command": "specdat.tdd.validate"}]})
         (hook,) = self._parse(tmp_path)["hooks"]
         assert hook["command"].startswith('"C:\\Program Files\\Python\\python.exe" ')
         assert "'" not in hook["command"]
@@ -265,7 +265,7 @@ class TestVibeTomlMerging:
             events_mod, "_resolve_interpreter",
             lambda root: "/opt/my venv/bin/python3",
         )
-        self._install(tmp_path, {"pre_tool_use": [{"command": "speckit.tdd.validate"}]})
+        self._install(tmp_path, {"pre_tool_use": [{"command": "specdat.tdd.validate"}]})
         (hook,) = self._parse(tmp_path)["hooks"]
         assert hook["command"].startswith("'/opt/my venv/bin/python3' ")
 
@@ -293,7 +293,7 @@ class TestVibeTomlMerging:
 
     def test_teardown_deletes_file_without_user_content(self, tmp_path):
         integration, manifest = self._install(tmp_path, {
-            "pre_tool_use": [{"command": "speckit.tdd.validate"}],
+            "pre_tool_use": [{"command": "specdat.tdd.validate"}],
         })
         assert (tmp_path / ".vibe" / "hooks.toml").is_file()
         remove_integration_events(integration, tmp_path, manifest)

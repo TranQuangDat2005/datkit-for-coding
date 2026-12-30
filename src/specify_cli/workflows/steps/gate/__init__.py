@@ -23,7 +23,7 @@ class GateStep(StepBase):
     When running in an interactive terminal, prompts the user to choose
     an option (e.g. approve / reject).  Falls back to ``PAUSED`` when
     stdin is not a TTY (CI, piped input) so the run can be resumed
-    later with ``specify workflow resume``.
+    later with ``specdat workflow resume``.
 
     The user's choice is stored in ``output.choice``.  ``on_reject``
     controls abort / skip / retry behaviour.  ``verdict_input`` can name a

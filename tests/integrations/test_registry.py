@@ -227,7 +227,7 @@ class TestMultiInstallSafeContracts:
         # manifest's contents are independent of install order and of which other
         # integrations are co-installed. The parametrized rotations keep the
         # aggregate setup while placing each safe integration first once, so each
-        # one still exercises the `specify init --integration ...` path.
+        # one still exercises the `specdat init --integration ...` path.
         original_cwd = os.getcwd()
         try:
             os.chdir(project_root)
@@ -279,7 +279,7 @@ class TestMultiInstallSafeContracts:
         (issue #3471).
 
         Before the fix, co-installing kiro-cli alongside another integration
-        left ``specify integration status`` permanently in ERROR
+        left ``specdat integration status`` permanently in ERROR
         (``unsafe-multi-install``) with no way to acknowledge it. The
         parametrized isolation/manifest contracts above already exercise
         kiro-cli once the flag is set; this pins the declaration itself so a

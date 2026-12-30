@@ -3,7 +3,7 @@ description: Create or update the project constitution, then propagate the amend
 strategy: wrap
 handoffs:
   - label: Build Specification
-    agent: speckit.specify
+    agent: specdat.specify
     prompt: Implement the feature specification based on the updated constitution. I want to build...
 ---
 
@@ -31,15 +31,15 @@ so the dependent artifacts reflect the amended principles:
    constitution adds/removes mandatory sections or constraints.
 3. Read `.specify/templates/tasks-template.md` and ensure task categorization reflects new or
    removed principle-driven task types (e.g., observability, versioning, testing discipline).
-4. Read each installed Spec Kit command file for your agent (including this one) — named
-   `speckit.*` or `speckit-*` (dot or hyphen depending on the agent), or laid out as
-   `speckit-<name>/SKILL.md` for skills-based integrations, e.g. in `.github/agents/`,
+4. Read each installed SpecDat command file for your agent (including this one) — named
+   `specdat.*` or `specdat-*` (dot or hyphen depending on the agent), or laid out as
+   `specdat-<name>/SKILL.md` for skills-based integrations, e.g. in `.github/agents/`,
    `.github/skills/`, `.claude/skills/`, or your agent's equivalent commands directory — to verify
    no outdated references (CLAUDE-only or other agent-specific names) remain when generic guidance
    is required. **Only hand-edit a command file if it is a project-local file not managed by a
    preset or extension.** Command files that are composed from the resolution stack (anything
    provided or wrapped by a preset/extension) must be regenerated through the stack — do **not**
-   edit them in place, because reconciliation (`specify integration use`, `specify integration
+   edit them in place, because reconciliation (`specdat integration use`, `specdat integration
    upgrade`, or any preset/extension install/remove) will clobber the edits.
 5. Read any runtime guidance docs (e.g., `README.md`, `docs/quickstart.md`, or agent-specific
    guidance files if present) and update references to principles that changed.

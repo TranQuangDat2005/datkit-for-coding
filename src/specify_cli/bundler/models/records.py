@@ -110,7 +110,7 @@ def _check_schema_version(value: Any, *, path: Path, required: bool) -> None:
     if seen.split(".")[0] != RECORDS_SCHEMA_VERSION.split(".")[0]:
         raise BundlerError(
             f"Unsupported records schema version '{seen}' at {path}; this "
-            f"Spec Kit understands version {RECORDS_SCHEMA_VERSION}. The file may "
+            f"SpecDat understands version {RECORDS_SCHEMA_VERSION}. The file may "
             "have been written by a newer version or is corrupt."
         )
 

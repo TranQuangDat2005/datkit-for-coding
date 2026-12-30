@@ -15,7 +15,7 @@ function Test-HasGit {
     }
 }
 
-function Get-SpecKitEffectiveBranchName {
+function Get-SpecDatEffectiveBranchName {
     param([string]$Branch)
     if ($Branch -match '^([^/]+)/([^/]+)$') {
         return $Matches[2]
@@ -36,7 +36,7 @@ function Test-FeatureBranch {
     }
 
     $raw = $Branch
-    $Branch = Get-SpecKitEffectiveBranchName $raw
+    $Branch = Get-SpecDatEffectiveBranchName $raw
     $featureSegment = ($Branch -split '/')[-1]
 
     # Accept sequential prefix (3+ digits), at the start or after namespace

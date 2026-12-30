@@ -46,7 +46,7 @@ class OpencodeIntegration(MarkdownIntegration):
     ) -> list[str] | None:
         args = [self._resolve_executable(), "run"]
         # Apply operator-injected extra args before the prompt-derived
-        # --command and the canonical --format/-m flags so Spec Kit's
+        # --command and the canonical --format/-m flags so SpecDat's
         # later appends remain authoritative under repeated-flag CLI
         # semantics.
         self._apply_extra_args_env_var(args)

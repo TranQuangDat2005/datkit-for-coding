@@ -31,7 +31,7 @@ from .resolver import InstallPlan
 
 
 class PrimitiveInstaller(Protocol):
-    """Adapter over the existing Spec Kit primitive install/remove machinery."""
+    """Adapter over the existing SpecDat primitive install/remove machinery."""
 
     def is_installed(self, project_root: Path, component: ComponentRef) -> bool: ...
 
@@ -71,7 +71,7 @@ def install_bundle(
     were already installed beforehand — including those re-applied when *refresh*
     is True — are never rolled back.
 
-    When *refresh* is True (used by ``specify bundle update``), components that
+    When *refresh* is True (used by ``specdat bundle update``), components that
     are already installed are re-applied through the primitive machinery so they
     are brought up to the plan's pinned versions, rather than skipped. Primitive
     config (e.g. preset priority overrides) is preserved by the underlying
@@ -82,7 +82,7 @@ def install_bundle(
     already present and *refresh* is False it is skipped without verifying that
     the on-disk version matches the manifest pin. Pins are therefore only
     guaranteed to be applied when the bundler actually performs an install or a
-    refresh; running ``specify bundle update`` re-applies every owned component
+    refresh; running ``specdat bundle update`` re-applies every owned component
     at its pinned version.
     """
     records = load_records(project_root)

@@ -150,7 +150,7 @@ def _load_core_common(project_root: Path | None):
     for relative in (".specify/scripts/python/common.py", "scripts/python/common.py"):
         candidate = project_root / relative
         if candidate.is_file():
-            spec = importlib.util.spec_from_file_location("speckit_core_common", candidate)
+            spec = importlib.util.spec_from_file_location("specdat_core_common", candidate)
             if spec is None or spec.loader is None:
                 continue
             module = importlib.util.module_from_spec(spec)
@@ -439,7 +439,7 @@ def main(argv: list[str]) -> int:
         core is None or not hasattr(core, "resolve_specify_init_dir")
     ):
         _err(
-            "Error: SPECIFY_INIT_DIR requires updated Spec Kit core scripts "
+            "Error: SPECIFY_INIT_DIR requires updated SpecDat core scripts "
             "(common.py with resolve_specify_init_dir), which were not found."
         )
         return 1

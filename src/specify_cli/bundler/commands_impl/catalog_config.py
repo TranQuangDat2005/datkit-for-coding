@@ -57,7 +57,7 @@ def _read(project_root: Path) -> list[dict]:
     ):
         raise BundlerError(
             f"Unsupported catalog config schema version "
-            f"'{str(schema_version).strip()}' at {path}; this Spec Kit "
+            f"'{str(schema_version).strip()}' at {path}; this SpecDat "
             f"understands version {CONFIG_SCHEMA_VERSION}. The file may have been "
             "written by a newer version or is corrupt."
         )

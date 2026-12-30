@@ -1,4 +1,4 @@
-"""Contract test for the `specify bundle` CLI surface (Typer integration).
+"""Contract test for the `specdat bundle` CLI surface (Typer integration).
 
 Exercises the wired commands end-to-end via CliRunner against a temp project,
 asserting exit codes and the cross-cutting error guarantees from
@@ -40,7 +40,7 @@ def _configure_markup_catalog(project: Path, **overrides: object) -> dict:
         author="[cyan]Markup Author[/cyan]",
         license="[bold]Markup License[/bold]",
         download_url="https://example.com/markup-bundle.zip",
-        requires={"speckit_version": "[italic]>=0.1.0[/italic]"},
+        requires={"specdat_version": "[italic]>=0.1.0[/italic]"},
         **overrides,
     )
     catalog = project / "markup-catalog.json"
@@ -98,7 +98,7 @@ def test_commands_outside_project_fail_with_guidance(tmp_path: Path, monkeypatch
     monkeypatch.chdir(tmp_path)  # no .specify/
     result = runner.invoke(app, ["bundle", "list"])
     assert result.exit_code == 1
-    assert "Spec Kit project" in result.output
+    assert "SpecDat project" in result.output
 
 
 def test_remove_reports_clean_error_when_primitive_raises_raw_exception(
@@ -107,7 +107,7 @@ def test_remove_reports_clean_error_when_primitive_raises_raw_exception(
     """A raw exception from a primitive installer (e.g. an OSError from an
     unreadable workflow registry surfacing through _WorkflowKindManager's
     fail-closed construction) must not propagate uncaught through
-    `specify bundle remove` -- the command only catches BundlerError, so
+    `specdat bundle remove` -- the command only catches BundlerError, so
     without a conversion at the remove_bundle boundary this would exit
     with an unhandled exception and empty/raw output instead of a clean,
     actionable message, and no removal side effects should occur either."""
@@ -120,7 +120,7 @@ def test_remove_reports_clean_error_when_primitive_raises_raw_exception(
 
     manifest = BundleManifest.from_dict(valid_manifest_dict())
     plan = resolve_install_plan(
-        manifest, speckit_version="0.11.2", active_integration="copilot"
+        manifest, specdat_version="0.11.2", active_integration="copilot"
     )
     install_bundle(project, plan, FakeInstaller(), manifest=manifest)
 
@@ -154,7 +154,7 @@ def test_fail_writes_error_to_stderr_not_stdout(capsys):
 
 def test_search_works_without_a_project(tmp_path: Path, monkeypatch):
     # Discovery commands fall back to the built-in/user catalog stack and must
-    # not require a Spec Kit project (matches README/quickstart examples).
+    # not require a SpecDat project (matches README/quickstart examples).
     monkeypatch.chdir(tmp_path)  # no .specify/
     result = runner.invoke(app, ["bundle", "search", "--offline", "--json"])
     assert result.exit_code == 0, result.output
@@ -184,7 +184,7 @@ def test_info_unknown_bundle_without_project_reports_not_found(tmp_path: Path, m
     result = runner.invoke(app, ["bundle", "info", "does-not-exist", "--offline"])
     # Reaches catalog resolution (not the project gate) and reports a clean miss.
     assert result.exit_code == 1
-    assert "Spec Kit project" not in result.output
+    assert "SpecDat project" not in result.output
 
 
 def test_catalog_list_shows_builtin_defaults(project: Path):
@@ -265,7 +265,7 @@ def test_validate_accepts_valid_manifest(project: Path):
 def test_validate_escapes_manifest_markup_in_errors(project: Path):
     data = valid_manifest_dict()
     # An invalid constraint is echoed back inside the validation error.
-    data["requires"] = {"speckit_version": ">=1.0[/bold]"}
+    data["requires"] = {"specdat_version": ">=1.0[/bold]"}
     (project / "bundle.yml").write_text(yaml.safe_dump(data), encoding="utf-8")
 
     result = runner.invoke(app, ["bundle", "validate", "--offline"])
@@ -471,7 +471,7 @@ def test_info_escapes_catalog_markup(project: Path, monkeypatch):
         entry["description"],
         entry["author"],
         entry["license"],
-        entry["requires"]["speckit_version"],
+        entry["requires"]["specdat_version"],
         MARKUP_SOURCE_ID,
         "[conceal]markup-integration[/conceal]",
         "[reverse]markup-component[/reverse]",

@@ -70,7 +70,7 @@ class TomlIntegrationTests:
         cmd_files = [f for f in created if "scripts" not in f.parts]
         for f in cmd_files:
             assert f.exists()
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.name.endswith(".toml")
 
     def test_setup_writes_to_correct_directory(self, tmp_path):
@@ -100,7 +100,7 @@ class TomlIntegrationTests:
             assert "{SCRIPT}" not in content, f"{f.name} has unprocessed {{SCRIPT}}"
             assert "__AGENT__" not in content, f"{f.name} has unprocessed __AGENT__"
             assert "{ARGS}" not in content, f"{f.name} has unprocessed {{ARGS}}"
-            assert "__SPECKIT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECKIT_COMMAND_*__"
+            assert "__SPECDAT_COMMAND_" not in content, f"{f.name} has unprocessed __SPECDAT_COMMAND_*__"
 
     def test_toml_has_description(self, tmp_path):
         """Every TOML command file should have a description key."""
@@ -375,7 +375,7 @@ class TomlIntegrationTests:
         for path in tmp_path.rglob("*"):
             if path.is_file():
                 text = path.read_text(encoding="utf-8", errors="ignore")
-                assert "<!-- SPECKIT START -->" not in text, (
+                assert "<!-- SPECDAT START -->" not in text, (
                     f"Setup wrote a managed context section into {path} for {self.KEY}"
                 )
 
@@ -454,7 +454,7 @@ class TomlIntegrationTests:
         i = get_integration(self.KEY)
         cmd_dir = i.commands_dest(project)
         assert cmd_dir.is_dir(), f"Commands directory {cmd_dir} not created"
-        commands = sorted(cmd_dir.glob("speckit.*.toml"))
+        commands = sorted(cmd_dir.glob("specdat.*.toml"))
         assert len(commands) > 0, f"No command files in {cmd_dir}"
 
 
@@ -481,13 +481,13 @@ class TomlIntegrationTests:
 
         # Command files (.toml)
         for stem in self.COMMAND_STEMS:
-            files.append(f"{cmd_dir}/speckit.{stem}.toml")
+            files.append(f"{cmd_dir}/specdat.{stem}.toml")
 
         # Framework files
         files.append(".specify/integration.json")
         files.append(".specify/init-options.json")
         files.append(f".specify/integrations/{self.KEY}.manifest.json")
-        files.append(".specify/integrations/speckit.manifest.json")
+        files.append(".specify/integrations/specdat.manifest.json")
         files.append(".specify/.gitignore")
 
         if script_variant == "sh":
@@ -523,7 +523,7 @@ class TomlIntegrationTests:
         files.append(".specify/memory/.constitution-template.json")
         files.append(".specify/memory/constitution.md")
         # Bundled workflow
-        files.append(".specify/workflows/speckit/workflow.yml")
+        files.append(".specify/workflows/specdat/workflow.yml")
         files.append(".specify/workflows/workflow-registry.json")
 
 
@@ -531,7 +531,7 @@ class TomlIntegrationTests:
         return sorted(files)
 
     def test_complete_file_inventory_sh(self, tmp_path):
-        """Every file produced by specify init --integration <key> --script sh."""
+        """Every file produced by specdat init --integration <key> --script sh."""
         from typer.testing import CliRunner
         from specify_cli import app
 
@@ -566,7 +566,7 @@ class TomlIntegrationTests:
         )
 
     def test_complete_file_inventory_ps(self, tmp_path):
-        """Every file produced by specify init --integration <key> --script ps."""
+        """Every file produced by specdat init --integration <key> --script ps."""
         from typer.testing import CliRunner
         from specify_cli import app
 

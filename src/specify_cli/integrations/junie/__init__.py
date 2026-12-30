@@ -13,7 +13,7 @@ from typing import Any
 _HOOK_COMMAND_NOTE = (
     "- When constructing slash commands from hook command names, "
     "replace dots (`.`) with hyphens (`-`). "
-    "For example, `speckit.git.commit` → `/speckit-git-commit`.\n"
+    "For example, `specdat.git.commit` → `/specdat-git-commit`.\n"
 )
 
 
@@ -27,23 +27,23 @@ def format_junie_command_name(cmd_name: str) -> str:
 
     Examples:
         >>> format_junie_command_name("plan")
-        'speckit-plan'
-        >>> format_junie_command_name("speckit.plan")
-        'speckit-plan'
-        >>> format_junie_command_name("speckit.git.commit")
-        'speckit-git-commit'
+        'specdat-plan'
+        >>> format_junie_command_name("specdat.plan")
+        'specdat-plan'
+        >>> format_junie_command_name("specdat.git.commit")
+        'specdat-git-commit'
 
     Args:
-        cmd_name: Command name in dot notation (speckit.foo.bar),
-                  hyphenated format (speckit-foo-bar), or plain name (foo)
+        cmd_name: Command name in dot notation (specdat.foo.bar),
+                  hyphenated format (specdat-foo-bar), or plain name (foo)
 
     Returns:
-        Hyphenated command name with 'speckit-' prefix
+        Hyphenated command name with 'specdat-' prefix
     """
     cmd_name = cmd_name.replace(".", "-")
 
-    if not cmd_name.startswith("speckit-"):
-        cmd_name = f"speckit-{cmd_name}"
+    if not cmd_name.startswith("specdat-"):
+        cmd_name = f"specdat-{cmd_name}"
 
     return cmd_name
 
@@ -73,9 +73,9 @@ class JunieIntegration(MarkdownIntegration):
         return format_junie_command_name(template_name) + ".md"
 
     def build_command_invocation(self, command_name: str, args: str = "") -> str:
-        """Junie installs hyphenated slash-commands (``/speckit-<name>``), so the
+        """Junie installs hyphenated slash-commands (``/specdat-<name>``), so the
         dispatch invocation must match. The inherited MarkdownIntegration default
-        builds the dotted ``/speckit.<name>``, which references a command Junie
+        builds the dotted ``/specdat.<name>``, which references a command Junie
         never registered. Reuse the same hyphenation as command_filename /
         the injected frontmatter name (see ``format_junie_command_name``),
         mirroring the forge integration.
@@ -128,7 +128,7 @@ class JunieIntegration(MarkdownIntegration):
     def _rewrite_handoff_references(content: str) -> str:
         """Replace dot-notation agent references in handoffs with hyphens."""
         return re.sub(
-            r"(?m)^(\s*agent:\s*)(speckit\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*)",
+            r"(?m)^(\s*agent:\s*)(specdat\.[A-Za-z0-9-_]+(?:\.[A-Za-z0-9-_]+)*)",
             lambda m: f"{m.group(1)}{format_junie_command_name(m.group(2))}",
             content,
         )

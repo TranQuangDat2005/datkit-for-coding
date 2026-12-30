@@ -71,10 +71,10 @@ def _register_builtin_steps() -> None:
 
 _register_builtin_steps()
 
-# The step types Spec Kit ships, snapshotted before any community step can be
+# The step types SpecDat ships, snapshotted before any community step can be
 # loaded. ``load_custom_steps`` adds project-installed ids to the process-global
 # ``STEP_REGISTRY`` and never removes them, so ``STEP_REGISTRY`` cannot answer
-# "is this bundled with Spec Kit?" in a long-lived process: a step loaded for one
+# "is this bundled with SpecDat?" in a long-lived process: a step loaded for one
 # project would look built-in for the next. Callers that need the immutable set
 # (e.g. the bundler's reference checker) must use this instead.
 BUILTIN_STEP_TYPES: frozenset[str] = frozenset(STEP_REGISTRY)
@@ -140,14 +140,14 @@ def load_custom_steps(project_root: Path) -> list[str]:
                 continue
 
             # Sanitize type_key so the synthetic module name is a valid identifier
-            # (e.g. "test-custom" → "_speckit_custom_step_test_custom_<hash>").
+            # (e.g. "test-custom" → "_specdat_custom_step_test_custom_<hash>").
             # The 8-char SHA-256 hash of the original type_key makes the name
             # collision-resistant when different type_keys produce the same
             # sanitized form (e.g. "a-b" and "a_b" both sanitize to "a_b" but
             # have different hashes).
             safe_key = _re.sub(r"[^A-Za-z0-9_]", "_", type_key)
             key_hash = _hashlib.sha256(type_key.encode()).hexdigest()[:8]
-            module_name = f"_speckit_custom_step_{safe_key}_{key_hash}"
+            module_name = f"_specdat_custom_step_{safe_key}_{key_hash}"
 
             # Treat the step directory as a proper package so that relative
             # imports inside the step (e.g. ``from .helpers import …``) work.

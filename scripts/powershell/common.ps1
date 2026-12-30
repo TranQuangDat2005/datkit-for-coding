@@ -12,7 +12,7 @@ try {
 }
 
 # Find repository root by searching upward for .specify directory
-# This is the primary marker for spec-kit projects
+# This is the primary marker for SpecDat projects
 function Find-SpecifyRoot {
     param([string]$StartDir = (Get-Location).Path)
 
@@ -35,7 +35,7 @@ function Find-SpecifyRoot {
 }
 
 # Resolve an explicit SPECIFY_INIT_DIR project override (the directory that
-# *contains* .specify/), for non-interactive / CI use -- e.g. running a Spec Kit
+# *contains* .specify/), for non-interactive / CI use -- e.g. running a SpecDat
 # command against a member project from a monorepo root without cd.
 #
 # Precondition: $env:SPECIFY_INIT_DIR is set. Returns the validated project root,
@@ -57,7 +57,7 @@ function Resolve-SpecifyInitDir {
     $resolved = Resolve-Path -LiteralPath $initDir -ErrorAction SilentlyContinue
     # Resolve-Path also succeeds for files, so check the resolved path is a
     # directory; otherwise a file value would slip through to the less accurate
-    # "not a Spec Kit project" error below.
+    # "not a SpecDat project" error below.
     if (-not $resolved -or -not (Test-Path -LiteralPath $resolved.Path -PathType Container)) {
         [Console]::Error.WriteLine("ERROR: SPECIFY_INIT_DIR does not point to an existing directory: $($env:SPECIFY_INIT_DIR)")
         if ($ReturnNullOnError) { return $null }
@@ -77,7 +77,7 @@ function Resolve-SpecifyInitDir {
         $initRoot = $resolved.Path
     }
     if (-not (Test-Path -LiteralPath (Join-Path $initRoot '.specify') -PathType Container)) {
-        [Console]::Error.WriteLine("ERROR: SPECIFY_INIT_DIR is not a Spec Kit project (no .specify/ directory): $initRoot")
+        [Console]::Error.WriteLine("ERROR: SPECIFY_INIT_DIR is not a SpecDat project (no .specify/ directory): $initRoot")
         if ($ReturnNullOnError) { return $null }
         exit 1
     }
@@ -85,7 +85,7 @@ function Resolve-SpecifyInitDir {
 }
 
 # Get repository root, prioritizing .specify directory
-# This prevents using a parent repository when spec-kit is initialized in a subdirectory
+# This prevents using a parent repository when SpecDat is initialized in a subdirectory
 function Get-RepoRoot {
     param([switch]$ReturnNullOnError)
 
@@ -94,7 +94,7 @@ function Get-RepoRoot {
         return (Resolve-SpecifyInitDir -ReturnNullOnError:$ReturnNullOnError)
     }
 
-    # First, look for .specify directory (spec-kit's own marker)
+    # First, look for .specify directory (SpecDat's own marker)
     $specifyRoot = Find-SpecifyRoot
     if ($specifyRoot) {
         return $specifyRoot
@@ -107,7 +107,7 @@ function Get-RepoRoot {
 
 # Resolve the repository-relative specs directory configured by the project.
 # Single source of truth is specs_directory in .specify/init-options.json
-# (see specify init --specs-dir). Projects without an explicit setting
+# (see specdat init --specs-dir). Projects without an explicit setting
 # retain the standard top-level specs/ directory.
 function Get-SpecsRelativeDirectory {
     param([string]$RepoRoot = (Get-RepoRoot))
@@ -344,11 +344,11 @@ function Test-DirHasFiles {
 function Get-InvokeSeparator {
     param([string]$RepoRoot = (Get-RepoRoot))
 
-    if ($null -eq $script:SpecKitInvokeSeparatorCache) {
-        $script:SpecKitInvokeSeparatorCache = @{}
+    if ($null -eq $script:SpecDatInvokeSeparatorCache) {
+        $script:SpecDatInvokeSeparatorCache = @{}
     }
-    if ($script:SpecKitInvokeSeparatorCache.ContainsKey($RepoRoot)) {
-        return $script:SpecKitInvokeSeparatorCache[$RepoRoot]
+    if ($script:SpecDatInvokeSeparatorCache.ContainsKey($RepoRoot)) {
+        return $script:SpecDatInvokeSeparatorCache[$RepoRoot]
     }
 
     $separator = '.'
@@ -371,11 +371,11 @@ function Get-InvokeSeparator {
         }
     }
 
-    $script:SpecKitInvokeSeparatorCache[$RepoRoot] = $separator
+    $script:SpecDatInvokeSeparatorCache[$RepoRoot] = $separator
     return $separator
 }
 
-function Format-SpecKitCommand {
+function Format-SpecDatCommand {
     param(
         [Parameter(Mandatory = $true)][string]$CommandName,
         [string]$RepoRoot = (Get-RepoRoot)
@@ -383,14 +383,14 @@ function Format-SpecKitCommand {
 
     $separator = Get-InvokeSeparator -RepoRoot $RepoRoot
     $name = $CommandName.TrimStart('/')
-    if ($name.StartsWith('speckit.')) {
+    if ($name.StartsWith('specdat.')) {
         $name = $name.Substring(8)
-    } elseif ($name.StartsWith('speckit-')) {
+    } elseif ($name.StartsWith('specdat-')) {
         $name = $name.Substring(8)
     }
     $name = $name -replace '\.', $separator
 
-    return "/speckit$separator$name"
+    return "/specdat$separator$name"
 }
 
 # Find a usable Python 3 executable (python3, python, or py -3).

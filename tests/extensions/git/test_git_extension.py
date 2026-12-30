@@ -153,11 +153,11 @@ class TestGitExtensionManifest:
 
         m = ExtensionManifest(EXT_DIR / "extension.yml")
         names = [c["name"] for c in m.commands]
-        assert "speckit.git.feature" in names
-        assert "speckit.git.validate" in names
-        assert "speckit.git.remote" in names
-        assert "speckit.git.initialize" in names
-        assert "speckit.git.commit" in names
+        assert "specdat.git.feature" in names
+        assert "specdat.git.validate" in names
+        assert "specdat.git.remote" in names
+        assert "specdat.git.initialize" in names
+        assert "specdat.git.commit" in names
 
     def test_manifest_hooks(self):
         """Manifest declares expected hooks."""
@@ -168,8 +168,8 @@ class TestGitExtensionManifest:
         assert "before_specify" in m.hooks
         assert "after_specify" in m.hooks
         assert "after_implement" in m.hooks
-        assert m.hooks["before_constitution"]["command"] == "speckit.git.initialize"
-        assert m.hooks["before_specify"]["command"] == "speckit.git.feature"
+        assert m.hooks["before_constitution"]["command"] == "specdat.git.initialize"
+        assert m.hooks["before_specify"]["command"] == "specdat.git.feature"
 
     def test_manifest_command_files_exist(self):
         """All command files referenced in the manifest exist."""
@@ -620,7 +620,7 @@ class TestCreateFeatureBash:
             env_extra={"SPECIFY_INIT_DIR": str(project)},
         )
         assert result.returncode != 0
-        assert "requires updated Spec Kit core scripts" in result.stderr
+        assert "requires updated SpecDat core scripts" in result.stderr
 
     def test_specify_init_dir_with_stale_core_errors(self, tmp_path: Path):
         """With an older core common.sh, a set SPECIFY_INIT_DIR must hard-error
@@ -636,7 +636,7 @@ class TestCreateFeatureBash:
             env_extra={"SPECIFY_INIT_DIR": str(tmp_path / "missing")},
         )
         assert result.returncode != 0
-        assert "requires updated Spec Kit core scripts" in result.stderr
+        assert "requires updated SpecDat core scripts" in result.stderr
 
     def test_explicit_number_zero_is_honored(self, tmp_path: Path):
         """An explicit --number 0 is honored (yields 000), not treated as
@@ -964,7 +964,7 @@ class TestCreateFeaturePowerShell:
             env=env,
         )
         assert result.returncode != 0
-        assert "requires updated Spec Kit core scripts" in result.stderr
+        assert "requires updated SpecDat core scripts" in result.stderr
 
     def test_specify_init_dir_with_stale_core_errors(self, tmp_path: Path):
         """With an older core common.ps1, a set SPECIFY_INIT_DIR must hard-error
@@ -984,7 +984,7 @@ class TestCreateFeaturePowerShell:
             env=env,
         )
         assert result.returncode != 0
-        assert "requires updated Spec Kit core scripts" in result.stderr
+        assert "requires updated SpecDat core scripts" in result.stderr
 
     def test_explicit_number_zero_is_honored(self, tmp_path: Path):
         """An explicit -Number 0 is honored (yields 000), matching the bash twin's
@@ -1179,7 +1179,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash("auto-commit.sh", project, "after_specify")
@@ -1188,7 +1188,7 @@ class TestAutoCommitBashCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
 
     def test_explicit_fixed_style_uses_configured_message(self, tmp_path: Path):
         """commit_style: fixed (explicit) still uses the configured static message,
@@ -1200,7 +1200,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash(
@@ -1211,7 +1211,7 @@ class TestAutoCommitBashCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
         assert "this should be ignored" not in log.stdout
 
     def test_conventional_message_file_used(self, tmp_path: Path):
@@ -1224,7 +1224,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         # Write the message file inside the worktree (as an agent invoking
@@ -1330,7 +1330,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash(
@@ -1342,7 +1342,7 @@ class TestAutoCommitBashCommitStyle:
             cwd=project, capture_output=True, text=True,
         )
         assert "feat: add OAuth specification" in log.stdout
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_conventional_without_generated_message_fails(self, tmp_path: Path):
         """commit_style: conventional fails clearly instead of falling back to the fixed message."""
@@ -1353,7 +1353,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash("auto-commit.sh", project, "after_specify")
@@ -1365,7 +1365,7 @@ class TestAutoCommitBashCommitStyle:
             ["git", "log", "--oneline"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_conventional_skips_cleanly_with_no_changes(self, tmp_path: Path):
         """No pending changes short-circuits before the missing-message failure."""
@@ -1393,7 +1393,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash(
@@ -1405,7 +1405,7 @@ class TestAutoCommitBashCommitStyle:
             cwd=project, capture_output=True, text=True,
         )
         assert "feat: add OAuth specification" in log.stdout
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_unknown_commit_style_defaults_to_fixed(self, tmp_path: Path):
         """An unrecognized commit_style value falls back to 'fixed' with a warning,
@@ -1417,7 +1417,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash("auto-commit.sh", project, "after_specify")
@@ -1427,7 +1427,7 @@ class TestAutoCommitBashCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
 
     def test_duplicate_commit_style_lines_use_first_match(self, tmp_path: Path):
         """A config with multiple `commit_style:` lines (e.g. from a bad merge) uses only
@@ -1440,7 +1440,7 @@ class TestAutoCommitBashCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_bash(
@@ -1453,7 +1453,7 @@ class TestAutoCommitBashCommitStyle:
             cwd=project, capture_output=True, text=True,
         )
         assert "feat: add OAuth specification" in log.stdout
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
 
 @pytest.mark.skipif(not HAS_PWSH, reason="pwsh not available")
@@ -1528,7 +1528,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh("auto-commit.ps1", project, "after_specify")
@@ -1537,7 +1537,7 @@ class TestAutoCommitPowerShellCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
 
     def test_explicit_fixed_style_uses_configured_message(self, tmp_path: Path):
         """commit_style: fixed (explicit) still uses the configured static message,
@@ -1549,7 +1549,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh(
@@ -1560,7 +1560,7 @@ class TestAutoCommitPowerShellCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
         assert "this should be ignored" not in log.stdout
 
     def test_conventional_message_file_used(self, tmp_path: Path):
@@ -1573,7 +1573,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         msg_file = project / "commit-msg.txt"
@@ -1676,7 +1676,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh(
@@ -1688,7 +1688,7 @@ class TestAutoCommitPowerShellCommitStyle:
             cwd=project, capture_output=True, text=True,
         )
         assert "feat: add OAuth specification" in log.stdout
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_conventional_without_generated_message_fails(self, tmp_path: Path):
         """commit_style: conventional fails clearly instead of falling back to the fixed message."""
@@ -1699,7 +1699,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh("auto-commit.ps1", project, "after_specify")
@@ -1714,7 +1714,7 @@ class TestAutoCommitPowerShellCommitStyle:
             ["git", "log", "--oneline"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_conventional_skips_cleanly_with_no_changes(self, tmp_path: Path):
         """No pending changes short-circuits before the missing-message failure."""
@@ -1743,7 +1743,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh(
@@ -1755,7 +1755,7 @@ class TestAutoCommitPowerShellCommitStyle:
             cwd=project, capture_output=True, text=True,
         )
         assert "feat: add OAuth specification" in log.stdout
-        assert "[Spec Kit] Add specification" not in log.stdout
+        assert "[SpecDat] Add specification" not in log.stdout
 
     def test_unknown_commit_style_defaults_to_fixed(self, tmp_path: Path):
         """An unrecognized commit_style value falls back to 'fixed' with a warning,
@@ -1767,7 +1767,7 @@ class TestAutoCommitPowerShellCommitStyle:
             "  default: false\n"
             "  after_specify:\n"
             "    enabled: true\n"
-            '    message: "[Spec Kit] Add specification"\n'
+            '    message: "[SpecDat] Add specification"\n'
         ))
         (project / "new-file.txt").write_text("content")
         result = _run_pwsh("auto-commit.ps1", project, "after_specify")
@@ -1778,7 +1778,7 @@ class TestAutoCommitPowerShellCommitStyle:
             ["git", "log", "--oneline", "-1"],
             cwd=project, capture_output=True, text=True,
         )
-        assert "[Spec Kit] Add specification" in log.stdout
+        assert "[SpecDat] Add specification" in log.stdout
 
 
 # ── auto-commit.ps1 CRLF warning tests (issue #2253) ────────────────────────

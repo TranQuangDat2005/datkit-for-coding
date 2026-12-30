@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-08-21T00:00:00Z",
-  "catalog_url": "https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.community.json",
+  "catalog_url": "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/extensions/catalog.community.json",
   "extensions": {
     "adrkit": {
       "name": "adrkit — decision memory for spec-driven development",
@@ -18,7 +18,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.13.0,<0.16.0",
+        "specdat_version": ">=0.13.0,<0.16.0",
         "tools": [
           {
             "name": "adr",
@@ -59,7 +59,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 7,
@@ -82,7 +82,7 @@
     "agent-assign": {
       "name": "Agent Assign",
       "id": "agent-assign",
-      "description": "Assign specialized Claude Code agents to spec-kit tasks for targeted execution",
+      "description": "Assign specialized Claude Code agents to SpecDat tasks for targeted execution",
       "author": "xuyang",
       "version": "1.0.0",
       "download_url": "https://github.com/xymelon/spec-kit-agent-assign/archive/refs/tags/v1.0.0.zip",
@@ -94,7 +94,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 3,
@@ -116,7 +116,7 @@
     "agent-governance": {
       "name": "Agent Governance",
       "id": "agent-governance",
-      "description": "Generate agent-platform repository governance files from Spec Kit metadata.",
+      "description": "Generate agent-platform repository governance files from SpecDat metadata.",
       "author": "bigben",
       "version": "1.2.0",
       "download_url": "https://github.com/bigsmartben/spec-kit-agent-governance/archive/refs/tags/v1.2.0.zip",
@@ -128,7 +128,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0",
+        "specdat_version": ">=0.8.0",
         "tools": [
           {
             "name": "uv",
@@ -167,7 +167,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.6.1"
+        "specdat_version": ">=0.6.1"
       },
       "provides": {
         "commands": 3,
@@ -186,9 +186,9 @@
       "created_at": "2026-05-04T00:00:00Z",
       "updated_at": "2026-05-04T00:00:00Z"
     },
-    "agentdocx-speckit": {
+    "agentdocx-specdat": {
       "name": "AgentDocx",
-      "id": "agentdocx-speckit",
+      "id": "agentdocx-specdat",
       "description": "Full-stack multi-agent specification pipeline with VS Code extension control, automated Kanban/Jira sync, and React monitoring dashboard.",
       "author": "Abir Ommezzine and Ahmed Aziz Ammar",
       "version": "0.0.3",
@@ -201,7 +201,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 0,
@@ -236,7 +236,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.10.0"
+        "specdat_version": ">=0.10.0"
       },
       "provides": {
         "commands": 2,
@@ -270,7 +270,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 12,
@@ -309,7 +309,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.10.dev0"
+        "specdat_version": ">=0.8.10.dev0"
       },
       "provides": {
         "commands": 12,
@@ -342,7 +342,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "python",
@@ -387,7 +387,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -409,7 +409,7 @@
     "architecture-guard": {
       "name": "Architecture Guard",
       "id": "architecture-guard",
-      "description": "Framework-agnostic architecture governance for Spec Kit workflows, detecting drift, enforcing architectural rules, and generating actionable refactor tasks.",
+      "description": "Framework-agnostic architecture governance for SpecDat workflows, detecting drift, enforcing architectural rules, and generating actionable refactor tasks.",
       "author": "DyanGalih",
       "version": "2.3.6",
       "download_url": "https://github.com/DyanGalih/architecture-guard/archive/refs/tags/v2.3.6.zip",
@@ -421,7 +421,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "node",
@@ -466,7 +466,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -499,7 +499,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 1,
@@ -521,7 +521,7 @@
     "atlas": {
       "name": "Atlas",
       "id": "atlas",
-      "description": "Synthesize spec-kit specs into faithful, interactive architecture storybooks & doc portals.",
+      "description": "Synthesize SpecDat specs into faithful, interactive architecture storybooks & doc portals.",
       "author": "Ash Brener",
       "version": "0.1.0",
       "download_url": "https://github.com/ashbrener/spec-kit-atlas/archive/refs/tags/v0.1.0.zip",
@@ -533,7 +533,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "python",
@@ -578,7 +578,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "az",
@@ -619,7 +619,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "pytest-bdd",
@@ -667,7 +667,7 @@
     "blueprint": {
       "name": "Blueprint",
       "id": "blueprint",
-      "description": "Stay code-literate in AI-driven development: review a complete code blueprint for every task from spec artifacts before /speckit.implement runs",
+      "description": "Stay code-literate in AI-driven development: review a complete code blueprint for every task from spec artifacts before /specdat.implement runs",
       "author": "chordpli",
       "version": "1.0.0",
       "download_url": "https://github.com/chordpli/spec-kit-blueprint/archive/refs/tags/v1.0.0.zip",
@@ -679,7 +679,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 2,
@@ -713,7 +713,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.10.0",
+        "specdat_version": ">=0.10.0",
         "tools": [
           {
             "name": "bash",
@@ -759,7 +759,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -781,7 +781,7 @@
     "brownfield": {
       "name": "Brownfield Bootstrap",
       "id": "brownfield",
-      "description": "Bootstrap spec-kit for existing codebases — auto-discover architecture and adopt SDD incrementally.",
+      "description": "Bootstrap SpecDat for existing codebases — auto-discover architecture and adopt SDD incrementally.",
       "author": "Quratulain-bilal",
       "version": "1.0.0",
       "download_url": "https://github.com/Quratulain-bilal/spec-kit-brownfield/archive/refs/tags/v1.0.0.zip",
@@ -793,7 +793,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -827,7 +827,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 10,
@@ -861,7 +861,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -895,7 +895,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.3"
+        "specdat_version": ">=0.4.3"
       },
       "provides": {
         "commands": 16,
@@ -920,7 +920,7 @@
     "catalog-ci": {
       "name": "Catalog CI",
       "id": "catalog-ci",
-      "description": "Automated validation for spec-kit community catalog entries — structure, URLs, diffs, and linting.",
+      "description": "Automated validation for SpecDat community catalog entries — structure, URLs, diffs, and linting.",
       "author": "Quratulain-bilal",
       "version": "1.0.0",
       "download_url": "https://github.com/Quratulain-bilal/spec-kit-catalog-ci/archive/refs/tags/v1.0.0.zip",
@@ -932,7 +932,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -966,7 +966,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -1000,7 +1000,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.11.9",
+        "specdat_version": ">=0.11.9",
         "tools": [
           {
             "name": "git",
@@ -1040,7 +1040,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 5,
@@ -1075,7 +1075,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1106,7 +1106,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1128,7 +1128,7 @@
     "coding-standards-drift-control": {
       "name": "Coding Standards Drift Control",
       "id": "coding-standards-drift-control",
-      "description": "Generate coding-standards drift reports and remediation tasks for active Spec Kit features",
+      "description": "Generate coding-standards drift reports and remediation tasks for active SpecDat features",
       "author": "Igor Benicio de Mesquita",
       "version": "0.4.0",
       "download_url": "https://github.com/benizzio/spec-kit-coding-standards-drift-control/archive/refs/tags/v0.4.0.zip",
@@ -1140,7 +1140,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 2,
@@ -1159,9 +1159,9 @@
       "updated_at": "2026-07-15T00:00:00Z"
     },
     "companion": {
-      "name": "SpecKit Companion",
+      "name": "SpecDat Companion",
       "id": "companion",
-      "description": "Live spec-driven progress for SpecKit Companion — lifecycle capture, status, resume, living specs, and composable commands you can customize with hooks and recipes.",
+      "description": "Live spec-driven progress for SpecDat Companion — lifecycle capture, status, resume, living specs, and composable commands you can customize with hooks and recipes.",
       "author": "alfredoperez",
       "version": "0.20.2",
       "download_url": "https://github.com/alfredoperez/speckit-companion/releases/download/speckit-ext-v0.20.2/companion-0.20.2.zip",
@@ -1173,7 +1173,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.9.5",
+        "specdat_version": ">=0.9.5",
         "tools": [
           {
             "name": "python3",
@@ -1201,7 +1201,7 @@
     "conduct": {
       "name": "Conduct Extension",
       "id": "conduct",
-      "description": "Executes a single spec-kit phase via sub-agent delegation to reduce context pollution.",
+      "description": "Executes a single SpecDat phase via sub-agent delegation to reduce context pollution.",
       "author": "twbrandon7",
       "version": "1.0.1",
       "download_url": "https://github.com/twbrandon7/spec-kit-conduct-ext/archive/refs/tags/v1.0.1.zip",
@@ -1213,7 +1213,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.1"
+        "specdat_version": ">=0.3.1"
       },
       "provides": {
         "commands": 1,
@@ -1245,7 +1245,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1277,7 +1277,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1295,7 +1295,7 @@
     "contextforge-mcp": {
       "name": "ContextForge MCP",
       "id": "contextforge-mcp",
-      "description": "Integrates codebase-memory-mcp + headroom into Spec Kit — graph-based code intelligence and context compression for the implement phase.",
+      "description": "Integrates codebase-memory-mcp + headroom into SpecDat — graph-based code intelligence and context compression for the implement phase.",
       "author": "capatinore",
       "version": "0.1.0",
       "download_url": "https://github.com/capatinore/contextforge-mcp/releases/download/ext-v0.1.0/contextforge-mcp-speckit-extension.zip",
@@ -1307,7 +1307,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.10.0"
+        "specdat_version": ">=0.10.0"
       },
       "provides": {
         "commands": 4,
@@ -1342,7 +1342,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 53,
@@ -1376,7 +1376,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "commands": 5,
@@ -1398,7 +1398,7 @@
     "data-model-diagram": {
       "name": "Data Model Diagram",
       "id": "data-model-diagram",
-      "description": "Generates Mermaid ER diagrams from Spec Kit data models after planning.",
+      "description": "Generates Mermaid ER diagrams from SpecDat data models after planning.",
       "author": "Igor Benicio de Mesquita",
       "version": "0.2.2",
       "download_url": "https://github.com/benizzio/spec-kit-data-model-diagram/archive/refs/tags/v0.2.2.zip",
@@ -1410,7 +1410,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 1,
@@ -1442,7 +1442,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -1462,7 +1462,7 @@
       "updated_at": "2026-04-08T00:00:00Z"
     },
     "discovery": {
-      "name": "Spec Kit Discovery Extension",
+      "name": "SpecDat Discovery Extension",
       "id": "discovery",
       "description": "Run technical discovery commands for feasibility, technology selection, scenario-specific technical decisions, legacy codebase assessment, implementation understanding, and proof-of-concept validation.",
       "author": "bigsmartben",
@@ -1476,7 +1476,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 6,
@@ -1498,7 +1498,7 @@
     "docguard": {
       "name": "DocGuard — CDD Enforcement",
       "id": "docguard",
-      "description": "The only doc-integrity engine with an MCP server, SARIF/JUnit output, and a deterministic zero-LLM core. Validates, scores, and traces documentation against code — 27 validators, stable finding codes, adoption baseline for legacy repos, compliance-evidence reports, GitHub Action with PR annotations, spec-kit hooks. Pure Node.js, one pinned dep.",
+      "description": "The only doc-integrity engine with an MCP server, SARIF/JUnit output, and a deterministic zero-LLM core. Validates, scores, and traces documentation against code — 27 validators, stable finding codes, adoption baseline for legacy repos, compliance-evidence reports, GitHub Action with PR annotations, SpecDat hooks. Pure Node.js, one pinned dep.",
       "author": "raccioly",
       "version": "0.33.0",
       "download_url": "https://github.com/raccioly/docguard/releases/download/v0.33.0/spec-kit-docguard-v0.33.0.zip",
@@ -1510,7 +1510,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "node",
@@ -1550,7 +1550,7 @@
     "doctor": {
       "name": "Project Health Check",
       "id": "doctor",
-      "description": "Diagnose a Spec Kit project and report health issues across structure, agents, features, scripts, extensions, and git.",
+      "description": "Diagnose a SpecDat project and report health issues across structure, agents, features, scripts, extensions, and git.",
       "author": "KhawarHabibKhan",
       "version": "1.0.0",
       "download_url": "https://github.com/KhawarHabibKhan/spec-kit-doctor/archive/refs/tags/v1.0.0.zip",
@@ -1562,7 +1562,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1595,7 +1595,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.12.0",
+        "specdat_version": ">=0.12.0",
         "tools": [
           {
             "name": "dotdog",
@@ -1624,7 +1624,7 @@
     "dubsar": {
       "name": "DUBSAR Memory",
       "id": "dubsar",
-      "description": "Local project memory for Spec Kit with explicit checkpoints, cross-session resume, and SHA-256 freshness for recorded specification, plan, and task references.",
+      "description": "Local project memory for SpecDat with explicit checkpoints, cross-session resume, and SHA-256 freshness for recorded specification, plan, and task references.",
       "author": "DUBSAR",
       "version": "0.1.4",
       "download_url": "https://github.com/kotnisofiane-bit/dubsar-memory/releases/download/speckit-dubsar-v0.1.4/dubsar-memory-extension.zip",
@@ -1637,7 +1637,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.16.4",
+        "specdat_version": ">=0.16.4",
         "tools": [
           {
             "name": "node",
@@ -1678,7 +1678,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.9.0"
+        "specdat_version": ">=0.9.0"
       },
       "provides": {
         "commands": 3,
@@ -1711,7 +1711,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "commands": 5,
@@ -1730,9 +1730,9 @@
       "updated_at": "2026-04-23T00:00:00Z"
     },
     "figma": {
-      "name": "Spec Kit Figma",
+      "name": "SpecDat Figma",
       "id": "figma",
-      "description": "Agent-agnostic SpecKit extension that grounds spec, plan & task generation in Figma design context — REST + optional MCP, single/mono/multi-repo, macOS/Linux/Windows.",
+      "description": "Agent-agnostic SpecDat extension that grounds spec, plan & task generation in Figma design context — REST + optional MCP, single/mono/multi-repo, macOS/Linux/Windows.",
       "author": "Fyloss",
       "version": "1.6.0",
       "download_url": "https://github.com/Fyloss/spec-kit-figma/archive/refs/tags/v1.6.0.zip",
@@ -1744,7 +1744,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "git",
@@ -1788,7 +1788,7 @@
     "figma-starter": {
       "name": "Figma Starter",
       "id": "figma-starter",
-      "description": "Turns a Figma section's screens into per-screen spec.md files, an app-level user-stories.md, and a build-order.md, then hands off to /speckit.specify.",
+      "description": "Turns a Figma section's screens into per-screen spec.md files, an app-level user-stories.md, and a build-order.md, then hands off to /specdat.specify.",
       "author": "WaveMaker",
       "version": "1.0.0",
       "download_url": "https://github.com/wavemaker/spec-kit-figma-starter/archive/refs/tags/v1.0.0.zip",
@@ -1800,7 +1800,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "python3",
@@ -1841,7 +1841,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1875,7 +1875,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -1896,7 +1896,7 @@
     "fleet": {
       "name": "Fleet Orchestrator",
       "id": "fleet",
-      "description": "Orchestrate a full feature lifecycle with human-in-the-loop gates across all SpecKit phases.",
+      "description": "Orchestrate a full feature lifecycle with human-in-the-loop gates across all SpecDat phases.",
       "author": "sharathsatish",
       "version": "1.1.0",
       "download_url": "https://github.com/sharathsatish/spec-kit-fleet/archive/refs/tags/v1.1.0.zip",
@@ -1908,7 +1908,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 2,
@@ -1940,7 +1940,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "Microsoft.GitHubCopilot.Modernization.Mcp",
@@ -1969,7 +1969,7 @@
     "gates": {
       "name": "Quality Gates (Enforcement Layer)",
       "id": "gates",
-      "description": "Deterministic quality enforcement for Spec Kit across agent hooks, git checks, and CI pipelines with one policy file and one verify entrypoint for identical results at every boundary.",
+      "description": "Deterministic quality enforcement for SpecDat across agent hooks, git checks, and CI pipelines with one policy file and one verify entrypoint for identical results at every boundary.",
       "author": "schwichtgit",
       "version": "0.3.3",
       "download_url": "https://github.com/schwichtgit/spec-gates/releases/download/v0.3.3/gates-0.3.3.zip",
@@ -1981,7 +1981,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.12.0",
+        "specdat_version": ">=0.12.0",
         "tools": [
           {
             "name": "jq",
@@ -2033,7 +2033,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "gh",
@@ -2074,7 +2074,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3,
@@ -2097,7 +2097,7 @@
       "updated_at": "2026-07-07T00:00:00Z"
     },
     "grill": {
-      "name": "SpecKit Grill Me",
+      "name": "SpecDat Grill Me",
       "id": "grill",
       "description": "Exhaustively resolve specification ambiguities and decisions before planning.",
       "author": "yoshi1220",
@@ -2111,7 +2111,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.16.2",
+        "specdat_version": ">=0.16.2",
         "tools": [
           {
             "name": "bash",
@@ -2151,7 +2151,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 5,
@@ -2173,7 +2173,7 @@
     "improve": {
       "name": "Improve Extension",
       "id": "improve",
-      "description": "Audits any codebase as a senior advisor and writes prioritized, self-contained spec prompts under specs/ that the spec-kit lifecycle can process.",
+      "description": "Audits any codebase as a senior advisor and writes prioritized, self-contained spec prompts under specs/ that the SpecDat lifecycle can process.",
       "author": "d0whc3r",
       "version": "1.0.1",
       "download_url": "https://github.com/d0whc3r/spec-kit-improve/releases/download/v1.0.1/improve-1.0.1.zip",
@@ -2185,7 +2185,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 1,
@@ -2228,7 +2228,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.10.dev0",
+        "specdat_version": ">=0.8.10.dev0",
         "tools": [
           {
             "name": "figma-mcp",
@@ -2268,7 +2268,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.12.0"
+        "specdat_version": ">=0.12.0"
       },
       "provides": {
         "commands": 3,
@@ -2302,7 +2302,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3,
@@ -2336,7 +2336,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 2,
@@ -2356,7 +2356,7 @@
     "jira": {
       "name": "Jira Integration",
       "id": "jira",
-      "description": "Create Jira Epics, Stories, and Issues from spec-kit specifications and task breakdowns with configurable hierarchy and custom field support.",
+      "description": "Create Jira Epics, Stories, and Issues from SpecDat specifications and task breakdowns with configurable hierarchy and custom field support.",
       "author": "mbachorik",
       "version": "2.1.0",
       "download_url": "https://github.com/mbachorik/spec-kit-jira/archive/refs/tags/v2.1.0.zip",
@@ -2368,7 +2368,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3,
@@ -2389,7 +2389,7 @@
     "jira-sync": {
       "name": "Jira Integration (Sync Engine)",
       "id": "jira-sync",
-      "description": "An idempotent, drift-aware, fail-closed reconcile engine that mirrors spec-kit specs into Jira (Epic per repo, Story per spec, Subtask per phase).",
+      "description": "An idempotent, drift-aware, fail-closed reconcile engine that mirrors SpecDat specs into Jira (Epic per repo, Story per spec, Subtask per phase).",
       "author": "Ash Brener",
       "version": "0.4.0",
       "download_url": "https://github.com/ashbrener/spec-kit-jira-sync/archive/refs/tags/v0.4.0.zip",
@@ -2401,7 +2401,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "bash",
@@ -2450,7 +2450,7 @@
     "keel": {
       "name": "Keel Discovery",
       "id": "keel",
-      "description": "Evidence-backed discovery upstream of /speckit.specify, plus round-trip drift auditing after implementation.",
+      "description": "Evidence-backed discovery upstream of /specdat.specify, plus round-trip drift auditing after implementation.",
       "author": "Keel Discovery",
       "version": "0.2.0",
       "download_url": "https://github.com/keeldiscovery/spec-kit-keel/archive/refs/tags/v0.2.0.zip",
@@ -2462,7 +2462,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.15.0"
+        "specdat_version": ">=0.15.0"
       },
       "provides": {
         "commands": 6,
@@ -2496,7 +2496,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 2,
@@ -2517,7 +2517,7 @@
     "linear": {
       "name": "Linear Integration",
       "id": "linear",
-      "description": "Mirror spec-kit feature directories into Linear (filesystem → Linear, reconcile-based, unidirectional).",
+      "description": "Mirror SpecDat feature directories into Linear (filesystem → Linear, reconcile-based, unidirectional).",
       "author": "Ash Brener",
       "version": "0.7.0",
       "download_url": "https://github.com/ashbrener/spec-kit-linear-sync/archive/refs/tags/v0.7.0.zip",
@@ -2529,7 +2529,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 5,
@@ -2552,7 +2552,7 @@
     "linear-weave": {
       "name": "Linear Weave",
       "id": "linear-weave",
-      "description": "Weave Spec Kit into Linear: pull requirements, mirror tasks.md into sub-issues, sync statuses.",
+      "description": "Weave SpecDat into Linear: pull requirements, mirror tasks.md into sub-issues, sync statuses.",
       "author": "Tony Woodhouse",
       "version": "1.0.1",
       "download_url": "https://github.com/tonydwoodhouse/spec-kit-linear-weave/archive/refs/tags/v1.0.1.zip",
@@ -2564,7 +2564,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.13.0,<1.0.0",
+        "specdat_version": ">=0.13.0,<1.0.0",
         "tools": [
           {
             "name": "linear-mcp",
@@ -2603,7 +2603,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 5,
@@ -2637,7 +2637,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "m365",
@@ -2677,7 +2677,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0",
+        "specdat_version": ">=0.3.0",
         "tools": [
           { "name": "git", "required": true },
           { "name": "python3", "required": true }
@@ -2716,7 +2716,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2750,7 +2750,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2785,7 +2785,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2819,7 +2819,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2853,7 +2853,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2887,7 +2887,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.3.0"
+        "specdat_version": ">=0.3.0"
       },
       "provides": {
         "commands": 2,
@@ -2909,7 +2909,7 @@
     "markitdown": {
       "name": "MarkItDown Document Converter",
       "id": "markitdown",
-      "description": "Convert documents (PDF, Word, PowerPoint, Excel, and more) to Markdown for use as spec reference material in Spec Kit workflows.",
+      "description": "Convert documents (PDF, Word, PowerPoint, Excel, and more) to Markdown for use as spec reference material in SpecDat workflows.",
       "author": "BenBtg",
       "version": "1.0.0",
       "download_url": "https://github.com/BenBtg/spec-kit-markitdown/archive/refs/tags/v1.0.0.zip",
@@ -2921,7 +2921,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "markitdown",
@@ -2950,7 +2950,7 @@
     "mde": {
       "name": "MDE",
       "id": "mde",
-      "description": "A Spec Kit extension that exposes a minimal model-driven engineering workflow with setup, next, and status commands.",
+      "description": "A SpecDat extension that exposes a minimal model-driven engineering workflow with setup, next, and status commands.",
       "author": "AI-MDE",
       "version": "0.5.1",
       "download_url": "https://github.com/AI-MDE/spec-kit-mde/archive/refs/tags/v0.5.1.zip",
@@ -2960,7 +2960,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 4,
@@ -2979,7 +2979,7 @@
       "updated_at": "2026-05-08T00:00:00Z"
     },
     "memory": {
-      "name": "Spec Kit Memory",
+      "name": "SpecDat Memory",
       "id": "memory",
       "description": "Recalls prior specs and decisions from configurable memory tools (e.g. memsearch) before SDLC stages, so planning and specification start from what the project already knows.",
       "author": "Andrey Zaytsev",
@@ -2993,7 +2993,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "memsearch",
@@ -3020,7 +3020,7 @@
     "memory-loader": {
       "name": "Memory Loader",
       "id": "memory-loader",
-      "description": "Loads .specify/memory/ files before spec-kit lifecycle commands so LLM agents have project governance context",
+      "description": "Loads .specify/memory/ files before SpecDat lifecycle commands so LLM agents have project governance context",
       "author": "KevinBrown5280",
       "version": "1.0.0",
       "download_url": "https://github.com/KevinBrown5280/spec-kit-memory-loader/archive/refs/tags/v1.0.0.zip",
@@ -3032,7 +3032,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "commands": 1,
@@ -3053,7 +3053,7 @@
     "memory-md": {
       "name": "Memory MD",
       "id": "memory-md",
-      "description": "Spec Kit extension for repository-native Markdown memory that captures durable decisions, bugs, and project context",
+      "description": "SpecDat extension for repository-native Markdown memory that captures durable decisions, bugs, and project context",
       "author": "DyanGalih",
       "version": "0.8.5",
       "download_url": "https://github.com/DyanGalih/spec-kit-memory-hub/archive/refs/tags/v0.8.5.zip",
@@ -3065,7 +3065,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 7,
@@ -3100,7 +3100,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.5.1"
+        "specdat_version": ">=0.5.1"
       },
       "provides": {
         "commands": 3,
@@ -3122,7 +3122,7 @@
     "multi-model-review": {
       "name": "Multi-Model Review",
       "id": "multi-model-review",
-      "description": "Cross-model Spec Kit handoffs for spec authoring, implementation routing, and review.",
+      "description": "Cross-model SpecDat handoffs for spec authoring, implementation routing, and review.",
       "author": "formin",
       "version": "0.1.2",
       "download_url": "https://github.com/formin/multi-model-review/archive/refs/tags/v0.1.2.zip",
@@ -3134,7 +3134,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "git",
@@ -3187,7 +3187,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "git",
@@ -3214,7 +3214,7 @@
       "updated_at": "2026-07-13T00:00:00Z"
     },
     "multi-sites": {
-      "name": "Multi-Sites Spec Kit",
+      "name": "Multi-Sites SpecDat",
       "id": "multi-sites",
       "description": "Multi-site aware specify command with per-site spec folders, auto-increment, and Drupal support",
       "author": "teeyo",
@@ -3228,7 +3228,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -3261,7 +3261,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.12.0"
+        "specdat_version": ">=0.12.0"
       },
       "provides": {
         "commands": 4,
@@ -3283,7 +3283,7 @@
     "onboard": {
       "name": "Onboard",
       "id": "onboard",
-      "description": "Contextual onboarding and progressive growth for developers new to spec-kit projects. Explains specs, maps dependencies, validates understanding, and guides the next step.",
+      "description": "Contextual onboarding and progressive growth for developers new to SpecDat projects. Explains specs, maps dependencies, validates understanding, and guides the next step.",
       "author": "Rafael Sales",
       "version": "2.1.0",
       "download_url": "https://github.com/dmux/spec-kit-onboard/archive/refs/tags/v2.1.0.zip",
@@ -3295,7 +3295,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 7,
@@ -3330,7 +3330,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3,
@@ -3352,7 +3352,7 @@
     "orchestration-task-context-management": {
       "name": "Orchestration Task Context Management",
       "id": "orchestration-task-context-management",
-      "description": "Adds subagent work-unit orchestration to generated Spec Kit task files",
+      "description": "Adds subagent work-unit orchestration to generated SpecDat task files",
       "author": "Igor Benicio de Mesquita",
       "version": "0.0.0",
       "download_url": "https://github.com/benizzio/spec-kit-orchestration-task-context-management/archive/refs/tags/v0.0.0.zip",
@@ -3364,7 +3364,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.7.2"
+        "specdat_version": ">=0.7.2"
       },
       "provides": {
         "commands": 2,
@@ -3397,7 +3397,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -3419,7 +3419,7 @@
     "patchwarden-evidence": {
       "name": "PatchWarden Evidence Pack",
       "id": "patchwarden-evidence",
-      "description": "Map Spec Kit tasks into a guarded PatchWarden Goal and export bounded, traceable evidence for an accepted lineage.",
+      "description": "Map SpecDat tasks into a guarded PatchWarden Goal and export bounded, traceable evidence for an accepted lineage.",
       "author": "Zengjie",
       "version": "1.0.1",
       "download_url": "https://github.com/jiezeng2004-design/spec-kit-patchwarden/archive/refs/tags/v1.0.1.zip",
@@ -3431,7 +3431,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "patchwarden",
@@ -3457,7 +3457,7 @@
       "updated_at": "2026-07-14T00:00:00Z"
     },
     "pay-x402": {
-      "name": "AgentPay x402 — Spend Controls for Spec Kit Agents",
+      "name": "AgentPay x402 — Spend Controls for SpecDat Agents",
       "id": "pay-x402",
       "description": "Set USDC spending caps and execute x402 payments to paid APIs during spec implementation. Zero platform fee on Base L2.",
       "author": "AgentPay Team",
@@ -3471,7 +3471,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 2,
@@ -3505,7 +3505,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -3538,7 +3538,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -3572,7 +3572,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 4,
@@ -3591,9 +3591,9 @@
       "updated_at": "2026-03-18T00:00:00Z"
     },
     "preview": {
-      "name": "Spec Kit Preview",
+      "name": "SpecDat Preview",
       "id": "preview",
-      "description": "Generate evidence-backed low, mid, or high fidelity previews from Spec Kit artifacts as Markdown or self-contained HTML",
+      "description": "Generate evidence-backed low, mid, or high fidelity previews from SpecDat artifacts as Markdown or self-contained HTML",
       "author": "bigsmartben",
       "version": "1.1.0",
       "download_url": "https://github.com/bigsmartben/spec-kit-preview/archive/refs/tags/v1.1.0.zip",
@@ -3605,7 +3605,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.10.dev0"
+        "specdat_version": ">=0.8.10.dev0"
       },
       "provides": {
         "commands": 6,
@@ -3639,7 +3639,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 3,
@@ -3671,7 +3671,7 @@
     "product-forge": {
       "name": "Product Forge",
       "id": "product-forge",
-      "description": "Full product-lifecycle orchestrator for Spec Kit: research → product-spec → plan → tasks → implement → verify → test → release-readiness, across express/lite/standard/v-model modes with human-in-the-loop gates.",
+      "description": "Full product-lifecycle orchestrator for SpecDat: research → product-spec → plan → tasks → implement → verify → test → release-readiness, across express/lite/standard/v-model modes with human-in-the-loop gates.",
       "author": "Valentin Yakovlev",
       "version": "1.7.0",
       "download_url": "https://github.com/VaiYav/speckit-product-forge/archive/refs/tags/v1.7.0.zip",
@@ -3683,7 +3683,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 31,
@@ -3717,7 +3717,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -3737,7 +3737,7 @@
     "rag-azure-builder": {
       "name": "RAG Azure Builder",
       "id": "rag-azure-builder",
-      "description": "Spec Kit extension for onboarding and operating an Azure RAG stack with guided workflows.",
+      "description": "SpecDat extension for onboarding and operating an Azure RAG stack with guided workflows.",
       "author": "Sertxito",
       "version": "1.2.0",
       "download_url": "https://github.com/Sertxito/spec-kit-extension-rag-azure-builder/archive/refs/tags/v1.2.0.zip",
@@ -3749,7 +3749,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0"
+        "specdat_version": ">=0.8.0"
       },
       "provides": {
         "commands": 5,
@@ -3783,7 +3783,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.5",
+        "specdat_version": ">=0.8.5",
         "tools": [
           {
             "name": "copilot",
@@ -3836,7 +3836,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -3857,7 +3857,7 @@
     "red-team": {
       "name": "Red Team",
       "id": "red-team",
-      "description": "Adversarial review of functional specs before /speckit.plan. Parallel adversarial lens agents catch hostile actors, silent failures, and regulatory blind spots that clarify/analyze cannot.",
+      "description": "Adversarial review of functional specs before /specdat.plan. Parallel adversarial lens agents catch hostile actors, silent failures, and regulatory blind spots that clarify/analyze cannot.",
       "author": "Ash Brener",
       "version": "1.0.2",
       "download_url": "https://github.com/ashbrener/spec-kit-red-team/releases/download/v1.0.2/red-team-v1.0.2.zip",
@@ -3869,7 +3869,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 2,
@@ -3903,7 +3903,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -3937,7 +3937,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "no need",
@@ -3964,7 +3964,7 @@
     "repository-governance": {
       "name": "Repository Governance",
       "id": "repository-governance",
-      "description": "Generate project-governance projections from Spec Kit metadata",
+      "description": "Generate project-governance projections from SpecDat metadata",
       "author": "bigben",
       "version": "3.0.1",
       "download_url": "https://github.com/bigsmartben/spec-kit-agent-governance/releases/download/v3.0.1/repository-governance-v3.0.1.zip",
@@ -3976,7 +3976,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0",
+        "specdat_version": ">=0.8.0",
         "tools": [
           {
             "name": "uv",
@@ -4004,7 +4004,7 @@
     "reqnroll-bdd": {
       "name": "Reqnroll BDD",
       "id": "reqnroll-bdd",
-      "description": "Adds Reqnroll BDD planning, Gherkin generation, traceability, safe task injection, handoff, and verification to Spec Kit.",
+      "description": "Adds Reqnroll BDD planning, Gherkin generation, traceability, safe task injection, handoff, and verification to SpecDat.",
       "author": "LoogaCY Studio",
       "version": "1.1.0",
       "download_url": "https://github.com/LoogacyStudio/spec-kit-reqnroll-bdd/archive/refs/tags/v1.1.0.zip",
@@ -4016,7 +4016,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.0",
+        "specdat_version": ">=0.8.0",
         "tools": [
           {
             "name": "dotnet",
@@ -4056,7 +4056,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4088,7 +4088,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4122,7 +4122,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 7,
@@ -4158,7 +4158,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "git",
@@ -4198,7 +4198,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.11.6"
+        "specdat_version": ">=0.11.6"
       },
       "provides": {
         "commands": 4,
@@ -4218,7 +4218,7 @@
       "updated_at": "2026-06-24T00:00:00Z"
     },
     "schedule": {
-      "name": "Spec Kit Schedule — CP-SAT Agent Orchestrator",
+      "name": "SpecDat Schedule — CP-SAT Agent Orchestrator",
       "id": "schedule",
       "description": "Optimal multi-agent task scheduling via CP-SAT solver with DAG precedence, hallucination-aware caps, file-conflict avoidance, stochastic durations, replanning, and interactive HTML output",
       "author": "Julio César Franco Ardila",
@@ -4232,7 +4232,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 5,
@@ -4266,7 +4266,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -4301,7 +4301,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           { "name": "git", "version": ">=2.0.0", "required": true },
           { "name": "node", "version": ">=22.0.0", "required": false }
@@ -4325,7 +4325,7 @@
       "updated_at": "2026-08-20T00:00:00Z"
     },
     "sf": {
-      "name": "SFSpeckit — Salesforce Spec-Driven Development",
+      "name": "SFSpecDat — Salesforce Spec-Driven Development",
       "id": "sf",
       "description": "Enterprise-Grade Spec-Driven Development (SDD) Framework for Salesforce.",
       "author": "Sumanth Yanamala",
@@ -4339,7 +4339,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0",
+        "specdat_version": ">=0.4.0",
         "tools": [
           {
             "name": "sf",
@@ -4385,7 +4385,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4417,7 +4417,7 @@
       "category": "docs",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "commands": 1,
@@ -4438,7 +4438,7 @@
     "spec-validate": {
       "name": "Spec Validate",
       "id": "spec-validate",
-      "description": "Comprehension validation, review gating, and approval state for spec-kit artifacts — staged-reveal quizzes, peer review SLA, and a hard gate before /speckit.implement.",
+      "description": "Comprehension validation, review gating, and approval state for SpecDat artifacts — staged-reveal quizzes, peer review SLA, and a hard gate before /specdat.implement.",
       "author": "Ahmed Eltayeb",
       "version": "1.0.1",
       "download_url": "https://github.com/aeltayeb/spec-kit-spec-validate/archive/refs/tags/v1.0.1.zip",
@@ -4450,7 +4450,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.5.0"
+        "specdat_version": ">=0.5.0"
       },
       "provides": {
         "commands": 6,
@@ -4484,7 +4484,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 2,
@@ -4518,7 +4518,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.14.0",
+        "specdat_version": ">=0.14.0",
         "tools": [
           {
             "name": "bash",
@@ -4563,7 +4563,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.13.0",
+        "specdat_version": ">=0.13.0",
         "tools": [
           {
             "name": "specjudge",
@@ -4588,9 +4588,9 @@
       "created_at": "2026-08-12T00:00:00Z",
       "updated_at": "2026-08-12T00:00:00Z"
     },
-    "speckit-inventory": {
+    "specdat-inventory": {
       "name": "Spec Inventory",
-      "id": "speckit-inventory",
+      "id": "specdat-inventory",
       "description": "Read-only inventory of live requirement and task IDs, with focused per-task context packs instead of whole-file dumps.",
       "author": "Yash Chindam",
       "version": "0.1.0",
@@ -4604,7 +4604,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.9.0"
+        "specdat_version": ">=0.9.0"
       },
       "provides": {
         "commands": 2,
@@ -4623,10 +4623,10 @@
       "created_at": "2026-08-20T00:00:00Z",
       "updated_at": "2026-08-20T00:00:00Z"
     },
-    "speckit-superpowers-bridge": {
+    "specdat-superpowers-bridge": {
       "name": "Superpowers Implementation Bridge",
-      "id": "speckit-superpowers-bridge",
-      "description": "Thin orchestrator between Spec Kit (design) and Superpowers (implementation). Cross-agent.",
+      "id": "specdat-superpowers-bridge",
+      "description": "Thin orchestrator between SpecDat (design) and Superpowers (implementation). Cross-agent.",
       "author": "lihan3238",
       "version": "1.2.0",
       "download_url": "https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.2.0/speckit-superpowers-bridge-v1.2.0.zip",
@@ -4638,7 +4638,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.10",
+        "specdat_version": ">=0.8.10",
         "tools": [
           {
             "name": "powershell",
@@ -4674,9 +4674,9 @@
       "created_at": "2026-05-15T00:00:00Z",
       "updated_at": "2026-08-18T00:00:00Z"
     },
-    "speckit-utils": {
+    "specdat-utils": {
       "name": "SDD Utilities",
-      "id": "speckit-utils",
+      "id": "specdat-utils",
       "description": "Resume interrupted workflows, validate project health, and verify spec-to-task traceability.",
       "author": "mvanhorn",
       "version": "1.0.0",
@@ -4689,7 +4689,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3,
@@ -4723,7 +4723,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -4746,7 +4746,7 @@
     "squad": {
       "name": "Squad Bridge",
       "id": "squad",
-      "description": "Bootstrap and synchronize a Squad agent team from your Speckit spec and tasks.",
+      "description": "Bootstrap and synchronize a Squad agent team from your SpecDat spec and tasks.",
       "author": "jwill824",
       "version": "1.3.0",
       "download_url": "https://github.com/jwill824/spec-kit-squad/archive/refs/tags/v1.3.0.zip",
@@ -4758,7 +4758,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.8.11",
+        "specdat_version": ">=0.8.11",
         "tools": [
           {
             "name": "@bradygaster/squad-cli",
@@ -4799,7 +4799,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4831,7 +4831,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4865,7 +4865,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -4885,7 +4885,7 @@
     "superb": {
       "name": "Superpowers Bridge",
       "id": "superb",
-      "description": "Bridges selected Superpowers disciplines into Spec Kit as evidence-first trust gates for agent workflows.",
+      "description": "Bridges selected Superpowers disciplines into SpecDat as evidence-first trust gates for agent workflows.",
       "author": "RbBtSn0w",
       "version": "1.6.0",
       "download_url": "https://github.com/RbBtSn0w/spec-kit-extensions/releases/download/superpowers-bridge-v1.6.0/superpowers-bridge.zip",
@@ -4897,7 +4897,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.3",
+        "specdat_version": ">=0.4.3",
         "tools": [
           {
             "name": "superpowers",
@@ -4929,7 +4929,7 @@
     "superspec": {
       "name": "Superspec",
       "id": "superspec",
-      "description": "Bridges spec-kit workflows with obra/superpowers capabilities for brainstorming, TDD, code review, and resumable execution.",
+      "description": "Bridges SpecDat workflows with obra/superpowers capabilities for brainstorming, TDD, code review, and resumable execution.",
       "author": "WangX0111",
       "version": "1.0.2",
       "download_url": "https://github.com/WangX0111/superspec/archive/refs/tags/v1.0.2.zip",
@@ -4941,7 +4941,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 5,
@@ -4976,7 +4976,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 5,
@@ -4998,7 +4998,7 @@
     "tasks-to-project": {
       "name": "Tasks to GitHub Project",
       "id": "tasks-to-project",
-      "description": "Publish and synchronize Spec Kit tasks as cards on a GitHub Project (v2) kanban board, with priority and status sync between spec.md/tasks.md and the board.",
+      "description": "Publish and synchronize SpecDat tasks as cards on a GitHub Project (v2) kanban board, with priority and status sync between spec.md/tasks.md and the board.",
       "author": "Alessandro Mancini",
       "version": "0.2.0",
       "download_url": "https://github.com/mancioshell/spec-kit-tasks-to-project/archive/refs/tags/v0.2.0.zip",
@@ -5010,7 +5010,7 @@
       "category": "integration",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0",
+        "specdat_version": ">=0.2.0",
         "tools": [
           {
             "name": "gh",
@@ -5042,7 +5042,7 @@
     "tdd": {
       "name": "TDD Extension",
       "id": "tdd",
-      "description": "Drives spec-kit implementation with tests: a language-agnostic red-green-refactor loop with a per-feature test list, recorded red and green evidence, and mutation-checked test strength.",
+      "description": "Drives SpecDat implementation with tests: a language-agnostic red-green-refactor loop with a per-feature test list, recorded red and green evidence, and mutation-checked test strength.",
       "author": "d0whc3r",
       "version": "1.1.2",
       "download_url": "https://github.com/d0whc3r/spec-kit-tdd/releases/download/v1.1.2/tdd-1.1.2.zip",
@@ -5054,7 +5054,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.11.9"
+        "specdat_version": ">=0.11.9"
       },
       "provides": {
         "commands": 4,
@@ -5095,7 +5095,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 3
@@ -5128,7 +5128,7 @@
       "category": "code",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 2,
@@ -5162,7 +5162,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "git",
@@ -5201,7 +5201,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -5235,7 +5235,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "commands": 1,
@@ -5255,7 +5255,7 @@
       "updated_at": "2026-04-25T00:00:00Z"
     },
     "tldr": {
-      "name": "Spec Kit TLDR",
+      "name": "SpecDat TLDR",
       "id": "tldr",
       "description": "Render a feature's spec.md / plan.md into a review-oriented TLDR (self-contained HTML dashboard + PR-native Markdown) that surfaces risks for faster PR review.",
       "author": "Qurore",
@@ -5269,7 +5269,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.9.0",
+        "specdat_version": ">=0.9.0",
         "tools": [
           {
             "name": "git",
@@ -5309,7 +5309,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 3,
@@ -5330,7 +5330,7 @@
     "token-budget": {
       "name": "Token Budget",
       "id": "token-budget",
-      "description": "Reduces LLM token consumption in Spec Kit workflows: compact artifacts in-place, scope per-phase reading, suppress prose padding, and report token usage.",
+      "description": "Reduces LLM token consumption in SpecDat workflows: compact artifacts in-place, scope per-phase reading, suppress prose padding, and report token usage.",
       "author": "Tine Kondo",
       "version": "1.0.1",
       "download_url": "https://github.com/tinesoft/spec-kit-token-budget/archive/refs/tags/v1.0.1.zip",
@@ -5342,7 +5342,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "python3",
@@ -5386,7 +5386,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.10.0",
+        "specdat_version": ">=0.10.0",
         "tools": [
           {
             "name": "rtk",
@@ -5440,7 +5440,7 @@
       "changelog": "https://github.com/Quratulain-bilal/spec-kit-trace/blob/main/CHANGELOG.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 4,
@@ -5474,7 +5474,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 14,
@@ -5508,7 +5508,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -5543,7 +5543,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.11.2"
+        "specdat_version": ">=0.11.2"
       },
       "provides": {
         "commands": 3,
@@ -5580,7 +5580,7 @@
       "category": "code",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "commands": 1,
@@ -5613,7 +5613,7 @@
       "category": "process",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 3,
@@ -5644,7 +5644,7 @@
       "category": "visibility",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "commands": 1,
@@ -5676,7 +5676,7 @@
       "category": "docs",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.2.0"
+        "specdat_version": ">=0.2.0"
       },
       "provides": {
         "commands": 5,
@@ -5698,7 +5698,7 @@
     "wireframe": {
       "name": "Wireframe Visual Feedback Loop",
       "id": "wireframe",
-      "description": "SVG wireframe generation, review, and sign-off for spec-driven development. Approved wireframes become spec constraints honored by /speckit.plan, /speckit.tasks, and /speckit.implement.",
+      "description": "SVG wireframe generation, review, and sign-off for spec-driven development. Approved wireframes become spec constraints honored by /specdat.plan, /specdat.tasks, and /specdat.implement.",
       "author": "TortoiseWolfe",
       "version": "0.1.1",
       "download_url": "https://github.com/TortoiseWolfe/spec-kit-extension-wireframe/archive/refs/tags/v0.1.1.zip",
@@ -5710,7 +5710,7 @@
       "category": "visibility",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.6.0"
+        "specdat_version": ">=0.6.0"
       },
       "provides": {
         "commands": 6,
@@ -5747,7 +5747,7 @@
       "category": "integration",
       "effect": "read-only",
       "requires": {
-        "speckit_version": ">=0.1.0",
+        "specdat_version": ">=0.1.0",
         "tools": [
           {
             "name": "workiq",
@@ -5793,7 +5793,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,
@@ -5827,7 +5827,7 @@
       "category": "process",
       "effect": "read-write",
       "requires": {
-        "speckit_version": ">=0.4.0"
+        "specdat_version": ">=0.4.0"
       },
       "provides": {
         "commands": 3,

@@ -1,4 +1,4 @@
-"""specify integration switch / upgrade command handlers."""
+"""specdat integration switch / upgrade command handlers."""
 from __future__ import annotations
 
 import json
@@ -26,9 +26,9 @@ from ._helpers import (
     _clear_init_options_for_integration,
     _cli_error_detail,
     _cli_phase_label,
-    _get_speckit_version,
+    _get_specdat_version,
     _read_integration_json,
-    _refresh_init_options_speckit_version,
+    _refresh_init_options_specdat_version,
     _register_extensions_for_agent,
     _register_presets_for_agent,
     _remove_integration_json,
@@ -48,7 +48,7 @@ from ._helpers import (
 def _manifest_tracks_skill_layout(manifest) -> bool:
     """Return True when *manifest* tracks any skills-layout artifact.
 
-    A skill scaffold is written as ``.../speckit-<name>/SKILL.md``, so a
+    A skill scaffold is written as ``.../specdat-<name>/SKILL.md``, so a
     manifest whose tracked files include a ``/SKILL.md`` key is in the skills
     layout; otherwise it is in the command layout. Used by ``upgrade`` to
     detect a dual-mode agent (e.g. Bob) flipping between the legacy commands
@@ -260,7 +260,7 @@ def integration_switch(
                 "to an already installed integration."
             )
             console.print(
-                f"Run [cyan]specify integration upgrade {target} --integration-options ...[/cyan] "
+                f"Run [cyan]specdat integration upgrade {target} --integration-options ...[/cyan] "
                 "to update managed files/options."
             )
             raise typer.Exit(1)
@@ -293,8 +293,8 @@ def integration_switch(
                 "to an already installed integration."
             )
             console.print(
-                f"Run [cyan]specify integration upgrade {target} --integration-options ...[/cyan] "
-                f"to update managed files/options, then [cyan]specify integration use {target}[/cyan]."
+                f"Run [cyan]specdat integration upgrade {target} --integration-options ...[/cyan] "
+                f"to update managed files/options, then [cyan]specdat integration use {target}[/cyan]."
             )
             raise typer.Exit(1)
         raw_options, parsed_options = _resolve_integration_options(
@@ -353,7 +353,7 @@ def integration_switch(
                 console.print(f"[dim]{exc}[/dim]")
                 console.print(
                     f"To recover, delete the unreadable manifest at {manifest_path}, "
-                    f"run [cyan]specify integration uninstall {installed_key}[/cyan], then retry."
+                    f"run [cyan]specdat integration uninstall {installed_key}[/cyan], then retry."
                 )
                 raise typer.Exit(1)
             removed, skipped = current_integration.teardown(
@@ -378,8 +378,8 @@ def integration_switch(
         else:
             console.print(f"[red]Error:[/red] Integration '{installed_key}' is installed but has no manifest.")
             console.print(
-                f"Run [cyan]specify integration uninstall {installed_key}[/cyan] to clear metadata, "
-                f"then retry [cyan]specify integration switch {target}[/cyan]."
+                f"Run [cyan]specdat integration uninstall {installed_key}[/cyan] to clear metadata, "
+                f"then retry [cyan]specdat integration switch {target}[/cyan]."
             )
             raise typer.Exit(1)
 
@@ -457,7 +457,7 @@ def integration_switch(
         ),
         refresh_hint=(
             "To overwrite customizations, re-run with "
-            "[cyan]specify integration switch ... --refresh-shared-infra[/cyan]."
+            "[cyan]specdat integration switch ... --refresh-shared-infra[/cyan]."
         ),
     )
     if os.name != "nt":
@@ -467,7 +467,7 @@ def integration_switch(
     # Phase 2: Install target integration
     console.print(f"Installing integration: [cyan]{target}[/cyan]")
     manifest = IntegrationManifest(
-        target_integration.key, project_root, version=_get_speckit_version()
+        target_integration.key, project_root, version=_get_specdat_version()
     )
 
     from ..events import resolve_events
@@ -619,7 +619,7 @@ def integration_upgrade(
     manifest_path = project_root / ".specify" / "integrations" / f"{key}.manifest.json"
     if not manifest_path.exists():
         console.print(f"[yellow]No manifest found for integration '{key}'. Nothing to upgrade.[/yellow]")
-        console.print(f"Run [cyan]specify integration install {key}[/cyan] to perform a fresh install.")
+        console.print(f"Run [cyan]specdat integration install {key}[/cyan] to perform a fresh install.")
         raise typer.Exit(0)
 
     try:
@@ -693,9 +693,9 @@ def integration_upgrade(
             )
             console.print(
                 "Remove the preset(s), run the upgrade, then reinstall them:\n"
-                f"  [cyan]specify preset remove <id>[/cyan]\n"
-                f"  [cyan]specify integration upgrade {key} --script {selected_script} --force[/cyan]\n"
-                f"  [cyan]specify preset add <id>[/cyan]"
+                f"  [cyan]specdat preset remove <id>[/cyan]\n"
+                f"  [cyan]specdat integration upgrade {key} --script {selected_script} --force[/cyan]\n"
+                f"  [cyan]specdat preset add <id>[/cyan]"
             )
             raise typer.Exit(1)
 
@@ -736,10 +736,10 @@ def integration_upgrade(
             )
             console.print(
                 "Remove the preset(s), run the upgrade, then reinstall them:\n"
-                f"  [cyan]specify preset remove <id>[/cyan]\n"
-                f"  [cyan]specify integration upgrade {key} "
+                f"  [cyan]specdat preset remove <id>[/cyan]\n"
+                f"  [cyan]specdat integration upgrade {key} "
                 f"--integration-options \"...\"[/cyan]\n"
-                f"  [cyan]specify preset add <id>[/cyan]"
+                f"  [cyan]specdat preset add <id>[/cyan]"
             )
             raise typer.Exit(1)
 
@@ -773,7 +773,7 @@ def integration_upgrade(
 
     # Phase 1: Install new files (overwrites existing; old-only files remain)
     console.print(f"Upgrading integration: [cyan]{key}[/cyan]")
-    new_manifest = IntegrationManifest(key, project_root, version=_get_speckit_version())
+    new_manifest = IntegrationManifest(key, project_root, version=_get_specdat_version())
 
     from ..events import resolve_events
     events_map = resolve_events(
@@ -832,7 +832,7 @@ def integration_upgrade(
                 parsed_options=parsed_options,
             )
         else:
-            _refresh_init_options_speckit_version(project_root)
+            _refresh_init_options_specdat_version(project_root)
     except Exception as exc:
         # Don't teardown — setup overwrites in-place, so teardown would
         # delete files that were working before the upgrade.  Just report.

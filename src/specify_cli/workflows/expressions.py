@@ -177,7 +177,7 @@ def _build_namespace(context: Any) -> dict[str, Any]:
     # Engine-managed runtime metadata. Always present (even outside a
     # run) so templates referencing it never error: `run_id` falls back
     # to an empty string when no run is active (dry-run, validation,
-    # ad-hoc evaluator usage). The value is the same one Spec Kit
+    # ad-hoc evaluator usage). The value is the same one SpecDat
     # prints as `Run ID:` at the end of `workflow run` — auto-generated
     # runs use an 8-character uuid4 hex; operator-supplied ids may be
     # any alphanumeric string with hyphens or underscores.

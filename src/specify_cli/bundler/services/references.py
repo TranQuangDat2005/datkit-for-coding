@@ -1,8 +1,8 @@
 """Resolve bundle component references against real, available components.
 
-Used by ``specify bundle validate`` (FR-005 / SC-007) to confirm that every
+Used by ``specdat bundle validate`` (FR-005 / SC-007) to confirm that every
 declared component points at something installable. Resolution is offline-first:
-a reference resolves when the component is bundled with Spec Kit or already
+a reference resolves when the component is bundled with SpecDat or already
 installed in the project; catalog sources are consulted only when network access
 is permitted. Offline runs that cannot confirm a reference downgrade to a
 warning rather than a false failure, while definitively-unknown references
@@ -43,10 +43,10 @@ def _resolved_locally(root: Path, component: ComponentRef) -> bool:
             from ...workflows import BUILTIN_STEP_TYPES
             from ...workflows.catalog import StepRegistry
 
-            # Step types ship with Spec Kit as built-ins (shell, gate, if, ...)
+            # Step types ship with SpecDat as built-ins (shell, gate, if, ...)
             # rather than as an on-disk asset directory, so there is no
             # ``_locate_bundled_step`` to mirror the three lookups above.
-            # ``BUILTIN_STEP_TYPES`` is the bundled-with-Spec-Kit check for this
+            # ``BUILTIN_STEP_TYPES`` is the bundled-with-SpecDat check for this
             # kind. Deliberately NOT ``STEP_REGISTRY``: ``load_custom_steps``
             # adds project-installed ids to that process-global mapping and
             # never removes them, so in a long-lived process a community step

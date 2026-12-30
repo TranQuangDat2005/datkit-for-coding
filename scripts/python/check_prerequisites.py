@@ -12,7 +12,7 @@ try:
     from common import (
         FeaturePaths,
         TemplateResolutionError,
-        format_speckit_command,
+        format_specdat_command,
         get_feature_paths,
         resolve_template_content,
     )
@@ -21,7 +21,7 @@ except ImportError:  # pragma: no cover - direct execution from unusual cwd
     from common import (
         FeaturePaths,
         TemplateResolutionError,
-        format_speckit_command,
+        format_specdat_command,
         get_feature_paths,
         resolve_template_content,
     )
@@ -217,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     if not paths.feature_dir.is_dir():
         print(f"ERROR: Feature directory not found: {paths.feature_dir}", file=sys.stderr)
         print(
-            f"Run {format_speckit_command('specify', paths.repo_root)} first to create the feature structure.",
+            f"Run {format_specdat_command('specify', paths.repo_root)} first to create the feature structure.",
             file=sys.stderr,
         )
         return 1
@@ -225,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     if not paths.impl_plan.is_file():
         print(f"ERROR: plan.md not found in {paths.feature_dir}", file=sys.stderr)
         print(
-            f"Run {format_speckit_command('plan', paths.repo_root)} first to create the implementation plan.",
+            f"Run {format_specdat_command('plan', paths.repo_root)} first to create the implementation plan.",
             file=sys.stderr,
         )
         return 1
@@ -233,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.require_tasks and not paths.tasks.is_file():
         print(f"ERROR: tasks.md not found in {paths.feature_dir}", file=sys.stderr)
         print(
-            f"Run {format_speckit_command('tasks', paths.repo_root)} first to create the task list.",
+            f"Run {format_specdat_command('tasks', paths.repo_root)} first to create the task list.",
             file=sys.stderr,
         )
         return 1

@@ -41,7 +41,7 @@ class TestZedHookInvocations:
     """Zed hook messages should reference slash-invokable skills."""
 
     def test_hooks_render_skill_invocation(self, tmp_path):
-        """Zed is always skills-based: renders /speckit-plan even with ai_skills=False."""
+        """Zed is always skills-based: renders /specdat-plan even with ai_skills=False."""
         from specify_cli.extensions import HookExecutor
 
         project = tmp_path / "zed-hooks"
@@ -56,16 +56,16 @@ class TestZedHookInvocations:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.plan",
+                    "command": "specdat.plan",
                     "optional": False,
                 }
             ],
         )
 
-        assert "EXECUTE_COMMAND_INVOCATION: /speckit-plan" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /specdat-plan" in message
 
     def test_init_persists_ai_skills_for_zed(self, tmp_path, monkeypatch):
-        """specify init --integration zed must persist ai_skills: true,
+        """specdat init --integration zed must persist ai_skills: true,
         so HookExecutor renders slash-skill invocations without manual
         init-options manipulation."""
         from typer.testing import CliRunner
@@ -107,15 +107,15 @@ class TestZedHookInvocations:
             [
                 {
                     "extension": "test-ext",
-                    "command": "speckit.plan",
+                    "command": "specdat.plan",
                     "optional": False,
                 }
             ],
         )
-        assert "Executing: `/speckit-plan`" in message, (
-            "Hook rendering must produce /speckit-plan for Zed without hint injection"
+        assert "Executing: `/specdat-plan`" in message, (
+            "Hook rendering must produce /specdat-plan for Zed without hint injection"
         )
-        assert "EXECUTE_COMMAND_INVOCATION: /speckit-plan" in message
+        assert "EXECUTE_COMMAND_INVOCATION: /specdat-plan" in message
 
 
 class TestSlashSkillsSets:
@@ -123,7 +123,7 @@ class TestSlashSkillsSets:
 
     @staticmethod
     def _render_invocation(project_path, ai: str, ai_skills: bool) -> str:
-        """Return the rendered invocation for ``speckit.plan`` via HookExecutor."""
+        """Return the rendered invocation for ``specdat.plan`` via HookExecutor."""
         from specify_cli.extensions import HookExecutor
 
         init_options = project_path / ".specify" / "init-options.json"
@@ -131,7 +131,7 @@ class TestSlashSkillsSets:
         init_options.write_text(json.dumps({"ai": ai, "ai_skills": ai_skills}))
         hook_executor = HookExecutor(project_path)
         result = hook_executor.execute_hook(
-            {"extension": "test-ext", "command": "speckit.plan", "optional": False}
+            {"extension": "test-ext", "command": "specdat.plan", "optional": False}
         )
         return result.get("invocation", "")
 
@@ -139,25 +139,25 @@ class TestSlashSkillsSets:
         ("ai", "ai_skills", "expected"),
         [
             # ALWAYS_SLASH_AGENTS — unconditional on ai_skills
-            ("devin", True, "/speckit-plan"),
-            ("devin", False, "/speckit-plan"),
-            ("grok", True, "/speckit-plan"),
-            ("grok", False, "/speckit-plan"),
-            ("qodercli", True, "/speckit-plan"),
-            ("qodercli", False, "/speckit-plan"),
-            ("trae", True, "/speckit-plan"),
-            ("trae", False, "/speckit-plan"),
-            ("zed", True, "/speckit-plan"),
-            ("zed", False, "/speckit-plan"),
+            ("devin", True, "/specdat-plan"),
+            ("devin", False, "/specdat-plan"),
+            ("grok", True, "/specdat-plan"),
+            ("grok", False, "/specdat-plan"),
+            ("qodercli", True, "/specdat-plan"),
+            ("qodercli", False, "/specdat-plan"),
+            ("trae", True, "/specdat-plan"),
+            ("trae", False, "/specdat-plan"),
+            ("zed", True, "/specdat-plan"),
+            ("zed", False, "/specdat-plan"),
             # CONDITIONAL_SLASH_AGENTS — only when ai_skills is enabled
-            ("agy", True, "/speckit-plan"),
-            ("agy", False, "/speckit.plan"),
-            ("claude", True, "/speckit-plan"),
-            ("claude", False, "/speckit.plan"),
-            ("copilot", True, "/speckit-plan"),
-            ("copilot", False, "/speckit.plan"),
-            ("cursor-agent", True, "/speckit-plan"),
-            ("cursor-agent", False, "/speckit.plan"),
+            ("agy", True, "/specdat-plan"),
+            ("agy", False, "/specdat.plan"),
+            ("claude", True, "/specdat-plan"),
+            ("claude", False, "/specdat.plan"),
+            ("copilot", True, "/specdat-plan"),
+            ("copilot", False, "/specdat.plan"),
+            ("cursor-agent", True, "/specdat-plan"),
+            ("cursor-agent", False, "/specdat.plan"),
         ],
     )
     def test_hook_invocation_format(self, tmp_path, ai, ai_skills, expected):

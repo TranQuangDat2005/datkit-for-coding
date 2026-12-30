@@ -18,7 +18,7 @@ CONFIG_FILENAME = "bundle-catalogs.yml"
 # Supported bundle-catalogs.yml schema (major version). Both readers of the
 # file — this module's _merge_config and commands_impl/catalog_config._read —
 # reject an unsupported major version so a file written by a newer/incompatible
-# Spec Kit fails fast instead of being parsed under the wrong assumptions.
+# SpecDat fails fast instead of being parsed under the wrong assumptions.
 CONFIG_SCHEMA_VERSION = "1.0"
 
 
@@ -143,7 +143,7 @@ class CatalogEntry:
     author: str
     license: str
     download_url: str
-    requires_speckit_version: str
+    requires_specdat_version: str
     sha256: str | None = None
     provides: dict[str, int] = field(default_factory=dict)
     repository: str | None = None
@@ -186,7 +186,7 @@ class CatalogEntry:
             author=str(data.get("author", "")).strip(),
             license=str(data.get("license", "")).strip(),
             download_url=str(data.get("download_url", "")).strip(),
-            requires_speckit_version=str(requires.get("speckit_version", "")).strip(),
+            requires_specdat_version=str(requires.get("specdat_version", "")).strip(),
             sha256=(
                 None
                 if data.get("sha256") is None
@@ -203,7 +203,7 @@ class CatalogEntry:
             id=self.id, name=self.name, version=self.version, role=self.role,
             description=self.description, author=self.author, license=self.license,
             download_url=self.download_url,
-            requires_speckit_version=self.requires_speckit_version,
+            requires_specdat_version=self.requires_specdat_version,
             sha256=self.sha256,
             provides=self.provides, repository=self.repository, tags=self.tags,
             verified=self.verified, source_id=source.id,
@@ -281,7 +281,7 @@ def _merge_config(by_id: dict[str, CatalogSource], config_path: Path, scope: Sco
         )
     # Reject an unsupported major schema version, matching the sibling reader
     # commands_impl/catalog_config._read. Without this, a file written by a
-    # newer/incompatible Spec Kit was silently parsed under v1 assumptions on
+    # newer/incompatible SpecDat was silently parsed under v1 assumptions on
     # the resolution path (bundle search/install), while the other reader
     # rejected it — the two readers disagreed. An absent schema_version stays
     # valid (backward compatible with configs that omit it).
@@ -292,7 +292,7 @@ def _merge_config(by_id: dict[str, CatalogSource], config_path: Path, scope: Sco
     ):
         raise BundlerError(
             f"Unsupported catalog config schema version "
-            f"'{str(schema_version).strip()}' at {config_path}; this Spec Kit "
+            f"'{str(schema_version).strip()}' at {config_path}; this SpecDat "
             f"understands version {CONFIG_SCHEMA_VERSION}. The file may have been "
             "written by a newer version or is corrupt."
         )

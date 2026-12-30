@@ -1,6 +1,6 @@
 """Contract tests for the script variants bundled into the wheel's core_pack.
 
-``specify init --script <type>`` installs from ``specify_cli/core_pack/scripts/``
+``specdat init --script <type>`` installs from ``specify_cli/core_pack/scripts/``
 when the CLI runs from a wheel. Any script variant that lives in the repository
 must therefore be force-included at build time, otherwise the generated
 commands reference scripts the released package never ships (#3665).

@@ -1,10 +1,10 @@
 #!/usr/bin/env pwsh
-# Create Spec Kit feature files from the CURRENT Git branch.
+# Create SpecDat feature files from the CURRENT Git branch.
 #
 # IMPORTANT:
 # - This script DOES NOT create, switch, rename, merge, or delete Git branches.
 # - Git branch management is external to this script.
-# - The current Git branch name becomes the Spec Kit feature name.
+# - The current Git branch name becomes the SpecDat feature name.
 #
 # Example:
 #   Current Git branch: 003-user-auth
@@ -38,7 +38,7 @@ if ($Help) {
     Write-Host "Usage: ./create-new-feature.ps1 [-Json] [-DryRun] [-AllowExistingFeature] [-FeatureName <name>]"
     Write-Host ""
     Write-Host "Purpose:"
-    Write-Host "  Read the current Git branch name and create the matching Spec Kit feature directory."
+    Write-Host "  Read the current Git branch name and create the matching SpecDat feature directory."
     Write-Host ""
     Write-Host "This script DOES NOT manage Git."
     Write-Host "It never creates, switches, renames, merges, or deletes branches."
@@ -66,7 +66,7 @@ if ($Help) {
     exit 0
 }
 
-# Shared Spec Kit helpers.
+# Shared SpecDat helpers.
 . "$PSScriptRoot/common.ps1"
 
 $repoRoot = Get-RepoRoot
@@ -94,7 +94,7 @@ $insideGit = [string]($insideGitOutput | Select-Object -First 1)
 
 if ($insideGitExitCode -ne 0 -or $insideGit.Trim() -ne 'true') {
     if ($Json) {
-        Write-Error "Spec Kit could not read a Git repository for specs_directory '$specsRelativeDir'. Set a valid path in .specify/init-options.json."
+        Write-Error "SpecDat could not read a Git repository for specs_directory '$specsRelativeDir'. Set a valid path in .specify/init-options.json."
         exit 1
     }
     Write-Warning "No Git repository was found for specs_directory '$specsRelativeDir'."
@@ -128,7 +128,7 @@ $branchExitCode = $LASTEXITCODE
 $currentBranch = [string]($branchOutput | Select-Object -First 1)
 $currentBranch = $currentBranch.Trim()
 
-# Spec Kit feature names must carry their feature identifier.
+# SpecDat feature names must carry their feature identifier.
 #
 # Supported:
 #   sequential: NNN-short-name
@@ -212,7 +212,7 @@ if ($explicitName -ne '') {
         $numberingMode = 'sequential'
     }
     else {
-        Write-Error "Feature name '$explicitName' is not a valid Spec Kit feature name. Expected '003-user-auth', 'YYYYMMDD-HHMMSS-user-auth', or a bare kebab name such as 'user-auth'."
+        Write-Error "Feature name '$explicitName' is not a valid SpecDat feature name. Expected '003-user-auth', 'YYYYMMDD-HHMMSS-user-auth', or a bare kebab name such as 'user-auth'."
         exit 1
     }
 
@@ -221,7 +221,7 @@ if ($explicitName -ne '') {
 else {
     if ($branchExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($currentBranch)) {
         Ask-UserForFeatureNameRequired `
-            -Message 'Spec Kit could not determine the current Git branch. Checkout a feature branch first, or re-run with --feature-name <name>.' `
+            -Message 'SpecDat could not determine the current Git branch. Checkout a feature branch first, or re-run with --feature-name <name>.' `
             -BranchName ''
     }
 
@@ -229,7 +229,7 @@ else {
     # Branch names containing '/' or '\' are rejected instead of rewritten.
     if ($currentBranch -match '[/\\]') {
         Ask-UserForFeatureNameRequired `
-            -Message "Current Git branch '$currentBranch' contains a path separator. Spec Kit requires a single feature name such as '003-user-auth' so the branch name and feature directory basename remain identical. Re-run with --feature-name <name> to set the feature name explicitly." `
+            -Message "Current Git branch '$currentBranch' contains a path separator. SpecDat requires a single feature name such as '003-user-auth' so the branch name and feature directory basename remain identical. Re-run with --feature-name <name> to set the feature name explicitly." `
             -BranchName $currentBranch
     }
 
@@ -243,7 +243,7 @@ else {
     }
     else {
         Ask-UserForFeatureNameRequired `
-            -Message "Current Git branch '$currentBranch' is not a Spec Kit feature branch. Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'. Re-run with --feature-name <name> to set the feature name explicitly." `
+            -Message "Current Git branch '$currentBranch' is not a SpecDat feature branch. Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'. Re-run with --feature-name <name> to set the feature name explicitly." `
             -BranchName $currentBranch
     }
 
@@ -292,7 +292,7 @@ if (-not $DryRun) {
         }
     }
 
-    # Downstream Spec Kit commands resolve the active feature from feature.json.
+    # Downstream SpecDat commands resolve the active feature from feature.json.
     # Pass a forward-slash relative path so the stored value matches the bash
     # and python twins (Join-Path-free, portable in JSON).
     Save-FeatureJson `

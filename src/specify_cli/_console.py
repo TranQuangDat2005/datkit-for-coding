@@ -33,7 +33,7 @@ BANNER = """
 ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝   ╚═╝
 """
 
-TAGLINE = "Datkit - spec kit mod by TranQuangDat2005"
+TAGLINE = "SpecDat by TranQuangDat2005"
 
 console = Console(highlight=False)
 

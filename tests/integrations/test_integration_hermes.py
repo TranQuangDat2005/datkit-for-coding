@@ -45,7 +45,7 @@ class TestHermesIntegration(SkillsIntegrationTests):
 
         assert len(skill_files) > 0, "No skill files were created"
         for f in skill_files:
-            # Every skill file should be under ~/.hermes/skills/speckit-*/
+            # Every skill file should be under ~/.hermes/skills/specdat-*/
             expected_prefix = str(home / ".hermes" / "skills")
             assert str(f).startswith(expected_prefix), (
                 f"{f} is not under ~/.hermes/skills/"
@@ -81,7 +81,7 @@ class TestHermesIntegration(SkillsIntegrationTests):
         m = IntegrationManifest(self.KEY, tmp_path)
         i.setup(tmp_path, m)
         # Find the plan skill in global ~/.hermes/skills/
-        plan_file = home / ".hermes" / "skills" / "speckit-plan" / "SKILL.md"
+        plan_file = home / ".hermes" / "skills" / "specdat-plan" / "SKILL.md"
         assert plan_file.exists(), f"Plan skill {plan_file} not created globally"
         content = plan_file.read_text(encoding="utf-8")
         assert "__CONTEXT_FILE__" not in content, (
@@ -171,7 +171,7 @@ class TestHermesIntegration(SkillsIntegrationTests):
         )
 
     def test_pre_existing_skills_not_removed(self, tmp_path, monkeypatch):
-        """Pre-existing non-speckit global skills should survive Hermes uninstall."""
+        """Pre-existing non-specdat global skills should survive Hermes uninstall."""
         home = _fake_home(tmp_path)
         monkeypatch.setattr(Path, "home", lambda: home)
 
@@ -200,7 +200,7 @@ class TestHermesIntegration(SkillsIntegrationTests):
         i = get_integration(self.KEY)
         m = IntegrationManifest(self.KEY, tmp_path)
         i.setup(tmp_path, m)
-        specify_skill = home / ".hermes" / "skills" / "speckit-specify" / "SKILL.md"
+        specify_skill = home / ".hermes" / "skills" / "specdat-specify" / "SKILL.md"
         assert specify_skill.exists()
         content = specify_skill.read_text(encoding="utf-8")
         assert content.count("replace dots") == content.count(
@@ -233,11 +233,11 @@ class TestHermesIntegration(SkillsIntegrationTests):
             p.relative_to(project).as_posix()
             for p in project.rglob("*") if p.is_file()
         )
-        # Ensure no core .hermes/skills/speckit-*/SKILL.md in project dir
+        # Ensure no core .hermes/skills/specdat-*/SKILL.md in project dir
         # (extension-installed skills like agent-context-update may appear)
         hermes_skill_files = [
             f for f in actual
-            if f.startswith(".hermes/skills/speckit-")
+            if f.startswith(".hermes/skills/specdat-")
             and "agent-context" not in f
         ]
         assert hermes_skill_files == [], (
@@ -271,11 +271,11 @@ class TestHermesIntegration(SkillsIntegrationTests):
             p.relative_to(project).as_posix()
             for p in project.rglob("*") if p.is_file()
         )
-        # Ensure no core .hermes/skills/speckit-*/SKILL.md in project dir
+        # Ensure no core .hermes/skills/specdat-*/SKILL.md in project dir
         # (extension-installed skills like agent-context-update may appear)
         hermes_skill_files = [
             f for f in actual
-            if f.startswith(".hermes/skills/speckit-")
+            if f.startswith(".hermes/skills/specdat-")
             and "agent-context" not in f
         ]
         assert hermes_skill_files == [], (
@@ -340,7 +340,7 @@ class TestHermesInitFlow:
 
         assert result.exit_code == 0, f"init --integration hermes failed: {result.output}"
         # Skills should be in global ~/.hermes/skills/
-        assert (home / ".hermes" / "skills" / "speckit-plan" / "SKILL.md").exists()
+        assert (home / ".hermes" / "skills" / "specdat-plan" / "SKILL.md").exists()
         # Local marker should exist
         assert (target / ".hermes" / "skills").is_dir()
         # No core SKILL.md files in project-local dir
@@ -357,23 +357,23 @@ class TestHermesBuildExecArgs:
 
     def test_build_exec_args_default_shape(self):
         i = get_integration("hermes")
-        assert i.build_exec_args("/speckit-plan hi", output_json=True) == [
-            "hermes", "chat", "-Q", "--json", "-s", "speckit-plan", "-q", "hi",
+        assert i.build_exec_args("/specdat-plan hi", output_json=True) == [
+            "hermes", "chat", "-Q", "--json", "-s", "specdat-plan", "-q", "hi",
         ]
 
     def test_build_exec_args_honors_extra_args(self, monkeypatch):
-        """SPECKIT_INTEGRATION_HERMES_EXTRA_ARGS is injected before the
+        """SPECDAT_INTEGRATION_HERMES_EXTRA_ARGS is injected before the
         canonical -m/--json/-s/-q flags (same env hook as codex/opencode/
         devin; hermes previously skipped _apply_extra_args_env_var entirely).
         """
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_HERMES_EXTRA_ARGS", "--temperature 0.2"
+            "SPECDAT_INTEGRATION_HERMES_EXTRA_ARGS", "--temperature 0.2"
         )
         i = get_integration("hermes")
-        args = i.build_exec_args("/speckit-plan hi", output_json=True)
+        args = i.build_exec_args("/specdat-plan hi", output_json=True)
         assert args == [
             "hermes", "chat", "-Q", "--temperature", "0.2",
-            "--json", "-s", "speckit-plan", "-q", "hi",
+            "--json", "-s", "specdat-plan", "-q", "hi",
         ]
         # Injected before the canonical flags so it can't displace them.
         assert args.index("--temperature") < args.index("--json")
@@ -381,7 +381,7 @@ class TestHermesBuildExecArgs:
 
     def test_build_exec_args_honors_executable_override(self, monkeypatch):
         monkeypatch.setenv(
-            "SPECKIT_INTEGRATION_HERMES_EXECUTABLE", "/custom/hermes"
+            "SPECDAT_INTEGRATION_HERMES_EXECUTABLE", "/custom/hermes"
         )
         i = get_integration("hermes")
-        assert i.build_exec_args("/speckit-plan hi")[0] == "/custom/hermes"
+        assert i.build_exec_args("/specdat-plan hi")[0] == "/custom/hermes"

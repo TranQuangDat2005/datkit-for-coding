@@ -101,8 +101,8 @@ def _locate_bundled_preset(preset_id: str) -> Path | None:
     return None
 
 
-def get_speckit_version() -> str:
-    """Get current spec-kit version."""
+def get_specdat_version() -> str:
+    """Get current SpecDat version."""
     try:
         return importlib.metadata.version("spec-datkit")
     except Exception:

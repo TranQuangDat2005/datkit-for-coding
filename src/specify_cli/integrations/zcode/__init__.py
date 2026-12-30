@@ -1,9 +1,9 @@
 """ZCode integration — skills-based agent (Z.AI).
 
-ZCode uses the ``.zcode/skills/speckit-<name>/SKILL.md`` layout, matching
+ZCode uses the ``.zcode/skills/specdat-<name>/SKILL.md`` layout, matching
 the Claude Code skill format. Skills are invoked in chat with
-``$speckit-<name>``. Z.AI recommends skills (over simple ``/`` commands)
-for template- and script-driven workflows such as spec-kit.
+``$specdat-<name>``. Z.AI recommends skills (over simple ``/`` commands)
+for template- and script-driven workflows such as SpecDat.
 """
 
 from __future__ import annotations

@@ -20,17 +20,17 @@ AGENT_CONFIG: dict[str, dict[str, Any]] = _build_agent_config()
 DEFAULT_INIT_INTEGRATION = "copilot"
 
 #: Environment variable used to override the fallback integration that
-#: ``specify init`` selects in non-interactive sessions.  Follows the existing
-#: ``SPECKIT_INTEGRATION_*`` namespace (see ``SPECKIT_INTEGRATION_<KEY>_EXECUTABLE``
-#: and ``SPECKIT_INTEGRATION_CATALOG_URL``).
-DEFAULT_INIT_INTEGRATION_ENV_VAR = "SPECKIT_INTEGRATION_DEFAULT"
+#: ``specdat init`` selects in non-interactive sessions.  Follows the existing
+#: ``SPECDAT_INTEGRATION_*`` namespace (see ``SPECDAT_INTEGRATION_<KEY>_EXECUTABLE``
+#: and ``SPECDAT_INTEGRATION_CATALOG_URL``).
+DEFAULT_INIT_INTEGRATION_ENV_VAR = "SPECDAT_INTEGRATION_DEFAULT"
 
 
 def resolve_default_init_integration() -> str:
     """Return the default init integration, honoring an env-var override.
 
     Reads :data:`DEFAULT_INIT_INTEGRATION_ENV_VAR`
-    (``SPECKIT_INTEGRATION_DEFAULT``).  When it names a registered integration
+    (``SPECDAT_INTEGRATION_DEFAULT``).  When it names a registered integration
     key, that key is returned; otherwise the hardcoded
     :data:`DEFAULT_INIT_INTEGRATION` (``"copilot"``) is used.  An invalid value
     emits a warning to stderr rather than silently falling back, so operators

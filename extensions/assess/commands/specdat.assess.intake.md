@@ -4,7 +4,7 @@ description: "Capture and normalize a raw idea (text, URL, ticket, or codebase p
 
 # Intake an Idea
 
-Capture a raw idea — however rough — and normalize it into a single **intake note** at `.specify/assessments/<slug>/intake.md`. This is the front door of the assessment pipeline: it records *what the idea is and where it came from* without judging it yet. Later stages (`__SPECKIT_COMMAND_ASSESS_RESEARCH__`, `__SPECKIT_COMMAND_ASSESS_DEFINE__`, `__SPECKIT_COMMAND_ASSESS_SHAPE__`, `__SPECKIT_COMMAND_ASSESS_DECIDE__`) build on it, and only survivors reach `__SPECKIT_COMMAND_SPECIFY__`.
+Capture a raw idea — however rough — and normalize it into a single **intake note** at `.specify/assessments/<slug>/intake.md`. This is the front door of the assessment pipeline: it records *what the idea is and where it came from* without judging it yet. Later stages (`__SPECDAT_COMMAND_ASSESS_RESEARCH__`, `__SPECDAT_COMMAND_ASSESS_DEFINE__`, `__SPECDAT_COMMAND_ASSESS_SHAPE__`, `__SPECDAT_COMMAND_ASSESS_DECIDE__`) build on it, and only survivors reach `__SPECDAT_COMMAND_SPECIFY__`.
 
 Intake **captures; it does not evaluate or solutionize.** No feasibility verdicts, no design. Just a clean, faithful record of the idea and its origin.
 
@@ -21,7 +21,7 @@ The user input is the idea and (optionally) a slug. Treat it as one of:
 3. **A codebase pointer** — phrasing like "an idea for this repo" or a path. Read enough of the repository to record what the idea relates to.
 4. **A mix** of the above.
 
-There is **no requirement for existing source code**: within an initialized Spec Kit project, intake works just as well when the project is empty of code as when it already has a codebase. Pasted text or a URL (options 1–2) need no existing codebase; a codebase pointer (option 3) targets existing code. Both are equally valid.
+There is **no requirement for existing source code**: within an initialized SpecDat project, intake works just as well when the project is empty of code as when it already has a codebase. Pasted text or a URL (options 1–2) need no existing codebase; a codebase pointer (option 3) targets existing code. Both are equally valid.
 
 If the input is empty, ask the user for the idea (interactive), or stop with a note that there is nothing to intake (automated).
 
@@ -109,7 +109,7 @@ Record in `intake.md`: the **sanitized URL** (strip any `user:password@` userinf
 7. **Report back** with:
    - The slug, on its own line (e.g. `Slug: <ASSESS_SLUG>`), so later stages reuse it from context.
    - The path `.specify/assessments/<ASSESS_SLUG>/intake.md`.
-   - The next suggested step: `__SPECKIT_COMMAND_ASSESS_RESEARCH__ slug=<ASSESS_SLUG>` (or `__SPECKIT_COMMAND_ASSESS_DEFINE__` if the idea is already well-understood and needs no evidence-gathering).
+   - The next suggested step: `__SPECDAT_COMMAND_ASSESS_RESEARCH__ slug=<ASSESS_SLUG>` (or `__SPECDAT_COMMAND_ASSESS_DEFINE__` if the idea is already well-understood and needs no evidence-gathering).
 
 ## Guardrails
 

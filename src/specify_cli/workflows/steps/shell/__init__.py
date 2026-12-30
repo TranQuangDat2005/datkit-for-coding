@@ -44,9 +44,9 @@ class ShellStep(StepBase):
 
         env = {**os.environ}
         if context.workflow_dir:
-            env["SPECKIT_WORKFLOW_DIR"] = context.workflow_dir
+            env["SPECDAT_WORKFLOW_DIR"] = context.workflow_dir
         else:
-            env.pop("SPECKIT_WORKFLOW_DIR", None)
+            env.pop("SPECDAT_WORKFLOW_DIR", None)
 
         # NOTE: shell=True is required to support pipes, redirects, and
         # multi-command expressions in workflow YAML.  Workflow authors

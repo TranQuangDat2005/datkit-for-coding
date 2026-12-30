@@ -3,7 +3,7 @@ description: Optionally publish analyzed, incomplete tasks from tasks.md as trac
 tools: ['github/github-mcp-server/list_issues', 'github/github-mcp-server/issue_write']
 handoffs:
   - label: Implement Tasks
-    agent: speckit.implement
+    agent: specdat.implement
     prompt: Start implementing the next ready task
     send: true
 
@@ -29,7 +29,7 @@ Supported input có thể gồm:
 
 ## Purpose
 
-`__SPECKIT_COMMAND_TASKS__toissues` là **optional GitHub integration skill**.
+`__SPECDAT_COMMAND_TASKS__toissues` là **optional GitHub integration skill**.
 
 Nó không thuộc core implementation flow bắt buộc.
 
@@ -49,7 +49,7 @@ ANALYZE
  └────→ IMPLEMENT
 ```
 
-Ý tưởng này tương đương phần GitHub integration trong Spec Kit:
+Ý tưởng này tương đương phần GitHub integration trong SpecDat:
 
 ```text
 TASKS.md
@@ -59,7 +59,7 @@ GitHub task issues
 dependency links
 ```
 
-Skill này tách GitHub integration ra khỏi `__SPECKIT_COMMAND_TASKS__` để core SDD workflow không phụ thuộc GitHub.
+Skill này tách GitHub integration ra khỏi `__SPECDAT_COMMAND_TASKS__` để core SDD workflow không phụ thuộc GitHub.
 
 ## Goal
 
@@ -104,12 +104,12 @@ report Task ID → GitHub Issue
 ### Optional Integration
 
 - Không bắt buộc project phải dùng GitHub Issues.
-- Không block core Spec Kit workflow chỉ vì skill này chưa được chạy.
+- Không block core SpecDat workflow chỉ vì skill này chưa được chạy.
 - Nếu project không cần GitHub tracking, skip skill này.
 
 ### Recommended Timing
 
-Nên chạy sau khi `__SPECKIT_COMMAND_ANALYZE__` đã kết luận task set đủ sẵn sàng để implementation.
+Nên chạy sau khi `__SPECDAT_COMMAND_ANALYZE__` đã kết luận task set đủ sẵn sàng để implementation.
 
 Không khuyến khích tạo issues từ task list còn đang thay đổi mạnh.
 
@@ -206,7 +206,7 @@ TASKS = FEATURE_DIR/tasks.md
 Nếu `tasks.md` không tồn tại:
 
 - **STOP**
-- recommend `__SPECKIT_COMMAND_TASKS__`.
+- recommend `__SPECDAT_COMMAND_TASKS__`.
 
 Load Constitution nếu tồn tại để tuân thủ governance/process constraints.
 
@@ -322,7 +322,7 @@ Invalid task:
 
 - không tạo issue;
 - report `INVALID`;
-- recommend `__SPECKIT_COMMAND_ANALYZE__` hoặc `__SPECKIT_COMMAND_TASKS__`.
+- recommend `__SPECDAT_COMMAND_ANALYZE__` hoặc `__SPECDAT_COMMAND_TASKS__`.
 
 Không tự sửa task.
 
@@ -681,7 +681,7 @@ Sau khi sync issues:
 Recommended:
 
 ```text
-__SPECKIT_COMMAND_IMPLEMENT__
+__SPECDAT_COMMAND_IMPLEMENT__
 ```
 
 để thực thi task READY tiếp theo.

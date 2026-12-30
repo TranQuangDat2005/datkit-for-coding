@@ -1,6 +1,6 @@
 """Antigravity (agy) integration — skills-based agent.
 
-Antigravity uses ``.agents/skills/speckit-<name>/SKILL.md`` layout (enforced since v1.20.5).
+Antigravity uses ``.agents/skills/specdat-<name>/SKILL.md`` layout (enforced since v1.20.5).
 """
 
 from __future__ import annotations
@@ -16,12 +16,12 @@ if TYPE_CHECKING:
 
 # Note injected into hook sections so agy maps dot-notation command
 # names (from extensions.yml) to the hyphenated skill names it uses.
-# Without this, agy emits ``/speckit.git.commit`` (which does not
-# resolve) instead of ``/speckit-git-commit``.
+# Without this, agy emits ``/specdat.git.commit`` (which does not
+# resolve) instead of ``/specdat-git-commit``.
 _HOOK_COMMAND_NOTE = (
     "- When constructing slash commands from hook command names, "
     "replace dots (`.`) with hyphens (`-`). "
-    "For example, `speckit.git.commit` → `/speckit-git-commit`.\n"
+    "For example, `specdat.git.commit` → `/specdat-git-commit`.\n"
 )
 
 
@@ -90,7 +90,7 @@ class AgyIntegration(SkillsIntegration):
     ) -> list[str] | None:
         # agy does not support --model or JSON output; both params are ignored
         args = [self._resolve_executable(), "--print", prompt]
-        # Honor SPECKIT_INTEGRATION_AGY_EXTRA_ARGS (operator-supplied flags),
+        # Honor SPECDAT_INTEGRATION_AGY_EXTRA_ARGS (operator-supplied flags),
         # appended after the positional prompt like the devin integration.
         self._apply_extra_args_env_var(args)
         return args

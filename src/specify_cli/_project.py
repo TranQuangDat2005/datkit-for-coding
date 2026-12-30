@@ -1,4 +1,4 @@
-"""Shared project-resolution helpers for the Specify CLI."""
+"""Shared project-resolution helpers for the SpecDat CLI."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _resolve_init_dir_override() -> Path | None:
         raise typer.Exit(1)
     if not (init_root / ".specify").is_dir():
         err_console.print(
-            f"[red]Error:[/red] SPECIFY_INIT_DIR is not a Spec Kit project (no .specify/ directory): {init_root}"
+            f"[red]Error:[/red] SPECIFY_INIT_DIR is not a SpecDat project (no .specify/ directory): {init_root}"
         )
         raise typer.Exit(1)
     return init_root

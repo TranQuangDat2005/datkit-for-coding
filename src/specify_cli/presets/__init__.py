@@ -1,7 +1,7 @@
 """
-Preset Manager for Spec Kit
+Preset Manager for SpecDat
 
-Handles installation, removal, and management of Spec Kit presets.
+Handles installation, removal, and management of SpecDat presets.
 Presets are self-contained, versioned collections of templates
 (artifact, command, and script templates) that can be installed to
 customize the Spec-Driven Development workflow.
@@ -170,7 +170,7 @@ def _substitute_core_template(
 
     Args:
         body: Preset command body (may contain {CORE_TEMPLATE} placeholder).
-        cmd_name: Full command name (e.g. "speckit.git.feature" or "speckit.specify").
+        cmd_name: Full command name (e.g. "specdat.git.feature" or "specdat.specify").
         project_root: Project root path.
         registrar: CommandRegistrar instance for parse_frontmatter.
 
@@ -184,10 +184,10 @@ def _substitute_core_template(
     if "{CORE_TEMPLATE}" not in body:
         return body, {}
 
-    # Derive the short name (strip "speckit." prefix) used by core command templates.
+    # Derive the short name (strip "specdat." prefix) used by core command templates.
     short_name = cmd_name
-    if short_name.startswith("speckit."):
-        short_name = short_name[len("speckit."):]
+    if short_name.startswith("specdat."):
+        short_name = short_name[len("specdat."):]
 
     resolver = PresetResolver(project_root)
     # Resolution order for the core template:
@@ -196,7 +196,7 @@ def _substitute_core_template(
     #    local override always wins, even for extension commands.
     # 2. resolve_extension_command_via_manifest(cmd_name) — manifest-based tier-3
     #    fallback for extension commands whose file is named differently from the
-    #    command name (e.g. speckit.selftest.extension → commands/selftest.md).
+    #    command name (e.g. specdat.selftest.extension → commands/selftest.md).
     # 3. resolve_core(short_name) — core template fallback using the unprefixed
     #    name (e.g. specify → templates/commands/specify.md).
     # resolve_core() skips installed presets (tier 2) to prevent accidental nesting
@@ -359,8 +359,8 @@ class PresetManifest:
 
         # Validate requires section
         requires = self.data["requires"]
-        if "speckit_version" not in requires:
-            raise PresetValidationError("Missing requires.speckit_version")
+        if "specdat_version" not in requires:
+            raise PresetValidationError("Missing requires.specdat_version")
         # Presence alone is not enough: check_compatibility() feeds this value to
         # ``SpecifierSet(required)``, guarded only by ``except InvalidSpecifier``,
         # which a non-string escapes two different ways. A float/int/bool/None
@@ -369,16 +369,16 @@ class PresetManifest:
         # later as ``AttributeError: 'str' object has no attribute 'filter'`` from
         # inside .contains(). Neither is a PresetCompatibilityError, so both
         # bypass the CLI's "Compatibility Error" handler and exit 1 with a raw
-        # traceback naming no field. An unquoted ``speckit_version: 1.0`` is an
+        # traceback naming no field. An unquoted ``specdat_version: 1.0`` is an
         # easy YAML slip. Mirrors the sibling IntegrationDescriptor, which already
         # requires a non-empty string here.
         if (
-            not isinstance(requires["speckit_version"], str)
-            or not requires["speckit_version"].strip()
+            not isinstance(requires["specdat_version"], str)
+            or not requires["specdat_version"].strip()
         ):
             raise PresetValidationError(
-                "Invalid requires.speckit_version: expected a non-empty string, "
-                f"got {type(requires['speckit_version']).__name__}"
+                "Invalid requires.specdat_version: expected a non-empty string, "
+                f"got {type(requires['specdat_version']).__name__}"
             )
 
         # Validate provides section
@@ -486,7 +486,7 @@ class PresetManifest:
 
             # Validate template name format
             if tmpl["type"] == "command":
-                # Commands use dot notation (e.g. speckit.specify)
+                # Commands use dot notation (e.g. specdat.specify)
                 if not re.match(r'^[a-z0-9.-]+$', tmpl["name"]):
                     raise PresetValidationError(
                         f"Invalid command name '{tmpl['name']}': "
@@ -525,9 +525,9 @@ class PresetManifest:
         return self.data["preset"].get("author", "")
 
     @property
-    def requires_speckit_version(self) -> str:
-        """Get required spec-kit version range."""
-        return self.data["requires"]["speckit_version"]
+    def requires_specdat_version(self) -> str:
+        """Get required SpecDat version range."""
+        return self.data["requires"]["specdat_version"]
 
     @property
     def templates(self) -> List[Dict[str, Any]]:
@@ -800,13 +800,13 @@ class PresetManager:
     def check_compatibility(
         self,
         manifest: PresetManifest,
-        speckit_version: str
+        specdat_version: str
     ) -> bool:
-        """Check if preset is compatible with current spec-kit version.
+        """Check if preset is compatible with current SpecDat version.
 
         Args:
             manifest: Preset manifest
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
 
         Returns:
             True if compatible
@@ -814,9 +814,9 @@ class PresetManager:
         Raises:
             PresetCompatibilityError: If pack is incompatible
         """
-        required = manifest.requires_speckit_version
+        required = manifest.requires_specdat_version
         # Defense in depth: the manifest validator now rejects a non-string
-        # requires.speckit_version, but this method is public and also reachable
+        # requires.specdat_version, but this method is public and also reachable
         # with a hand-built manifest object. ``InvalidSpecifier`` alone does not
         # cover a non-string -- scalars raise TypeError from the constructor, and
         # a list/dict is iterable so it constructs here and only breaks inside
@@ -832,11 +832,11 @@ class PresetManager:
         except InvalidSpecifier:
             raise PresetCompatibilityError(f"Invalid version specifier: {required}")
 
-        if not version_satisfies(speckit_version, required):
+        if not version_satisfies(specdat_version, required):
             raise PresetCompatibilityError(
-                f"Preset requires spec-kit {required}, "
-                f"but {speckit_version} is installed.\n"
-                f"Upgrade spec-kit with: {REINSTALL_COMMAND}"
+                f"Preset requires SpecDat {required}, "
+                f"but {specdat_version} is installed.\n"
+                f"Upgrade SpecDat with: {REINSTALL_COMMAND}"
             )
 
         return True
@@ -871,8 +871,8 @@ class PresetManager:
 
         # A preset command template always ships its own body, so it is
         # self-contained and scaffolds regardless of whether any similarly
-        # named extension is installed. Namespaced names (speckit.<ns>.<cmd>)
-        # are treated exactly like short names (speckit.<cmd>) — they are NOT
+        # named extension is installed. Namespaced names (specdat.<ns>.<cmd>)
+        # are treated exactly like short names (specdat.<cmd>) — they are NOT
         # filtered out just because ``.specify/extensions/<ns>/`` is absent.
         # The only command that cannot be materialized is a composition
         # (prepend/append/wrap) with no base layer to compose onto; that case
@@ -1312,7 +1312,7 @@ class PresetManager:
                 warnings.warn(
                     f"Post-rescaffold reconciliation failed for '{agent_name}': "
                     f"{exc}. Agent command files may be stale; re-run "
-                    f"'specify integration use {agent_name}' or reinstall "
+                    f"'specdat integration use {agent_name}' or reinstall "
                     f"affected presets to refresh.",
                     stacklevel=2,
                 )
@@ -1690,7 +1690,7 @@ class PresetManager:
             return set()
 
         # Every preset-owned command name flows through unchanged. Names are
-        # NOT filtered by the ``speckit.<ns>.<cmd>`` shape: a self-contained
+        # NOT filtered by the ``specdat.<ns>.<cmd>`` shape: a self-contained
         # preset command scaffolds whether or not a like-named extension is
         # installed (parity with _register_commands), and a name whose base
         # layer has disappeared must still reach the loop below so its now
@@ -2137,7 +2137,7 @@ class PresetManager:
             return set()
 
         # Preset-owned command names are not filtered by the
-        # ``speckit.<ns>.<cmd>`` shape here either: a self-contained preset
+        # ``specdat.<ns>.<cmd>`` shape here either: a self-contained preset
         # command renders its skill whether or not a like-named extension is
         # installed. The per-name loop below skips anything that doesn't
         # resolve to a managed skill directory.
@@ -2258,8 +2258,8 @@ class PresetManager:
                     content = top_layer["path"].read_text(encoding="utf-8")
                     fm, body = registrar.parse_frontmatter(content)
                     short_name = cmd_name
-                    if short_name.startswith("speckit."):
-                        short_name = short_name[len("speckit."):]
+                    if short_name.startswith("specdat."):
+                        short_name = short_name[len("specdat."):]
                     desc = fm.get("description", "") or SKILL_DESCRIPTIONS.get(
                         short_name.replace(".", "-"),
                         f"Command: {short_name}",
@@ -2298,7 +2298,7 @@ class PresetManager:
                         fm_text = dump_frontmatter(fm_data)
                         skill_content = (
                             f"---\n{fm_text}\n---\n\n"
-                            f"# Speckit {skill_title} Skill\n\n{body}\n"
+                            f"# SpecDat {skill_title} Skill\n\n{body}\n"
                         )
                         if integration is not None and hasattr(
                             integration, "post_process_skill_content"
@@ -2514,19 +2514,19 @@ class PresetManager:
     def _skill_names_for_command(cmd_name: str) -> tuple[str, str]:
         """Return the modern and legacy skill directory names for a command."""
         raw_short_name = cmd_name
-        if raw_short_name.startswith("speckit."):
-            raw_short_name = raw_short_name[len("speckit."):]
+        if raw_short_name.startswith("specdat."):
+            raw_short_name = raw_short_name[len("specdat."):]
 
-        modern_skill_name = f"speckit-{raw_short_name.replace('.', '-')}"
-        legacy_skill_name = f"speckit.{raw_short_name}"
+        modern_skill_name = f"specdat-{raw_short_name.replace('.', '-')}"
+        legacy_skill_name = f"specdat.{raw_short_name}"
         return modern_skill_name, legacy_skill_name
 
     @staticmethod
     def _skill_title_from_command(cmd_name: str) -> str:
         """Return a human-friendly title for a skill command name."""
         title_name = cmd_name
-        if title_name.startswith("speckit."):
-            title_name = title_name[len("speckit."):]
+        if title_name.startswith("specdat."):
+            title_name = title_name[len("specdat."):]
         return title_name.replace(".", " ").replace("-", " ").title()
 
     @staticmethod
@@ -2536,13 +2536,13 @@ class PresetManager:
         selected_ai: str,
         project_root: "Path | None" = None,
     ) -> str:
-        """Render ``__SPECKIT_COMMAND_*__`` tokens in a skill body as invocations.
+        """Render ``__SPECDAT_COMMAND_*__`` tokens in a skill body as invocations.
 
         Looks up the agent's invoke separator and rewrites each
-        ``__SPECKIT_COMMAND_<NAME>__`` placeholder into the matching
-        agent-native invocation -- ``/speckit-<cmd>`` or ``$speckit-<cmd>`` for
-        a ``-`` separator, ``/speckit.<cmd>`` for ``.``, or
-        ``/skill:speckit-<cmd>`` for skill-colon agents (e.g. Kimi) -- the
+        ``__SPECDAT_COMMAND_<NAME>__`` placeholder into the matching
+        agent-native invocation -- ``/specdat-<cmd>`` or ``$specdat-<cmd>`` for
+        a ``-`` separator, ``/specdat.<cmd>`` for ``.``, or
+        ``/skill:specdat-<cmd>`` for skill-colon agents (e.g. Kimi) -- the
         same rendering the command layer applies via
         ``CommandRegistrar.register_commands()``.
 
@@ -2672,7 +2672,7 @@ class PresetManager:
 
         # Preset command templates are self-contained and render as skills
         # regardless of whether a like-named extension is installed — the same
-        # rule _register_commands() uses. No ``speckit.<ns>.<cmd>`` name-shape
+        # rule _register_commands() uses. No ``specdat.<ns>.<cmd>`` name-shape
         # filtering; the per-command loop below skips anything without a target
         # skill directory.
         skills_dir = target_dir if target_dir is not None else self._get_skills_dir()
@@ -2723,10 +2723,10 @@ class PresetManager:
             if composed_file.exists():
                 source_file = composed_file
 
-            # Derive the short command name (e.g. "specify" from "speckit.specify")
+            # Derive the short command name (e.g. "specify" from "specdat.specify")
             raw_short_name = cmd_name
-            if raw_short_name.startswith("speckit."):
-                raw_short_name = raw_short_name[len("speckit."):]
+            if raw_short_name.startswith("specdat."):
+                raw_short_name = raw_short_name[len("specdat."):]
             short_name = raw_short_name.replace(".", "-")
             skill_name, legacy_skill_name = self._skill_names_for_command(cmd_name)
             skill_title = self._skill_title_from_command(cmd_name)
@@ -2783,7 +2783,7 @@ class PresetManager:
             original_desc = frontmatter.get("description", "")
             enhanced_desc = original_desc or SKILL_DESCRIPTIONS.get(
                 short_name,
-                f"Spec-kit workflow command: {short_name}",
+                f"SpecDat workflow command: {short_name}",
             )
             frontmatter = dict(frontmatter)
             frontmatter["description"] = enhanced_desc
@@ -2817,7 +2817,7 @@ class PresetManager:
                     f"---\n"
                     f"{frontmatter_text}\n"
                     f"---\n\n"
-                    f"# Speckit {skill_title} Skill\n\n"
+                    f"# SpecDat {skill_title} Skill\n\n"
                     f"{body}\n"
                 )
                 if integration is not None and hasattr(integration, "post_process_skill_content"):
@@ -3056,7 +3056,7 @@ class PresetManager:
 
         Unlike :meth:`_safe_skills_dir_for_agent` (which only validates the
         *parent* skills directory), this validates the skill's own
-        subdirectory — e.g. ``.claude/skills/speckit-specify`` — so a
+        subdirectory — e.g. ``.claude/skills/specdat-specify`` — so a
         symlink planted at that level (with a safe parent) can't be used to
         write or delete through to a location outside the project. Shared by
         both the registration path (``create=True``, so a missing directory
@@ -3103,7 +3103,7 @@ class PresetManager:
 
         Args:
             restore_from_bundled_core: When True, a missing project-local
-                core template (the common case — ``specify init`` never
+                core template (the common case — ``specdat init`` never
                 populates ``.specify/templates/commands``) falls back to
                 the bundled core_pack/repo-root templates so the skill is
                 restored instead of deleted (#3928). Callers that are
@@ -3304,7 +3304,7 @@ class PresetManager:
             f"its restore source '{source_file}' could not be read "
             f"({exc.__class__.__name__}: {exc}). The skill was left in place "
             f"rather than deleted. Fix or remove that file and re-run "
-            f"'specify preset add'/'specify preset remove' to refresh it.",
+            f"'specdat preset add'/'specdat preset remove' to refresh it.",
             stacklevel=2,
         )
 
@@ -3359,12 +3359,12 @@ class PresetManager:
             if not self._is_safe_registry_skill_name(skill_name):
                 continue
 
-            # Derive command name from skill name (speckit-specify -> specify)
+            # Derive command name from skill name (specdat-specify -> specify)
             short_name = skill_name
-            if short_name.startswith("speckit-"):
-                short_name = short_name[len("speckit-"):]
-            elif short_name.startswith("speckit."):
-                short_name = short_name[len("speckit."):]
+            if short_name.startswith("specdat-"):
+                short_name = short_name[len("specdat-"):]
+            elif short_name.startswith("specdat."):
+                short_name = short_name[len("specdat."):]
 
             skill_subdir = skills_dir / skill_name
             skill_file = skill_subdir / "SKILL.md"
@@ -3460,7 +3460,7 @@ class PresetManager:
                 original_desc = frontmatter.get("description", "")
                 enhanced_desc = original_desc or SKILL_DESCRIPTIONS.get(
                     short_name,
-                    f"Spec-kit workflow command: {short_name}",
+                    f"SpecDat workflow command: {short_name}",
                 )
 
                 frontmatter_data = registrar.build_skill_frontmatter(
@@ -3476,7 +3476,7 @@ class PresetManager:
                     f"---\n"
                     f"{frontmatter_text}\n"
                     f"---\n\n"
-                    f"# Speckit {skill_title} Skill\n\n"
+                    f"# SpecDat {skill_title} Skill\n\n"
                     f"{body}\n"
                 )
                 if integration is not None and hasattr(integration, "post_process_skill_content"):
@@ -3552,7 +3552,7 @@ class PresetManager:
     def install_from_directory(
         self,
         source_dir: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
     ) -> PresetManifest:
@@ -3560,7 +3560,7 @@ class PresetManager:
 
         Args:
             source_dir: Path to preset directory
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
             priority: Resolution priority (lower = higher precedence, default 10)
             force: If True and the preset is already installed, remove it first
 
@@ -3578,13 +3578,13 @@ class PresetManager:
         manifest_path = source_dir / "preset.yml"
         manifest = PresetManifest(manifest_path)
 
-        self.check_compatibility(manifest, speckit_version)
+        self.check_compatibility(manifest, specdat_version)
 
         if self.registry.is_installed(manifest.id):
             if not force:
                 raise PresetError(
                     f"Preset '{manifest.id}' is already installed. "
-                    f"Use 'specify preset remove {manifest.id}' first."
+                    f"Use 'specdat preset remove {manifest.id}' first."
                 )
             self.remove(manifest.id)
 
@@ -3734,7 +3734,7 @@ class PresetManager:
     def install_from_archive(
         self,
         archive_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
     ) -> PresetManifest:
@@ -3742,7 +3742,7 @@ class PresetManager:
 
         Args:
             archive_path: Path to a .zip, .tar.gz, or .tgz archive
-            speckit_version: Current spec-kit version
+            specdat_version: Current SpecDat version
             priority: Resolution priority (lower = higher precedence, default 10)
             force: If True and the preset is already installed, remove it first
 
@@ -3780,19 +3780,19 @@ class PresetManager:
                     "No preset.yml found in archive"
                 )
 
-            return self.install_from_directory(pack_dir, speckit_version, priority, force=force)
+            return self.install_from_directory(pack_dir, specdat_version, priority, force=force)
 
     def install_from_zip(
         self,
         zip_path: Path,
-        speckit_version: str,
+        specdat_version: str,
         priority: int = 10,
         force: bool = False,
     ) -> PresetManifest:
         """Backward-compatible wrapper for archive installation."""
         return self.install_from_archive(
             zip_path,
-            speckit_version,
+            specdat_version,
             priority,
             force=force,
         )
@@ -4046,7 +4046,7 @@ class PresetManager:
                 warnings.warn(
                     f"Post-removal reconciliation failed for {pack_id}: {exc}. "
                     f"Agent command files may be stale; reinstall affected presets "
-                    f"or run 'specify preset add' to refresh.",
+                    f"or run 'specdat preset add' to refresh.",
                     stacklevel=2,
                 )
 
@@ -4135,15 +4135,15 @@ class PresetCatalog:
     mirroring the extension catalog system.
     """
 
-    DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/github/spec-kit/main/presets/catalog.json"
-    COMMUNITY_CATALOG_URL = "https://raw.githubusercontent.com/github/spec-kit/main/presets/catalog.community.json"
+    DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/presets/catalog.json"
+    COMMUNITY_CATALOG_URL = "https://raw.githubusercontent.com/TranQuangDat2005/datkit-for-coding/main/presets/catalog.community.json"
     CACHE_DURATION = 3600  # 1 hour in seconds
 
     def __init__(self, project_root: Path):
         """Initialize preset catalog manager.
 
         Args:
-            project_root: Root directory of the spec-kit project
+            project_root: Root directory of the SpecDat project
         """
         self.project_root = project_root
         self.presets_dir = project_root / ".specify" / "presets"
@@ -4237,7 +4237,7 @@ class PresetCatalog:
         """Validate a parsed preset-catalog payload's shape.
 
         Applied to both network-fetched and cache-loaded payloads so a
-        once-poisoned cache (older spec-kit version, manual edit, upstream
+        once-poisoned cache (older SpecDat version, manual edit, upstream
         served a bad payload before the network-side guards were added)
         cannot re-crash ``_get_merged_packs`` on subsequent calls.
 
@@ -4359,7 +4359,7 @@ class PresetCatalog:
         """Get the ordered list of active preset catalogs.
 
         Resolution order:
-        1. SPECKIT_PRESET_CATALOG_URL env var — single catalog replacing all defaults
+        1. SPECDAT_PRESET_CATALOG_URL env var — single catalog replacing all defaults
         2. Project-level .specify/preset-catalogs.yml
         3. User-level ~/.specify/preset-catalogs.yml
         4. Built-in default stack (default + community)
@@ -4372,8 +4372,8 @@ class PresetCatalog:
         """
         import sys
 
-        # 1. SPECKIT_PRESET_CATALOG_URL env var replaces all defaults
-        if env_value := os.environ.get("SPECKIT_PRESET_CATALOG_URL"):
+        # 1. SPECDAT_PRESET_CATALOG_URL env var replaces all defaults
+        if env_value := os.environ.get("SPECDAT_PRESET_CATALOG_URL"):
             catalog_url = env_value.strip()
             self._validate_catalog_url(catalog_url)
             if catalog_url != self.DEFAULT_CATALOG_URL:
@@ -4384,7 +4384,7 @@ class PresetCatalog:
                         file=sys.stderr,
                     )
                     self._non_default_catalog_warning_shown = True
-            return [PresetCatalogEntry(url=catalog_url, name="custom", priority=1, install_allowed=True, description="Custom catalog via SPECKIT_PRESET_CATALOG_URL")]
+            return [PresetCatalogEntry(url=catalog_url, name="custom", priority=1, install_allowed=True, description="Custom catalog via SPECDAT_PRESET_CATALOG_URL")]
 
         # 2. Project-level config overrides all defaults
         project_config_path = self.project_root / ".specify" / "preset-catalogs.yml"
@@ -4846,10 +4846,10 @@ class PresetCatalog:
         if pack_info.get("bundled") and not pack_info.get("download_url"):
             from ..extensions import REINSTALL_COMMAND
             raise PresetError(
-                f"Preset '{pack_id}' is bundled with spec-kit and has no download URL. "
+                f"Preset '{pack_id}' is bundled with SpecDat and has no download URL. "
                 f"It should be installed from the local package. "
-                f"Use 'specify preset add {pack_id}' to install from the bundled package, "
-                f"or reinstall spec-kit if the bundled files are missing: {REINSTALL_COMMAND}"
+                f"Use 'specdat preset add {pack_id}' to install from the bundled package, "
+                f"or reinstall SpecDat if the bundled files are missing: {REINSTALL_COMMAND}"
             )
 
         if not pack_info.get("_install_allowed", True):
@@ -4994,7 +4994,7 @@ class PresetResolver:
     1. .specify/templates/overrides/          - Project-local overrides
     2. .specify/presets/<preset-id>/          - Installed presets
     3. .specify/extensions/<ext-id>/templates/ - Extension-provided templates
-    4. .specify/templates/                    - Core templates (shipped with Spec Kit)
+    4. .specify/templates/                    - Core templates (shipped with SpecDat)
     """
 
     def __init__(self, project_root: Path):
@@ -5185,13 +5185,13 @@ class PresetResolver:
     def _core_stem(template_name: str) -> Optional[str]:
         """Extract the stem for core command lookup.
 
-        Commands use dot notation (e.g. ``speckit.specify``), but core
+        Commands use dot notation (e.g. ``specdat.specify``), but core
         command files are named by stem (e.g. ``specify.md``).  Returns
-        the stem if *template_name* follows the ``speckit.<stem>`` pattern,
+        the stem if *template_name* follows the ``specdat.<stem>`` pattern,
         or ``None`` otherwise.
         """
-        if template_name.startswith("speckit."):
-            return template_name[len("speckit."):]
+        if template_name.startswith("specdat."):
+            return template_name[len("specdat."):]
         return None
 
     def resolve(
@@ -5301,7 +5301,7 @@ class PresetResolver:
             core = self.templates_dir / "commands" / f"{template_name}.md"
             if core.exists():
                 return core
-            # Fallback: speckit.<stem> → <stem>.md
+            # Fallback: specdat.<stem> → <stem>.md
             stem = self._core_stem(template_name)
             if stem:
                 core = self.templates_dir / "commands" / f"{stem}.md"
@@ -5314,7 +5314,7 @@ class PresetResolver:
 
         # Priority 5: Bundled core_pack (wheel install) or repo-root templates
         # (source-checkout / editable install).  This is the canonical home for
-        # speckit's built-in command/template files and must always be checked
+        # specdat's built-in command/template files and must always be checked
         # so that strategy:wrap presets can locate {CORE_TEMPLATE}.
         from specify_cli import _locate_core_pack, _repo_root  # local import to avoid cycles
         _core_pack = _locate_core_pack()
@@ -5375,7 +5375,7 @@ class PresetResolver:
         declared name to find the actual file path.  This is necessary because
         the manifest's ``provides.commands[].file`` field is authoritative and
         may differ from the command name
-        (e.g. ``speckit.selftest.extension`` → ``commands/selftest.md``).
+        (e.g. ``specdat.selftest.extension`` → ``commands/selftest.md``).
 
         Returns None if no manifest maps the given command name, so the caller
         can fall back to the name-based lookup.
@@ -5624,7 +5624,7 @@ class PresetResolver:
             if c.exists():
                 core = c
             else:
-                # Fallback: speckit.<stem> → <stem>.md
+                # Fallback: specdat.<stem> → <stem>.md
                 stem = self._core_stem(template_name)
                 if stem:
                     c = self.templates_dir / "commands" / f"{stem}.md"

@@ -75,7 +75,7 @@ Or with pipx:
 pipx install git+https://github.com/TranQuangDat2005/datkit-for-coding.git
 ```
 
-The CLI is installed under both the `specdat` and `specify` commands — this guide uses `specdat`.
+Use `specdat` for the CLI. See [SpecDat workflow and acceptance testing](docs/specdat.md).
 
 ### 2. Initialize a project
 
@@ -93,65 +93,65 @@ specdat init --here --force --non-interactive --integration claude
 
 ### 3. Establish project principles
 
-Launch your coding agent in the project directory. Most agents expose Dat Kit as `/speckit.*` slash commands; some agents in skills mode use `$speckit-*` instead; GitHub Copilot CLI uses `/agents` to select the agent or address it directly in a prompt.
+Launch your coding agent in the project directory. Most agents expose Dat Kit as `/specdat.*` slash commands; some agents in skills mode use `$specdat-*` instead; GitHub Copilot CLI uses `/agents` to select the agent or address it directly in a prompt.
 
-Use **`/speckit.constitution`** to create your project's governing principles and development guidelines:
+Use **`/specdat.constitution`** to create your project's governing principles and development guidelines:
 
 ```bash
-/speckit.constitution Create principles focused on code quality, testing standards, user experience consistency, and performance requirements
+/specdat.constitution Create principles focused on code quality, testing standards, user experience consistency, and performance requirements
 ```
 
 ### 4. Create the spec
 
-Use **`/speckit.specify`** to describe what you want to build. Focus on the **what** and **why**, not the tech stack:
+Use **`/specdat.specify`** to describe what you want to build. Focus on the **what** and **why**, not the tech stack:
 
 ```bash
-/speckit.specify Build an application that can help me organize my photos in separate photo albums. Albums are grouped by date and can be re-organized by dragging and dropping on the main page. Albums are never in other nested albums. Within each album, photos are previewed in a tile-like interface.
+/specdat.specify Build an application that can help me organize my photos in separate photo albums. Albums are grouped by date and can be re-organized by dragging and dropping on the main page. Albums are never in other nested albums. Within each album, photos are previewed in a tile-like interface.
 ```
 
 ### 5. Create a technical implementation plan
 
-Use **`/speckit.plan`** to provide your tech stack and architecture choices:
+Use **`/specdat.plan`** to provide your tech stack and architecture choices:
 
 ```bash
-/speckit.plan The application uses Vite with minimal number of libraries. Use vanilla HTML, CSS, and JavaScript as much as possible. Images are not uploaded anywhere and metadata is stored in a local SQLite database.
+/specdat.plan The application uses Vite with minimal number of libraries. Use vanilla HTML, CSS, and JavaScript as much as possible. Images are not uploaded anywhere and metadata is stored in a local SQLite database.
 ```
 
 ### 6. Break down into tasks
 
 ```bash
-/speckit.tasks
+/specdat.tasks
 ```
 
 ### 7. Execute implementation
 
 ```bash
-/speckit.implement
+/specdat.implement
 ```
 
 ## Available Slash Commands
 
-After running `specify init`, your AI coding agent has access to these slash commands. For integrations that support skills mode, passing `--integration <agent> --integration-options="--skills"` installs agent skills instead of slash-command prompt files.
+After running `specdat init`, your AI coding agent has access to these slash commands. For integrations that support skills mode, passing `--integration <agent> --integration-options="--skills"` installs agent skills instead of slash-command prompt files.
 
 ### Core Commands
 
 | Command                  | Agent Skill            | Description                                                                |
 | ------------------------ | ---------------------- | -------------------------------------------------------------------------- |
-| `/speckit.constitution`  | `speckit-constitution` | Create or update project governing principles and development guidelines   |
-| `/speckit.specify`       | `speckit-specify`      | Define what you want to build (requirements and user stories)              |
-| `/speckit.plan`          | `speckit-plan`         | Create technical implementation plans with your chosen tech stack          |
-| `/speckit.tasks`         | `speckit-tasks`        | Generate actionable task lists for implementation                          |
-| `/speckit.taskstoissues` | `speckit-taskstoissues`| Convert generated task lists into GitHub issues for tracking and execution |
-| `/speckit.implement`     | `speckit-implement`    | Execute all tasks to build the feature according to the plan               |
-| `/speckit.converge`      | `speckit-converge`     | Assess the codebase against spec/plan/tasks and append remaining work as new tasks |
+| `/specdat.constitution`  | `specdat-constitution` | Create or update project governing principles and development guidelines   |
+| `/specdat.specify`       | `specdat-specify`      | Define what you want to build (requirements and user stories)              |
+| `/specdat.plan`          | `specdat-plan`         | Create technical implementation plans with your chosen tech stack          |
+| `/specdat.tasks`         | `specdat-tasks`        | Generate actionable task lists for implementation                          |
+| `/specdat.taskstoissues` | `specdat-taskstoissues`| Convert generated task lists into GitHub issues for tracking and execution |
+| `/specdat.implement`     | `specdat-implement`    | Execute all tasks to build the feature according to the plan               |
+| `/specdat.converge`      | `specdat-converge`     | Assess the codebase against spec/plan/tasks and append remaining work as new tasks |
 
 ### Optional Commands
 
 | Command              | Agent Skill         | Description                                                                                                                          |
 | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/speckit.clarify`   | `speckit-clarify`   | Clarify underspecified areas (recommended before `/speckit.plan`)                                                                    |
-| `/speckit.analyze`   | `speckit-analyze`   | Cross-artifact consistency & coverage analysis (run after `/speckit.tasks`, before `/speckit.implement`)                              |
-| `/speckit.checklist` | `speckit-checklist` | Generate custom quality checklists that validate requirements completeness, clarity, and consistency (like "unit tests for English")  |
+| `/specdat.clarify`   | `specdat-clarify`   | Clarify underspecified areas (recommended before `/specdat.plan`)                                                                    |
+| `/specdat.analyze`   | `specdat-analyze`   | Cross-artifact consistency & coverage analysis (run after `/specdat.tasks`, before `/specdat.implement`)                              |
+| `/specdat.checklist` | `specdat-checklist` | Generate custom quality checklists that validate requirements completeness, clarity, and consistency (like "unit tests for English")  |
 
 ## 🤖 Supported AI Coding Agents
 
@@ -264,4 +264,4 @@ This project is licensed under the terms of the MIT open source license. Please 
 
 ## 🙏 Acknowledgements
 
-Dat Kit (`spec-datkit`) is a **rebuild based on the original work** — [**GitHub Spec Kit**](https://github.com/github/spec-kit), a spec-driven development toolkit by GitHub, Inc. (MIT License). The original copyright notice and license terms are retained in the [LICENSE](./LICENSE) file, and the attribution statement is provided in the [NOTICE](./NOTICE) file, as required by the MIT License.
+See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).

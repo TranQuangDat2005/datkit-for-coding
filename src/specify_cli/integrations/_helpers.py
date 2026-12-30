@@ -1,4 +1,4 @@
-"""specify integration helpers — internal utilities shared across command modules."""
+"""specdat integration helpers — internal utilities shared across command modules."""
 from __future__ import annotations
 
 import os
@@ -25,15 +25,15 @@ from ..integration_state import (
 )
 
 
-def _get_speckit_version() -> str:
-    """Return the current Spec Kit version.
+def _get_specdat_version() -> str:
+    """Return the current SpecDat version.
 
-    Resolved lazily through ``_commands.get_speckit_version`` so that tests
-    that monkeypatch ``specify_cli.integrations._commands.get_speckit_version``
+    Resolved lazily through ``_commands.get_specdat_version`` so that tests
+    that monkeypatch ``specify_cli.integrations._commands.get_specdat_version``
     still affect helpers called from the command handlers.
     """
     from . import _commands  # noqa: PLC0415 — intentional late import to avoid circular + enable patching
-    return _commands.get_speckit_version()
+    return _commands.get_specdat_version()
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +70,7 @@ def _read_integration_json(project_root: Path) -> dict[str, Any]:
             f"[red]Error:[/red] {path} uses integration state schema {error.schema}, "
             f"but this CLI only supports schema {INTEGRATION_STATE_SCHEMA}."
         )
-        console.print("Please upgrade Spec Kit before modifying integrations.")
+        console.print("Please upgrade SpecDat before modifying integrations.")
     raise typer.Exit(1)
 
 
@@ -83,7 +83,7 @@ def _write_integration_json(
     """Write ``.specify/integration.json`` with legacy-compatible state."""
     _write_integration_json_file(
         project_root,
-        version=_get_speckit_version(),
+        version=_get_specdat_version(),
         integration_key=integration_key,
         installed_integrations=installed_integrations,
         settings=integration_settings,
@@ -94,13 +94,13 @@ def _write_integration_json(
 # init-options.json helpers
 # ---------------------------------------------------------------------------
 
-def _refresh_init_options_speckit_version(project_root: Path) -> None:
-    """Refresh only the Spec Kit version recorded in init-options.json."""
+def _refresh_init_options_specdat_version(project_root: Path) -> None:
+    """Refresh only the SpecDat version recorded in init-options.json."""
     from .. import load_init_options, save_init_options
     opts = load_init_options(project_root)
     if not isinstance(opts, dict) or not opts:
         return
-    opts["speckit_version"] = _get_speckit_version()
+    opts["specdat_version"] = _get_specdat_version()
     save_init_options(project_root, opts)
 
 
@@ -276,7 +276,7 @@ def _update_init_options_for_integration(
     opts = load_init_options(project_root)
     opts["integration"] = integration.key
     opts["ai"] = integration.key
-    opts["speckit_version"] = _get_speckit_version()
+    opts["specdat_version"] = _get_specdat_version()
     if script_type:
         opts["script"] = script_type
     # Whether skills mode is active is owned by each integration via the

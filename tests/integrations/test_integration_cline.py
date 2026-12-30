@@ -12,33 +12,33 @@ class TestClineCommandNameFormatter:
     """Test the Cline command name formatter."""
 
     def test_simple_name_without_prefix(self):
-        """Test formatting a simple name without 'speckit.' prefix."""
-        assert format_cline_command_name("plan") == "speckit-plan"
-        assert format_cline_command_name("tasks") == "speckit-tasks"
-        assert format_cline_command_name("specify") == "speckit-specify"
+        """Test formatting a simple name without 'specdat.' prefix."""
+        assert format_cline_command_name("plan") == "specdat-plan"
+        assert format_cline_command_name("tasks") == "specdat-tasks"
+        assert format_cline_command_name("specify") == "specdat-specify"
 
-    def test_name_with_speckit_prefix(self):
-        """Test formatting a name that already has 'speckit.' prefix."""
-        assert format_cline_command_name("speckit.plan") == "speckit-plan"
-        assert format_cline_command_name("speckit.tasks") == "speckit-tasks"
+    def test_name_with_specdat_prefix(self):
+        """Test formatting a name that already has 'specdat.' prefix."""
+        assert format_cline_command_name("specdat.plan") == "specdat-plan"
+        assert format_cline_command_name("specdat.tasks") == "specdat-tasks"
 
     def test_extension_command_name(self):
         """Test formatting extension command names with dots."""
         assert (
-            format_cline_command_name("speckit.my-extension.example")
-            == "speckit-my-extension-example"
+            format_cline_command_name("specdat.my-extension.example")
+            == "specdat-my-extension-example"
         )
         assert (
             format_cline_command_name("my-extension.example")
-            == "speckit-my-extension-example"
+            == "specdat-my-extension-example"
         )
 
     def test_idempotent_already_hyphenated(self):
         """Test that already-hyphenated names are returned unchanged (idempotent)."""
-        assert format_cline_command_name("speckit-plan") == "speckit-plan"
+        assert format_cline_command_name("specdat-plan") == "specdat-plan"
         assert (
-            format_cline_command_name("speckit-my-extension-example")
-            == "speckit-my-extension-example"
+            format_cline_command_name("specdat-my-extension-example")
+            == "specdat-my-extension-example"
         )
 
 
@@ -51,11 +51,11 @@ class TestClineIntegration(MarkdownIntegrationTests):
     @pytest.mark.parametrize(
         "cmd_name, expected_filename",
         [
-            ("plan", "speckit-plan.md"),
-            ("speckit.plan", "speckit-plan.md"),
-            ("speckit.git.commit", "speckit-git-commit.md"),
-            ("speckit", "speckit-speckit.md"),
-            ("speckitfoo", "speckit-speckitfoo.md"),
+            ("plan", "specdat-plan.md"),
+            ("specdat.plan", "specdat-plan.md"),
+            ("specdat.git.commit", "specdat-git-commit.md"),
+            ("specdat", "specdat-specdat.md"),
+            ("specdatfoo", "specdat-specdatfoo.md"),
         ],
     )
     def test_cline_command_filename(self, cmd_name, expected_filename):
@@ -76,11 +76,11 @@ class TestClineIntegration(MarkdownIntegrationTests):
         assert cline.registrar_config["format_name"] == format_cline_command_name
 
     def test_cline_handoff_rewrite(self):
-        """Verify Cline rewrites agent: speckit.foo to agent: speckit-foo."""
+        """Verify Cline rewrites agent: specdat.foo to agent: specdat-foo."""
         cline = get_integration("cline")
-        content = "---\nagent: speckit.plan\n---\n"
+        content = "---\nagent: specdat.plan\n---\n"
         rewritten = cline._rewrite_handoff_references(content)
-        assert rewritten == "---\nagent: speckit-plan\n---\n"
+        assert rewritten == "---\nagent: specdat-plan\n---\n"
 
     def test_cline_hook_instruction_injection(self):
         """Verify Cline injects the dot-to-hyphen note for hooks."""
@@ -123,16 +123,16 @@ class TestClineIntegration(MarkdownIntegrationTests):
         ]
         for f in cmd_files:
             assert f.exists()
-            assert f.name.startswith("speckit-")
+            assert f.name.startswith("specdat-")
             assert f.name.endswith(".md")
 
         specify_file = next(
-            (f for f in cmd_files if f.name == "speckit-specify.md"), None
+            (f for f in cmd_files if f.name == "specdat-specify.md"), None
         )
         assert specify_file is not None
         specify_contents = specify_file.read_text(encoding="utf-8")
-        assert "/speckit-plan" in specify_contents
-        assert "/speckit.plan" not in specify_contents
+        assert "/specdat-plan" in specify_contents
+        assert "/specdat.plan" not in specify_contents
 
     def test_integration_flag_creates_files(self, tmp_path):
         from typer.testing import CliRunner
@@ -163,11 +163,11 @@ class TestClineIntegration(MarkdownIntegrationTests):
         i = get_integration(self.KEY)
         cmd_dir = i.commands_dest(project)
         assert cmd_dir.is_dir()
-        commands = sorted(cmd_dir.glob("speckit-*"))
+        commands = sorted(cmd_dir.glob("specdat-*"))
         assert len(commands) > 0
 
     def _expected_files(self, script_variant: str) -> list[str]:
-        """Override to expect hyphenated speckit- prefix."""
+        """Override to expect hyphenated specdat- prefix."""
         i = get_integration(self.KEY)
         cmd_dir = i.registrar_config["dir"]
         files = []
@@ -178,13 +178,13 @@ class TestClineIntegration(MarkdownIntegrationTests):
             if hasattr(self, "COMMANDS_SUBDIR_STEMS")
             else self.COMMAND_STEMS
         ):
-            files.append(f"{cmd_dir}/speckit-{stem.replace('.', '-')}.md")
+            files.append(f"{cmd_dir}/specdat-{stem.replace('.', '-')}.md")
 
         # Framework files
         files.append(".specify/integration.json")
         files.append(".specify/init-options.json")
         files.append(f".specify/integrations/{self.KEY}.manifest.json")
-        files.append(".specify/integrations/speckit.manifest.json")
+        files.append(".specify/integrations/specdat.manifest.json")
         files.append(".specify/.gitignore")
 
         if script_variant == "sh":
@@ -220,7 +220,7 @@ class TestClineIntegration(MarkdownIntegrationTests):
         files.append(".specify/memory/.constitution-template.json")
         files.append(".specify/memory/constitution.md")
         # Bundled workflow
-        files.append(".specify/workflows/speckit/workflow.yml")
+        files.append(".specify/workflows/specdat/workflow.yml")
         files.append(".specify/workflows/workflow-registry.json")
 
         return sorted(files)

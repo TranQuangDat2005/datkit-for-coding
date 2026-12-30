@@ -19,7 +19,7 @@ description: "Dependency-ordered task list template for feature implementation"
 
 ## Legend
 
-Phần này dùng để reviewer đọc `tasks.md` mà không cần biết trước quy ước của Spec Kit.
+Phần này dùng để reviewer đọc `tasks.md` mà không cần biết trước quy ước của SpecDat.
 
 - `- [ ]`: Task chưa hoàn thành.
 - `- [x]`: Task đã hoàn thành.
@@ -71,7 +71,7 @@ Nếu PLAN không có thì không tự tạo thêm.
 
 QUAN TRỌNG:
 - Template này không chứa sample task thật.
-- Lệnh __SPECKIT_COMMAND_TASKS__ phải tạo task thật từ:
+- Lệnh __SPECDAT_COMMAND_TASKS__ phải tạo task thật từ:
   - User story trong spec.md (kèm priority P1, P2, P3...)
   - Requirement trong plan.md
   - Entity trong data-model.md

@@ -64,7 +64,7 @@ class TestIntegrationBase:
         assert len(created) > 0
         for f in created:
             assert f.parent == tmp_path / ".stub" / "commands"
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.name.endswith(".md")
 
     def test_setup_copies_templates(self, tmp_path, monkeypatch):
@@ -80,8 +80,8 @@ class TestIntegrationBase:
         project.mkdir()
         created = i.setup(project, IntegrationManifest("stub", project))
         assert len(created) == 2
-        assert (project / ".stub" / "commands" / "speckit.plan.md").exists()
-        assert (project / ".stub" / "commands" / "speckit.specify.md").exists()
+        assert (project / ".stub" / "commands" / "specdat.plan.md").exists()
+        assert (project / ".stub" / "commands" / "specdat.specify.md").exists()
 
     def test_install_delegates_to_setup(self, tmp_path):
         i = StubIntegration()
@@ -131,7 +131,7 @@ class TestBasePrimitives:
 
     def test_command_filename_default(self):
         i = StubIntegration()
-        assert i.command_filename("plan") == "speckit.plan.md"
+        assert i.command_filename("plan") == "specdat.plan.md"
 
     def test_commands_dest(self, tmp_path):
         i = StubIntegration()
@@ -148,8 +148,8 @@ class TestBasePrimitives:
         src = tmp_path / "source.md"
         src.write_text("content", encoding="utf-8")
         dest_dir = tmp_path / "output"
-        result = IntegrationBase.copy_command_to_directory(src, dest_dir, "speckit.plan.md")
-        assert result == dest_dir / "speckit.plan.md"
+        result = IntegrationBase.copy_command_to_directory(src, dest_dir, "specdat.plan.md")
+        assert result == dest_dir / "specdat.plan.md"
         assert result.read_text(encoding="utf-8") == "content"
 
     def test_record_file_in_manifest(self, tmp_path):
@@ -174,7 +174,7 @@ class TestBasePrimitives:
         assert len(created) > 0
         for f in created:
             assert f.parent.name == "commands"
-            assert f.name.startswith("speckit.")
+            assert f.name.startswith("specdat.")
             assert f.name.endswith(".md")
 
 
@@ -183,40 +183,40 @@ class TestBuildCommandInvocation:
 
     def test_base_core_command_dotted(self):
         i = StubIntegration()
-        assert i.build_command_invocation("speckit.plan") == "/speckit.plan"
+        assert i.build_command_invocation("specdat.plan") == "/specdat.plan"
 
     def test_base_core_command_bare(self):
         i = StubIntegration()
-        assert i.build_command_invocation("plan") == "/speckit.plan"
+        assert i.build_command_invocation("plan") == "/specdat.plan"
 
     def test_base_core_command_with_args(self):
         i = StubIntegration()
-        assert i.build_command_invocation("plan", "my feature") == "/speckit.plan my feature"
+        assert i.build_command_invocation("plan", "my feature") == "/specdat.plan my feature"
 
     def test_base_extension_command(self):
         i = StubIntegration()
-        assert i.build_command_invocation("speckit.git.commit") == "/speckit.git.commit"
+        assert i.build_command_invocation("specdat.git.commit") == "/specdat.git.commit"
 
     def test_base_extension_command_bare(self):
         i = StubIntegration()
-        assert i.build_command_invocation("git.commit") == "/speckit.git.commit"
+        assert i.build_command_invocation("git.commit") == "/specdat.git.commit"
 
     def test_skills_core_command(self):
         from specify_cli.integrations import get_integration
         i = get_integration("codex")
-        assert i.build_command_invocation("speckit.plan") == "$speckit-plan"
-        assert i.build_command_invocation("plan") == "$speckit-plan"
+        assert i.build_command_invocation("specdat.plan") == "$specdat-plan"
+        assert i.build_command_invocation("plan") == "$specdat-plan"
 
     def test_skills_extension_command(self):
         from specify_cli.integrations import get_integration
         i = get_integration("codex")
-        assert i.build_command_invocation("speckit.git.commit") == "$speckit-git-commit"
-        assert i.build_command_invocation("git.commit") == "$speckit-git-commit"
+        assert i.build_command_invocation("specdat.git.commit") == "$specdat-git-commit"
+        assert i.build_command_invocation("git.commit") == "$specdat-git-commit"
 
     def test_skills_extension_command_with_args(self):
         from specify_cli.integrations import get_integration
         i = get_integration("codex")
-        assert i.build_command_invocation("speckit.git.commit", "fix typo") == "$speckit-git-commit fix typo"
+        assert i.build_command_invocation("specdat.git.commit", "fix typo") == "$specdat-git-commit fix typo"
 
     @pytest.mark.parametrize("integration_key", ["codex", "zcode"])
     def test_dollar_skill_post_processing_is_idempotent(self, integration_key):
@@ -224,7 +224,7 @@ class TestBuildCommandInvocation:
 
         content = (
             "---\nname: test\n---\n\n"
-            "Literal slash invocation: /speckit-plan\n"
+            "Literal slash invocation: /specdat-plan\n"
             "- For each executable hook, output the following based on its flag:\n"
         )
         integration = get_integration(integration_key)
@@ -233,22 +233,22 @@ class TestBuildCommandInvocation:
 
         assert twice == once
         assert once.count("replace dots (`.`) with hyphens") == 1
-        assert "$speckit-git-commit" in once
-        assert "/speckit-plan" in once
+        assert "$specdat-git-commit" in once
+        assert "/specdat-plan" in once
 
     def test_kimi_skill_post_processing_is_idempotent(self):
         """Kimi's post_process_skill_content must be idempotent.
 
         The hook-command note is injected with the /skill: prefix by the base
         class (via get_invocation_prefix), so the idempotency check matches on
-        re-runs without requiring the broad /speckit- -> /skill:speckit- body
+        re-runs without requiring the broad /specdat- -> /skill:specdat- body
         replacement to recognise a duplicate.
         """
         from specify_cli.integrations import get_integration
 
         content = (
             "---\nname: test\n---\n\n"
-            "Literal slash invocation: /speckit-plan\n"
+            "Literal slash invocation: /specdat-plan\n"
             "- For each executable hook, output the following based on its flag:\n"
         )
         integration = get_integration("kimi")
@@ -257,7 +257,7 @@ class TestBuildCommandInvocation:
 
         assert twice == once
         assert once.count("replace dots (`.`) with hyphens") == 1
-        assert "/skill:speckit-git-commit" in once
+        assert "/skill:specdat-git-commit" in once
 
     def test_get_invocation_prefix_skill_colon(self):
         """get_invocation_prefix returns '/skill:' for Kimi in skills mode."""
@@ -269,97 +269,97 @@ class TestBuildCommandInvocation:
         assert get_invocation_prefix("claude", True) == "/"
 
     def test_forge_core_command_hyphenated(self):
-        """Forge installs hyphenated slash-commands (/speckit-<name>), so the
+        """Forge installs hyphenated slash-commands (/specdat-<name>), so the
         dispatch invocation must be hyphenated too — not the dotted default it
         would inherit from MarkdownIntegration."""
         from specify_cli.integrations import get_integration
         i = get_integration("forge")
-        assert i.build_command_invocation("speckit.plan") == "/speckit-plan"
-        assert i.build_command_invocation("plan") == "/speckit-plan"
+        assert i.build_command_invocation("specdat.plan") == "/specdat-plan"
+        assert i.build_command_invocation("plan") == "/specdat-plan"
 
     def test_forge_extension_command_hyphenated(self):
         from specify_cli.integrations import get_integration
         i = get_integration("forge")
-        assert i.build_command_invocation("speckit.git.commit") == "/speckit-git-commit"
+        assert i.build_command_invocation("specdat.git.commit") == "/specdat-git-commit"
         assert (
-            i.build_command_invocation("speckit.git.commit", "fix typo")
-            == "/speckit-git-commit fix typo"
+            i.build_command_invocation("specdat.git.commit", "fix typo")
+            == "/specdat-git-commit fix typo"
         )
 
     def test_cline_core_command_hyphenated(self):
-        """Cline installs hyphenated slash-commands (/speckit-<name>), so the
+        """Cline installs hyphenated slash-commands (/specdat-<name>), so the
         dispatch invocation must be hyphenated too — not the dotted default it
         would inherit from MarkdownIntegration."""
         from specify_cli.integrations import get_integration
         i = get_integration("cline")
-        assert i.build_command_invocation("speckit.plan") == "/speckit-plan"
-        assert i.build_command_invocation("plan") == "/speckit-plan"
+        assert i.build_command_invocation("specdat.plan") == "/specdat-plan"
+        assert i.build_command_invocation("plan") == "/specdat-plan"
 
     def test_cline_extension_command_hyphenated(self):
         from specify_cli.integrations import get_integration
         i = get_integration("cline")
-        assert i.build_command_invocation("speckit.git.commit") == "/speckit-git-commit"
+        assert i.build_command_invocation("specdat.git.commit") == "/specdat-git-commit"
         assert (
-            i.build_command_invocation("speckit.git.commit", "fix typo")
-            == "/speckit-git-commit fix typo"
+            i.build_command_invocation("specdat.git.commit", "fix typo")
+            == "/specdat-git-commit fix typo"
         )
 
 
 class TestResolveCommandRefs:
-    """Tests for __SPECKIT_COMMAND_<NAME>__ placeholder resolution."""
+    """Tests for __SPECDAT_COMMAND_<NAME>__ placeholder resolution."""
 
     def test_dot_separator_core_command(self):
-        text = "Run `__SPECKIT_COMMAND_PLAN__` to plan."
+        text = "Run `__SPECDAT_COMMAND_PLAN__` to plan."
         result = IntegrationBase.resolve_command_refs(text, ".")
-        assert result == "Run `/speckit.plan` to plan."
+        assert result == "Run `/specdat.plan` to plan."
 
     def test_hyphen_separator_core_command(self):
-        text = "Run `__SPECKIT_COMMAND_PLAN__` to plan."
+        text = "Run `__SPECDAT_COMMAND_PLAN__` to plan."
         result = IntegrationBase.resolve_command_refs(text, "-")
-        assert result == "Run `/speckit-plan` to plan."
+        assert result == "Run `/specdat-plan` to plan."
 
     def test_dollar_prefix_core_command(self):
-        text = "Run `__SPECKIT_COMMAND_PLAN__` to plan."
+        text = "Run `__SPECDAT_COMMAND_PLAN__` to plan."
         result = IntegrationBase.resolve_command_refs(text, "-", "$")
-        assert result == "Run `$speckit-plan` to plan."
+        assert result == "Run `$specdat-plan` to plan."
 
     def test_skill_colon_prefix_core_command(self):
-        text = "Run `__SPECKIT_COMMAND_PLAN__` to plan."
+        text = "Run `__SPECDAT_COMMAND_PLAN__` to plan."
         result = IntegrationBase.resolve_command_refs(text, "-", "/skill:")
-        assert result == "Run `/skill:speckit-plan` to plan."
+        assert result == "Run `/skill:specdat-plan` to plan."
 
     def test_process_template_kimi_uses_skill_colon_prefix(self):
         """process_template must use /skill: prefix for Kimi without relying on
         post_process_skill_content's broad replacement."""
-        text = "---\ndescription: test\n---\nRun `__SPECKIT_COMMAND_PLAN__` to plan."
+        text = "---\ndescription: test\n---\nRun `__SPECDAT_COMMAND_PLAN__` to plan."
         result = IntegrationBase.process_template(
             text, "kimi", "sh", invoke_separator="-"
         )
-        assert "/skill:speckit-plan" in result
-        assert "/speckit-plan" not in result
+        assert "/skill:specdat-plan" in result
+        assert "/specdat-plan" not in result
 
     def test_multiple_placeholders(self):
-        text = "__SPECKIT_COMMAND_SPECIFY__ then __SPECKIT_COMMAND_PLAN__ then __SPECKIT_COMMAND_TASKS__"
+        text = "__SPECDAT_COMMAND_SPECIFY__ then __SPECDAT_COMMAND_PLAN__ then __SPECDAT_COMMAND_TASKS__"
         result = IntegrationBase.resolve_command_refs(text, ".")
-        assert result == "/speckit.specify then /speckit.plan then /speckit.tasks"
+        assert result == "/specdat.specify then /specdat.plan then /specdat.tasks"
 
     def test_extension_command_dot(self):
-        text = "Run __SPECKIT_COMMAND_GIT_COMMIT__ to commit."
+        text = "Run __SPECDAT_COMMAND_GIT_COMMIT__ to commit."
         result = IntegrationBase.resolve_command_refs(text, ".")
-        assert result == "Run /speckit.git.commit to commit."
+        assert result == "Run /specdat.git.commit to commit."
 
     def test_extension_command_hyphen(self):
-        text = "Run __SPECKIT_COMMAND_GIT_COMMIT__ to commit."
+        text = "Run __SPECDAT_COMMAND_GIT_COMMIT__ to commit."
         result = IntegrationBase.resolve_command_refs(text, "-")
-        assert result == "Run /speckit-git-commit to commit."
+        assert result == "Run /specdat-git-commit to commit."
 
     def test_no_placeholders_unchanged(self):
         text = "No placeholders here."
         assert IntegrationBase.resolve_command_refs(text, ".") == text
 
     def test_default_separator_is_dot(self):
-        text = "__SPECKIT_COMMAND_PLAN__"
-        assert IntegrationBase.resolve_command_refs(text) == "/speckit.plan"
+        text = "__SPECDAT_COMMAND_PLAN__"
+        assert IntegrationBase.resolve_command_refs(text) == "/specdat.plan"
 
     def test_invoke_separator_class_attribute(self):
         assert IntegrationBase.invoke_separator == "."
@@ -373,42 +373,42 @@ class TestResolveCommandRefs:
         assert stub.effective_invoke_separator({"skills": True}) == "."
 
     def test_process_template_resolves_placeholders(self):
-        content = "---\ndescription: test\n---\nRun __SPECKIT_COMMAND_PLAN__ now."
+        content = "---\ndescription: test\n---\nRun __SPECDAT_COMMAND_PLAN__ now."
         result = IntegrationBase.process_template(
             content, "test-agent", "sh", invoke_separator="."
         )
-        assert "/speckit.plan" in result
-        assert "__SPECKIT_COMMAND_" not in result
+        assert "/specdat.plan" in result
+        assert "__SPECDAT_COMMAND_" not in result
 
     def test_process_template_skills_separator(self):
-        content = "---\ndescription: test\n---\nRun __SPECKIT_COMMAND_PLAN__ now."
+        content = "---\ndescription: test\n---\nRun __SPECDAT_COMMAND_PLAN__ now."
         result = IntegrationBase.process_template(
             content, "test-agent", "sh", invoke_separator="-"
         )
-        assert "/speckit-plan" in result
-        assert "__SPECKIT_COMMAND_" not in result
+        assert "/specdat-plan" in result
+        assert "__SPECDAT_COMMAND_" not in result
 
     def test_unclosed_placeholder_unchanged(self):
-        text = "Run __SPECKIT_COMMAND_PLAN to plan."
+        text = "Run __SPECDAT_COMMAND_PLAN to plan."
         assert IntegrationBase.resolve_command_refs(text, ".") == text
 
     def test_empty_name_not_matched(self):
-        text = "Run __SPECKIT_COMMAND___ to plan."
+        text = "Run __SPECDAT_COMMAND___ to plan."
         assert IntegrationBase.resolve_command_refs(text, ".") == text
 
     def test_lowercase_placeholder_not_matched(self):
-        text = "Run __SPECKIT_COMMAND_plan__ to plan."
+        text = "Run __SPECDAT_COMMAND_plan__ to plan."
         assert IntegrationBase.resolve_command_refs(text, ".") == text
 
     def test_placeholder_adjacent_to_text(self):
-        text = "foo__SPECKIT_COMMAND_PLAN__bar"
+        text = "foo__SPECDAT_COMMAND_PLAN__bar"
         result = IntegrationBase.resolve_command_refs(text, ".")
-        assert result == "foo/speckit.planbar"
+        assert result == "foo/specdat.planbar"
 
     def test_placeholder_with_digits(self):
-        text = "__SPECKIT_COMMAND_V2_PLAN__"
+        text = "__SPECDAT_COMMAND_V2_PLAN__"
         result = IntegrationBase.resolve_command_refs(text, ".")
-        assert result == "/speckit.v2.plan"
+        assert result == "/specdat.v2.plan"
 
 
 class TestResolvePythonInterpreter:

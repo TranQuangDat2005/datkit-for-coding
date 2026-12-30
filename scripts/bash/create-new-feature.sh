@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Create Spec Kit feature files from the CURRENT Git branch.
+# Create SpecDat feature files from the CURRENT Git branch.
 #
 # IMPORTANT:
 # - This script DOES NOT create, switch, rename, merge, or delete Git branches.
 # - Git branch management is external to this script.
-# - The current Git branch name becomes the Spec Kit feature name.
+# - The current Git branch name becomes the SpecDat feature name.
 #
 # Example:
 #   Current Git branch: 003-user-auth
@@ -53,7 +53,7 @@ while [ $# -gt 0 ]; do
             echo "Usage: $0 [--json] [--dry-run] [--allow-existing-feature] [--feature-name <name>]"
             echo ""
             echo "Purpose:"
-            echo "  Read the current Git branch name and create the matching Spec Kit feature directory."
+            echo "  Read the current Git branch name and create the matching SpecDat feature directory."
             echo ""
             echo "This script DOES NOT manage Git."
             echo "  It never creates, switches, renames, merges, or deletes branches."
@@ -89,7 +89,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-# Shared Spec Kit helpers.
+# Shared SpecDat helpers.
 SCRIPT_DIR="$(CDPATH="" cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
@@ -119,7 +119,7 @@ inside_git="${inside_git%"${inside_git##*[![:space:]]}"}"
 
 if [ "$inside_git_status" -ne 0 ] || [ "$inside_git" != "true" ]; then
     if $JSON_MODE; then
-        echo "Spec Kit could not read a Git repository for specs_directory '$SPECS_DIR'. Set a valid path in .specify/init-options.json." >&2
+        echo "SpecDat could not read a Git repository for specs_directory '$SPECS_DIR'. Set a valid path in .specify/init-options.json." >&2
         exit 1
     fi
     echo "No Git repository was found for specs_directory '$SPECS_DIR'." >&2
@@ -197,7 +197,7 @@ next_feature_number() {
     printf '%s' "$((max_num + 1))"
 }
 
-# Spec Kit feature names must carry their feature identifier.
+# SpecDat feature names must carry their feature identifier.
 #
 # Supported:
 #   sequential: NNN-short-name
@@ -216,7 +216,7 @@ FEATURE_NAME_INPUT="${FEATURE_NAME_INPUT#"${FEATURE_NAME_INPUT%%[![:space:]]*}"}
 FEATURE_NAME_INPUT="${FEATURE_NAME_INPUT%"${FEATURE_NAME_INPUT##*[![:space:]]}"}"
 
 # Specs directory: single source of truth is specs_directory in
-# .specify/init-options.json (see specify init --specs-dir). Falls back to
+# .specify/init-options.json (see specdat init --specs-dir). Falls back to
 # specs/ for legacy projects or unusable values (absolute, drive-qualified,
 # or containing .. components).
 resolve_specs_directory() {
@@ -265,7 +265,7 @@ if [ -n "$FEATURE_NAME_INPUT" ]; then
         FEATURE_NAME="${FEATURE_NUM}-${FEATURE_NAME_INPUT}"
         NUMBERING_MODE="sequential"
     else
-        echo "Feature name '$FEATURE_NAME_INPUT' is not a valid Spec Kit feature name. Expected '003-user-auth', 'YYYYMMDD-HHMMSS-user-auth', or a bare kebab name such as 'user-auth'." >&2
+        echo "Feature name '$FEATURE_NAME_INPUT' is not a valid SpecDat feature name. Expected '003-user-auth', 'YYYYMMDD-HHMMSS-user-auth', or a bare kebab name such as 'user-auth'." >&2
         exit 1
     fi
 
@@ -273,7 +273,7 @@ if [ -n "$FEATURE_NAME_INPUT" ]; then
 else
     if [ "$branch_status" -ne 0 ] || [ -z "$current_branch" ]; then
         ask_user_for_feature_name \
-            "Spec Kit could not determine the current Git branch. Checkout a feature branch first, or re-run with --feature-name <name>." \
+            "SpecDat could not determine the current Git branch. Checkout a feature branch first, or re-run with --feature-name <name>." \
             ""
     fi
 
@@ -282,7 +282,7 @@ else
     case "$current_branch" in
         */*|*\\*)
             ask_user_for_feature_name \
-                "Current Git branch '$current_branch' contains a path separator. Spec Kit requires a single feature name such as '003-user-auth' so the branch name and feature directory basename remain identical. Re-run with --feature-name <name> to set the feature name explicitly." \
+                "Current Git branch '$current_branch' contains a path separator. SpecDat requires a single feature name such as '003-user-auth' so the branch name and feature directory basename remain identical. Re-run with --feature-name <name> to set the feature name explicitly." \
                 "$current_branch"
             ;;
     esac
@@ -295,7 +295,7 @@ else
         FEATURE_NUM="${BASH_REMATCH[1]}"
     else
         ask_user_for_feature_name \
-            "Current Git branch '$current_branch' is not a Spec Kit feature branch. Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'. Re-run with --feature-name <name> to set the feature name explicitly." \
+            "Current Git branch '$current_branch' is not a SpecDat feature branch. Expected '003-user-auth' or 'YYYYMMDD-HHMMSS-user-auth'. Re-run with --feature-name <name> to set the feature name explicitly." \
             "$current_branch"
     fi
 
@@ -347,7 +347,7 @@ if [ "$DRY_RUN" != true ]; then
         fi
     fi
 
-    # Downstream Spec Kit commands resolve the active feature from feature.json.
+    # Downstream SpecDat commands resolve the active feature from feature.json.
     _persist_feature_json "$REPO_ROOT" "$FEATURE_DIR"
 
     # Convenience values for commands executed in this shell process.

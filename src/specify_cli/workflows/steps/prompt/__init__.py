@@ -14,8 +14,8 @@ from specify_cli.workflows.expressions import evaluate_expression
 class PromptStep(StepBase):
     """Send a free-form prompt to an integration CLI.
 
-    Unlike ``CommandStep`` which invokes an installed Spec Kit command
-    by name (e.g. ``/speckit.specify`` or ``/speckit-specify``),
+    Unlike ``CommandStep`` which invokes an installed SpecDat command
+    by name (e.g. ``/specdat.specify`` or ``/specdat-specify``),
     ``PromptStep`` sends an arbitrary inline ``prompt:`` string
     directly to the CLI.  This is useful for ad-hoc instructions
     that don't map to a registered command.

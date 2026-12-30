@@ -19,7 +19,7 @@ from tests.bundler_helpers import FakeInstaller, make_project, valid_manifest_di
 
 def _plan(manifest):
     return resolve_install_plan(
-        manifest, speckit_version="0.11.2", active_integration="copilot"
+        manifest, specdat_version="0.11.2", active_integration="copilot"
     )
 
 

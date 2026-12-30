@@ -1,6 +1,6 @@
 # Preset Publishing Guide
 
-This guide explains how to publish your preset to the Spec Kit preset catalog, making it discoverable by `specify preset search`.
+This guide explains how to publish your preset to the SpecDat preset catalog, making it discoverable by `specdat preset search`.
 
 ## Table of Contents
 
@@ -19,10 +19,10 @@ Before publishing a preset, ensure you have:
 
 1. **Valid Preset**: A working preset with a valid `preset.yml` manifest
 2. **Git Repository**: Preset hosted on GitHub (or other public git hosting)
-3. **Documentation**: A preset-scoped README.md that explains how to use **this preset**, including a valid `specify preset add ...` install command (see [Usage README Requirements](#usage-readme-requirements))
+3. **Documentation**: A preset-scoped README.md that explains how to use **this preset**, including a valid `specdat preset add ...` install command (see [Usage README Requirements](#usage-readme-requirements))
 4. **License**: Open source license file (MIT, Apache 2.0, etc.)
 5. **Versioning**: Semantic versioning (e.g., 1.0.0)
-6. **Testing**: Preset tested on real projects with `specify preset add --dev`
+6. **Testing**: Preset tested on real projects with `specdat preset add --dev`
 
 ---
 
@@ -45,7 +45,7 @@ your-preset/
 │   └── ...
 │
 └── commands/                  # Command overrides (optional)
-    └── speckit.specify.md
+    └── specdat.specify.md
 ```
 
 Start from the [scaffold](scaffold/) if you're creating a new preset.
@@ -67,7 +67,7 @@ preset:
   license: "MIT"
 
 requires:
-  speckit_version: ">=0.1.0"      # Required spec-kit version
+  specdat_version: ">=0.1.0"      # Required spec-kit version
 
 provides:
   templates:
@@ -90,39 +90,39 @@ tags:                              # 2-5 relevant tags
 - ✅ `repository` URL is valid and public
 - ✅ All template and command files exist in the preset directory
 - ✅ Template names are lowercase with hyphens only
-- ✅ Command names use dot notation (e.g. `speckit.specify`)
+- ✅ Command names use dot notation (e.g. `specdat.specify`)
 - ✅ Tags are lowercase and descriptive
 
 ### 3. Test Locally
 
 ```bash
 # Install from local directory
-specify preset add --dev /path/to/your-preset
+specdat preset add --dev /path/to/your-preset
 
 # Verify templates resolve from your preset
-specify preset resolve spec-template
+specdat preset resolve spec-template
 
 # Verify preset info
-specify preset info your-preset
+specdat preset info your-preset
 
 # List installed presets
-specify preset list
+specdat preset list
 
 # Remove when done testing
-specify preset remove your-preset
+specdat preset remove your-preset
 ```
 
 If your preset includes command overrides, verify they appear in the agent directories:
 
 ```bash
 # Check Claude commands (if using Claude)
-ls .claude/commands/speckit.*.md
+ls .claude/commands/specdat.*.md
 
 # Check Copilot commands (if using Copilot)
-ls .github/agents/speckit.*.agent.md
+ls .github/agents/specdat.*.agent.md
 
 # Check Gemini commands (if using Gemini)
-ls .gemini/commands/speckit.*.toml
+ls .gemini/commands/specdat.*.toml
 ```
 
 ### 4. Create GitHub Release
@@ -144,7 +144,7 @@ https://github.com/your-org/spec-kit-preset-your-preset/archive/refs/tags/v1.0.0
 ### 5. Test Installation from Archive
 
 ```bash
-specify preset add --from https://github.com/your-org/spec-kit-preset-your-preset/archive/refs/tags/v1.0.0.zip
+specdat preset add --from https://github.com/your-org/spec-kit-preset-your-preset/archive/refs/tags/v1.0.0.zip
 ```
 
 ### Usage README Requirements
@@ -154,7 +154,7 @@ The catalog `documentation` field must point at a README that explains how to us
 
 The submission workflow **mechanically enforces** that the linked README is a GitHub-hosted
 URL whose path ends with `README.md`, resolves to a readable file, and contains at least one
-valid `specify preset add ...` command. The remaining items (preferring a preset-scoped README
+valid `specdat preset add ...` command. The remaining items (preferring a preset-scoped README
 in monorepos, covering the minimum structure) are expectations a human reviewer checks —
 follow them so your submission isn't sent back for changes.
 
@@ -165,26 +165,26 @@ follow them so your submission isn't sent back for changes.
   requirement is that this README is reachable at the `documentation` URL so users can read
   it *before* downloading the release artifact — it's fine for the same file to also ship
   inside the release ZIP.
-- **Include a valid Spec Kit CLI install command** *(enforced)*. The linked README must
-  contain at least one `specify preset add ...` invocation. Preferably use the
+- **Include a valid SpecDat CLI install command** *(enforced)*. The linked README must
+  contain at least one `specdat preset add ...` invocation. Preferably use the
   catalog-install form whose URL matches your Download URL:
 
   ```bash
   # <download-url> is the same URL you submit as the catalog Download URL —
   # either the tag archive or a release asset, e.g.:
-  specify preset add --from https://github.com/<org>/<repo>/archive/refs/tags/vX.Y.Z.zip
-  specify preset add --from https://github.com/<org>/<repo>/releases/download/vX.Y.Z/<id>-X.Y.Z.zip
+  specdat preset add --from https://github.com/<org>/<repo>/archive/refs/tags/vX.Y.Z.zip
+  specdat preset add --from https://github.com/<org>/<repo>/releases/download/vX.Y.Z/<id>-X.Y.Z.zip
   ```
 
-  `specify preset add <id>` and `specify preset add --dev <path>` are also accepted, but the
+  `specdat preset add <id>` and `specdat preset add --dev <path>` are also accepted, but the
   `--from <download-url>` form is the clearest signal that the README documents this exact
   preset release.
 - **Cover the minimum structure** so a reader can decide whether the preset fits:
   - What the preset does / what it provides
-  - The install command using Spec Kit CLI syntax (above)
+  - The install command using SpecDat CLI syntax (above)
   - When to use it / when not to use it
 
-A submission whose linked README lacks a valid `specify preset add ...` command **fails
+A submission whose linked README lacks a valid `specdat preset add ...` command **fails
 validation** (workflow check 2d) and will not be added until corrected.
 
 ---
@@ -193,7 +193,7 @@ validation** (workflow check 2d) and will not be added until corrected.
 
 ### Understanding the Catalogs
 
-Spec Kit uses a dual-catalog system:
+SpecDat uses a dual-catalog system:
 
 - **`catalog.json`** — Official, verified presets (install allowed by default)
 - **`catalog.community.json`** — Community-contributed presets (discovery only by default)
@@ -231,7 +231,7 @@ Edit `presets/catalog.community.json` and add your preset.
       "documentation": "https://github.com/your-org/spec-kit-preset-your-preset/blob/main/README.md",
       "license": "MIT",
       "requires": {
-        "speckit_version": ">=0.1.0"
+        "specdat_version": ">=0.1.0"
       },
       "provides": {
         "templates": 3,
@@ -285,11 +285,11 @@ git push origin add-your-preset
 
 ### Checklist
 - [ ] Valid preset.yml manifest
-- [ ] Usage README with a valid `specify preset add ...` command, linked from `documentation` (preset-scoped README recommended for monorepos)
+- [ ] Usage README with a valid `specdat preset add ...` command, linked from `documentation` (preset-scoped README recommended for monorepos)
 - [ ] LICENSE file included
 - [ ] GitHub release created
-- [ ] Preset tested with `specify preset add --dev`
-- [ ] Templates resolve correctly (`specify preset resolve`)
+- [ ] Preset tested with `specdat preset add --dev`
+- [ ] Templates resolve correctly (`specdat preset resolve`)
 - [ ] Commands register to agent directories (if applicable)
 - [ ] Commands match template sections (command + template are coherent)
 - [ ] Added to presets/catalog.community.json
@@ -312,17 +312,17 @@ After submission, maintainers will review:
 2. **Template quality** — templates are useful and well-structured
 3. **Command coherence** — commands reference sections that exist in templates
 4. **Security** — no malicious content, safe file operations
-5. **Documentation** — the README linked from `documentation` explains how to use *this* preset and contains a valid `specify preset add ...` command
+5. **Documentation** — the README linked from `documentation` explains how to use *this* preset and contains a valid `specdat preset add ...` command
 
 > **Reviewer note:** the workflow can mechanically check *structure* (the linked README
-> resolves and contains a valid `specify preset add ...` snippet; when that snippet uses the
+> resolves and contains a valid `specdat preset add ...` snippet; when that snippet uses the
 > `--from <url>` form, its URL must match the submitted download URL exactly — other accepted
-> forms like `specify preset add <id>` don't reference the download URL at all). Whether the
+> forms like `specdat preset add <id>` don't reference the download URL at all). Whether the
 > README genuinely documents *this* preset is partly a content judgment, so a human reviewer
 > should still confirm the linked doc isn't just a funnel to a separate product or CLI before
 > approving.
 
-Once verified, `verified: true` is set and the preset appears in `specify preset search`.
+Once verified, `verified: true` is set and the preset appears in `specdat preset search`.
 
 ---
 

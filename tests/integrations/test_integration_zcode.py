@@ -10,10 +10,10 @@ class TestZcodeIntegration(SkillsIntegrationTests):
     REGISTRAR_DIR = ".zcode/skills"
 
 class TestZcodeInvocation:
-    """ZCode renders $speckit-* chat invocations (like Codex)."""
+    """ZCode renders $specdat-* chat invocations (like Codex)."""
 
     def test_next_steps_show_dollar_skill_invocation(self, tmp_path):
-        """ZCode next-steps guidance should display $speckit-* usage."""
+        """ZCode next-steps guidance should display $specdat-* usage."""
         import os
         from typer.testing import CliRunner
         from specify_cli import app
@@ -32,5 +32,5 @@ class TestZcodeInvocation:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0
-        assert "$speckit-constitution" in result.output
-        assert "/speckit.constitution" not in result.output
+        assert "$specdat-constitution" in result.output
+        assert "/specdat.constitution" not in result.output
